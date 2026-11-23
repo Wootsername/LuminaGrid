@@ -132,7 +132,11 @@ if (loginForm) {
       sessionStorage.setItem("luminagrid_initials", initials);
       sessionStorage.setItem("luminagrid_user_id", user.user_id);
 
-      window.location.href = "dashboard.html";
+      if (user.role === "admin") {
+        window.location.href = "user-management.html";
+      } else {
+        window.location.href = "dashboard.html";
+      }
     } catch (err) {
       // Preserve the existing login error behavior/box.
       if (err && err.message === "no-profile") {

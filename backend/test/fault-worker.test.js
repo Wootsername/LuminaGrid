@@ -11,7 +11,7 @@ const clone = v => v == null ? null : JSON.parse(JSON.stringify(v));
 function fixture(options = {}) {
   const store = {
     streetlight: { 1: { streetlight_id: 1, status: "Active", last_seen: iso(), node_id: "LG-01" } },
-    user: { u1: { user_id: "u1", status: "Active" }, u2: { user_id: "u2", status: "Active" }, u3: { user_id: "u3", status: "Deactivated" } },
+    user: { u1: { user_id: "u1", status: "Active", role: "super" }, u2: { user_id: "u2", status: "Active", role: "electrician" }, u3: { user_id: "u3", status: "Deactivated" } },
     system_config: { heartbeat_timeout_minutes: 10 },
     sensor_reading: { 1: {} }
   };

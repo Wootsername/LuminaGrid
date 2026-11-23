@@ -438,7 +438,7 @@ const DataService = (() => {
     if (!target) {
       try {
         const role = sessionStorage.getItem("luminagrid_role");
-        if (role && role !== "admin") {
+        if (role && role !== "super") {
           target = sessionStorage.getItem("luminagrid_user_id") || null;
         }
       } catch (_) {

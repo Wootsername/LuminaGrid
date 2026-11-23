@@ -24,6 +24,7 @@ function streetlightCoordinates({ latitude, longitude }) {
 
 function roleLabel(role) {
   switch (role) {
+    case "super": return "Super Administrator";
     case "admin": return "Barangay / LGU Administrator";
     case "electrician": return "Maintenance Electrician";
     case "finance": return "Budget / Finance Officer";
@@ -51,12 +52,13 @@ function formatInitials(name) {
 }
 
 const NAV_ITEMS = Object.freeze([
-  { label: "Dashboard", path: "dashboard.html", roles: ["admin", "electrician", "finance"], icon: "dashboard" },
-  { label: "Energy", path: "energy_data.html", roles: ["admin", "finance"], icon: "energy" },
-  { label: "Notification", path: "notifications.html", roles: ["admin", "electrician", "finance"], icon: "notification" },
-  { label: "Report", path: "energy-analytics.html", roles: ["admin", "finance"], icon: "report" },
-  { label: "History", path: "fault-records.html", roles: ["admin", "electrician"], icon: "history" },
-  { label: "Admin", path: "node-management.html", roles: ["admin"], icon: "admin", activePaths: ["node-management.html", "user-management.html", "system-logs.html"] }
+  { label: "Dashboard", path: "dashboard.html", roles: ["super", "electrician", "finance"], icon: "dashboard" },
+  { label: "Energy", path: "energy_data.html", roles: ["super", "finance"], icon: "energy" },
+  { label: "Notification", path: "notifications.html", roles: ["super", "electrician"], icon: "notification" },
+  { label: "Report", path: "energy-analytics.html", roles: ["super", "finance"], icon: "report" },
+  { label: "History", path: "fault-records.html", roles: ["super", "electrician"], icon: "history" },
+  { label: "Maintenance", path: "maintenance.html", roles: ["super", "electrician"], icon: "maintenance" },
+  { label: "Admin", path: "node-management.html", roles: ["super", "admin"], icon: "admin", activePaths: ["node-management.html", "user-management.html", "system-logs.html"] }
 ].map((item) => Object.freeze({
   ...item,
   roles: Object.freeze([...item.roles]),
@@ -82,7 +84,7 @@ function renderGlobalNav() {
 
   const currentRoute = currentRouteName();
   nav.innerHTML = NAV_ITEMS.map((item) => {
-    const visible = role === "admin" || item.roles.includes(role);
+    const visible = item.roles.includes(role);
     const active = currentRoute === item.path || (item.activePaths || []).includes(currentRoute);
     const badge = item.icon === "notification"
       ? '<span class="nav-notif-badge" id="navNotifBadge" aria-label="Unread notifications"></span>'
@@ -108,7 +110,9 @@ function requireRole(allowedRoles) {
   _enforceFirebaseSession();
   if (allowedRoles && !allowedRoles.includes(role)) {
     alert("Your role (" + roleLabel(role) + ") doesn't have access to this page.");
-    window.location.href = "dashboard.html";
+    // Redirect to a page the user can access: admin -> user management,
+    // everyone else -> dashboard.
+    window.location.href = role === "admin" ? "user-management.html" : "dashboard.html";
     return null;
   }
   return role;
@@ -172,11 +176,11 @@ function _enforceFirebaseSession() {
 function gateNavByRole(role) {
   renderGlobalNav();
   document.querySelectorAll("#navLinks a").forEach((link) => {
-    const allowed = (link.dataset.roles || "admin,electrician,finance")
+    const allowed = (link.dataset.roles || "super,electrician,finance")
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
-    const visible = role === "admin" || allowed.includes(role);
+    const visible = allowed.includes(role);
     link.hidden = !visible;
     link.setAttribute("aria-hidden", String(!visible));
   });

@@ -19,8 +19,13 @@ function nextFaultIdLocked(root) {
   return "f" + nextNumber(root, "fault", root.fault_report, "f", 500);
 }
 function buildNotificationPlanLocked(root, base) {
-  return Object.entries(root.user || {}).filter(([, u]) => u && u.status === "Active")
-    .map(([key, u]) => ({
+  // Module list: Fault Notification (Dashboard) goes to Super Administrator
+  // and Maintenance Electrician only. Admin (LGU) and Finance Officer do not
+  // receive fault notifications.
+  const NOTIFY_ROLES = new Set(["super", "electrician"]);
+  return Object.entries(root.user || {}).filter(([, u]) =>
+    u && u.status === "Active" && (!u.role || NOTIFY_ROLES.has(u.role))
+  ).map(([key, u]) => ({
       notification_id: "n" + String(nextNumber(root, "notification", root.notification, "n", 0)).padStart(3, "0"),
       fault_id: base.fault_id, user_id: u.user_id || key,
       notification_type: base.notification_type, message: base.message,

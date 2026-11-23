@@ -2,7 +2,7 @@
 // LuminaGrid — Notifications & Alerts
 // ============================================================
 
-const currentRole = requireRole(["admin", "electrician", "finance"]);
+const currentRole = requireRole(["super", "electrician"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);

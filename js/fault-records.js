@@ -2,7 +2,7 @@
 // LuminaGrid — Fault Records
 // ============================================================
 
-const currentRole = requireRole(["admin", "electrician"]);
+const currentRole = requireRole(["super", "electrician"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);

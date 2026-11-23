@@ -6,7 +6,7 @@
 // editing data-service.js, not this file.
 // ============================================================
 
-const currentRole = requireRole(["admin", "electrician", "finance"]);
+const currentRole = requireRole(["super", "electrician", "finance"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
@@ -134,8 +134,8 @@ function popupHtml(view) {
       </div>
       <div class="node-popup-body">
         <div class="popup-row"><span>Location</span><span>${escapeHtml(node.location || node.barangay)}</span></div>
-      <div class="popup-row"><span>Current</span><span>${reading ? sensorValue(reading.current, 2) + " A" : "—"}</span></div>
-      <div class="popup-row"><span>Voltage</span><span>${reading ? sensorValue(reading.voltage, 1) + " V" : "—"}</span></div>
+      ${currentRole === "super" || currentRole === "electrician" ? `<div class="popup-row"><span>Current</span><span>${reading ? sensorValue(reading.current, 2) + " A" : "—"}</span></div>` : ""}
+      ${currentRole === "super" || currentRole === "electrician" ? `<div class="popup-row"><span>Voltage</span><span>${reading ? sensorValue(reading.voltage, 1) + " V" : "—"}</span></div>` : ""}
       <div class="popup-row"><span>LDR</span><span>${reading ? ldrLabel(reading.ambient_light) : "—"}</span></div>
       <div style="margin-top:8px;">
         <button onclick="showNodeDetail(${htmlStringArgument(node.streetlight_id)})" style="background:var(--amber);color:var(--navy-900);border:none;padding:5px 10px;border-radius:6px;font-weight:600;cursor:pointer;font-family:var(--font-ui);font-size:0.78rem;">View Details</button>
@@ -258,8 +258,14 @@ function renderNodeDetail(view, wasSelected) {
 
   // Sensor grid
   if (reading) {
-    document.getElementById("detailCurrent").textContent = sensorValue(reading.current, 2);
-    document.getElementById("detailVoltage").textContent = sensorValue(reading.voltage, 0);
+    const showSensors = currentRole === "super" || currentRole === "electrician";
+    if (showSensors) {
+      document.getElementById("detailCurrent").textContent = sensorValue(reading.current, 2);
+      document.getElementById("detailVoltage").textContent = sensorValue(reading.voltage, 0);
+    } else {
+      document.getElementById("detailCurrent").textContent = "—";
+      document.getElementById("detailVoltage").textContent = "—";
+    }
     // ESP32 sends power_consumption = voltage x current: instantaneous power
     // in WATTS (NOT accumulated kWh) — shown raw under the "Power / W" tile.
     document.getElementById("detailEnergy").textContent =
@@ -309,7 +315,7 @@ function renderNodeDetail(view, wasSelected) {
   const resolveBtn = document.getElementById("resolveFaultBtn");
   const pending = pendingReports.filter(f => String(f.streetlight_id) === String(streetlightId));
   const manual = pending.filter(fault => !DataService.isAutomaticFaultType(fault.fault_type));
-  resolveBtn.style.display = pending.length && (currentRole === "admin" || currentRole === "electrician") ? "block" : "none";
+  resolveBtn.style.display = pending.length && (currentRole === "super" || currentRole === "electrician") ? "block" : "none";
   resolveBtn.disabled = manual.length === 0;
   resolveBtn.textContent = manual.length ? "Resolve Manual Faults" : "Automatic fault — resolves when telemetry confirms recovery.";
   resolveBtn.onclick = manual.length ? () => resolveNodeFault(streetlightId) : null;
@@ -366,8 +372,8 @@ async function renderFaultBanner(reports, streetlights) {
   resolveBtn.disabled = automatic;
   resolveBtn.textContent = automatic ? "Automatic fault — resolves when telemetry confirms recovery." : "Resolve";
   resolveBtn.onclick = automatic ? null : async () => {
-    if (currentRole !== "admin" && currentRole !== "electrician") {
-      alert("Only Admin or Electrician can resolve faults.");
+    if (currentRole !== "super" && currentRole !== "electrician") {
+      alert("Only Super Administrator or Electrician can resolve faults.");
       return;
     }
     await DataService.resolveFaultReport(latestFault.fault_id);

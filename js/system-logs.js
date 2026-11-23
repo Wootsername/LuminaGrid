@@ -2,7 +2,7 @@
 // LuminaGrid — System Logs
 // ============================================================
 
-const currentRole = requireRole(["admin"]);
+const currentRole = requireRole(["super", "admin"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);

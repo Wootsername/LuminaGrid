@@ -1,4 +1,4 @@
-# LuminaGrid — Web Dashboard
+~# LuminaGrid — Web Dashboard
 
 Web-based monitoring dashboard for **LuminaGrid: An IoT-Based Smart Streetlight
 Monitoring and Fault Detection System via GSM Network for Local Government
@@ -53,14 +53,20 @@ of the three LGU-facing roles:
 
 ## Roles enforced by `requireRole()` (in `utils.js`)
 
-| Page | admin | electrician | finance |
-|---|---|---|---|
-| dashboard.html | ✔ | ✔ | ✔ |
-| energy-analytics.html | ✔ | — | ✔ |
-| node-management.html | ✔ | — | — |
-| user-management.html | ✔ | — | — |
-| fault-records.html | ✔ | — | — |
-| system-logs.html | ✔ | — | — |
+Role keys: `super` = Super Administrator, `admin` = Barangay/LGU Administrator,
+`electrician` = Maintenance Electrician, `finance` = Budget/Finance Officer.
+
+| Page | super | admin | electrician | finance |
+|---|---|---|---|---|
+| dashboard.html | ✔ | — | ✔ | ✔ (map status + node details only; no sensor readings) |
+| energy-analytics.html | ✔ | — | — | ✔ |
+| energy_data.html | ✔ | — | — | ✔ |
+| fault-records.html | ✔ | — | ✔ | — |
+| maintenance.html | ✔ | — | ✔ | — |
+| notifications.html | ✔ | — | ✔ | — |
+| node-management.html | ✔ | ✔ | — | — |
+| system-logs.html | ✔ | ✔ | — | — |
+| user-management.html | ✔ | ✔ | — | — |
 
 The nav bar itself also hides links a role can't use (`data-roles` attribute
 on each `<a>`, checked by `gateNavByRole()` in `utils.js`, which every page

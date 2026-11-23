@@ -3,7 +3,7 @@
 // Account Management (Create, Update, Deactivate, Role Mgmt)
 // ============================================================
 
-const currentRole = requireRole(["admin"]);
+const currentRole = requireRole(["super", "admin"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
@@ -23,7 +23,7 @@ async function renderUsers() {
         <td>${escapeHtml(u.contact_number || "—")}</td>
         <td><span class="status-pill ${u.status === 'Deactivated' ? 'offline' : 'ok'}">${escapeHtml(u.status || 'Active')}</span></td>
         <td>
-          ${u.role === "admin" ? "" : `<button class="link-btn danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
+          ${u.role === "admin" || u.role === "super" ? "" : `<button class="link-btn danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
         </td>
       </tr>`
     )

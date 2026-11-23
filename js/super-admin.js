@@ -25,7 +25,7 @@ if (createAdminForm) {
     // granted based on the passphrase. Block the client-only path up front.
     const sessionRole = sessionStorage.getItem("luminagrid_role");
     const fbUser = (typeof auth !== "undefined" && auth) ? auth.currentUser : null;
-    if (sessionRole !== "admin" || !fbUser) {
+    if (sessionRole !== "super" || !fbUser) {
       alert("Sign in with an administrator account first — the passphrase gate alone does not grant account-creation access.");
       return;
     }

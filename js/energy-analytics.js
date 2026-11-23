@@ -4,7 +4,7 @@
 // Matching Figure 28: Reports
 // ============================================================
 
-const currentRole = requireRole(["admin", "finance"]);
+const currentRole = requireRole(["super", "finance"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);

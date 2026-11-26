@@ -1,10 +1,10 @@
 // ============================================================
 // LuminaGrid — Energy Analytics / Reports
-// Admin and Budget/Finance Officer view.
-// Matching Figure 28: Reports
+// Authorized roles: Budget/Finance Officer & Super Admin.
+// Never queries fault_report or raw sensor_reading telemetry.
 // ============================================================
 
-const currentRole = requireRole(["super", "finance"]);
+const currentRole = requireRole();
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
@@ -12,6 +12,16 @@ gateNavByRole(currentRole);
 let energyChart;
 let selectedExportFormat = "spreadsheet";
 let selectedTimeframe = "monthly";
+let selectedReportType = "energy_summary";
+let selectedStartDate = "";
+let selectedEndDate = "";
+let currentPage = 1;
+let rowsPerPage = 10;
+
+let cachedMonthly = {};
+let cachedStreetlights = [];
+let cachedRatePerKwh = 13.60;
+let currentReport = null;
 
 // Short month name for a "YYYY-MM" key.
 function monthLabel(key) {
@@ -33,7 +43,9 @@ function updateChart(monthly) {
 }
 
 function initChart() {
-  const ctx = document.getElementById("energyChart").getContext("2d");
+  const canvas = document.getElementById("energyChart");
+  if (!canvas || typeof Chart === "undefined") return;
+  const ctx = canvas.getContext("2d");
 
   energyChart = new Chart(ctx, {
     type: "bar",
@@ -76,31 +88,96 @@ function initChart() {
   });
 }
 
+function renderSummaryTable() {
+  const exporter = window.LuminaGridReportExporter;
+  if (!exporter) return;
+
+  try {
+    currentReport = exporter.buildAuthorizedEnergyReport({
+      role: currentRole,
+      reportType: selectedReportType,
+      timeframe: selectedTimeframe,
+      startDate: selectedStartDate,
+      endDate: selectedEndDate,
+      monthly: cachedMonthly,
+      streetlights: cachedStreetlights,
+      ratePerKwh: cachedRatePerKwh,
+    });
+  } catch (err) {
+    console.warn("Unable to build report preview:", err.message);
+    return;
+  }
+
+  const filterLabel = document.getElementById("reportActiveFilterLabel");
+  if (filterLabel) {
+    filterLabel.textContent = `${currentReport.reportTypeLabel} · ${currentReport.timeframeLabel} View · ${currentReport.dateRangeLabel}`;
+  }
+
+  const thead = document.getElementById("reportTableHead");
+  const tbody = document.getElementById("reportTableBody");
+  if (thead) {
+    thead.innerHTML = `<tr>${currentReport.columns.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("")}</tr>`;
+  }
+
+  const totalItems = currentReport.rows.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const startIdx = (currentPage - 1) * rowsPerPage;
+  const pageRows = currentReport.rows.slice(startIdx, startIdx + rowsPerPage);
+
+  if (tbody) {
+    if (pageRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${currentReport.columns.length}" class="empty-state">No energy records match the selected date range and timeframe.</td></tr>`;
+    } else {
+      tbody.innerHTML = pageRows.map((row) =>
+        `<tr>${currentReport.columns.map((c) => `<td>${escapeHtml(row[c.key])}</td>`).join("")}</tr>`
+      ).join("");
+    }
+  }
+
+  const summaryEl = document.getElementById("reportsPaginationSummary");
+  if (summaryEl) {
+    summaryEl.textContent = totalItems === 0
+      ? "0 items"
+      : `${startIdx + 1} - ${Math.min(startIdx + pageRows.length, totalItems)} of ${totalItems} items`;
+  }
+
+  const pagesEl = document.getElementById("reportsPaginationPages");
+  if (pagesEl) {
+    const btns = [];
+    for (let p = 1; p <= totalPages; p++) {
+      btns.push(`<button type="button" class="${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`);
+    }
+    pagesEl.innerHTML = btns.join("");
+    pagesEl.querySelectorAll("button[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPage = Number(btn.dataset.page) || 1;
+        renderSummaryTable();
+      });
+    });
+  }
+}
+
 async function loadReportData() {
-  // Fault summary from LIVE Firebase fault_report data (no hardcoded 25/20/20).
-  const faults = await DataService.getFaultReports();
-  const totalFaults = faults.length;
-  const resolvedFaults = faults.filter((f) => f.status === "Resolved").length;
-  const pendingFaults = faults.filter((f) => f.status === "Pending").length;
+  // Authorized data sources ONLY: energy_monthly, system_config, streetlight metadata.
+  // Never fetches fault_report or raw sensor_reading telemetry.
+  const [monthly, config, streetlights, todayKwh] = await Promise.all([
+    DataService.getMonthlyEnergy(),
+    DataService.getSystemConfig(),
+    DataService.getStreetlights(),
+    DataService.getTotalKwhToday(),
+  ]);
 
-  document.getElementById("sumTotalFaults").textContent = totalFaults;
-  document.getElementById("sumResolvedFaults").textContent = resolvedFaults;
-  document.getElementById("sumPendingFaults").textContent = pendingFaults;
-
-  const monthly = await DataService.getMonthlyEnergy();
-
-  // Energy metrics come from the trusted backend aggregate for the CURRENT
-  // Philippine (Asia/Manila) billing month — not a hardcoded demo month.
-  // cost is recomputed from the configured tariff so the figure is trustworthy.
-  const config = await DataService.getSystemConfig();
-  const ratePerKwh =
+  cachedMonthly = monthly || {};
+  cachedStreetlights = Array.isArray(streetlights) ? streetlights : [];
+  cachedRatePerKwh =
     typeof config.energy_rate_per_kwh === "number"
       ? config.energy_rate_per_kwh
       : 13.60;
 
   const monthKey = DataService.getManilaMonthKey();
-  updateChart(monthly);
-  const latestMonth = monthly[monthKey] || { total_kwh: 0, cost: 0 };
+  updateChart(cachedMonthly);
+  const latestMonth = cachedMonthly[monthKey] || { total_kwh: 0, cost: 0 };
 
   const totalKwh = latestMonth.total_kwh || 0;
   // Average over nodes that actually reported energy this month.
@@ -108,14 +185,27 @@ async function loadReportData() {
   const reportingCount = Object.keys(nodeMap).length;
   const avgNode = reportingCount > 0 ? totalKwh / reportingCount : 0;
 
-  document.getElementById("statTotalKwh").textContent = totalKwh.toFixed(1);
-  document.getElementById("statMonthlyCost").textContent = (totalKwh * ratePerKwh).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tariffEl = document.getElementById("sumTariffRate");
+  if (tariffEl) tariffEl.textContent = cachedRatePerKwh.toFixed(2);
+  const repNodesEl = document.getElementById("sumReportingNodes");
+  if (repNodesEl) repNodesEl.textContent = `${reportingCount} / ${cachedStreetlights.length}`;
+  const todayEl = document.getElementById("sumTodayKwh");
+  if (todayEl) todayEl.textContent = Number(todayKwh || 0).toFixed(3);
 
+  document.getElementById("statTotalKwh").textContent = totalKwh.toFixed(1);
+  document.getElementById("statMonthlyCost").textContent = (totalKwh * cachedRatePerKwh).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
   document.getElementById("statAvgNode").textContent = avgNode.toFixed(1);
+
+  renderSummaryTable();
 }
 
 const exportModal = document.getElementById("exportModal");
 const modalReportType = document.getElementById("modalReportType");
+const exportStartDate = document.getElementById("exportStartDate");
+const exportEndDate = document.getElementById("exportEndDate");
 const timeframeButtons = document.querySelectorAll(".segmented-option");
 
 function closeExportModal() {
@@ -135,10 +225,36 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeExportModal();
 });
 
+if (modalReportType) {
+  modalReportType.addEventListener("change", () => {
+    selectedReportType = modalReportType.value || "energy_summary";
+    currentPage = 1;
+    renderSummaryTable();
+  });
+}
+
+if (exportStartDate) {
+  exportStartDate.addEventListener("change", () => {
+    selectedStartDate = exportStartDate.value || "";
+    currentPage = 1;
+    renderSummaryTable();
+  });
+}
+
+if (exportEndDate) {
+  exportEndDate.addEventListener("change", () => {
+    selectedEndDate = exportEndDate.value || "";
+    currentPage = 1;
+    renderSummaryTable();
+  });
+}
+
 timeframeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     selectedTimeframe = button.dataset.view;
     timeframeButtons.forEach((item) => item.classList.toggle("selected", item === button));
+    currentPage = 1;
+    renderSummaryTable();
   });
 });
 
@@ -149,40 +265,60 @@ document.querySelectorAll(".export-format-card").forEach((card) => {
   });
 });
 
+const rowsPerPageEl = document.getElementById("rowsPerPage");
+if (rowsPerPageEl) {
+  rowsPerPageEl.addEventListener("change", () => {
+    rowsPerPage = Number(rowsPerPageEl.value) || 10;
+    currentPage = 1;
+    renderSummaryTable();
+  });
+}
+
 document.getElementById("downloadReport").addEventListener("click", async () => {
-  const readings = await DataService.getAllReadings();
-  if (readings.length === 0) {
-    alert("No data available to export.");
+  const exporter = window.LuminaGridReportExporter;
+  if (!exporter) {
+    alert("Report exporter module is unavailable. Please refresh the page.");
     return;
   }
 
-  const categoryText = modalReportType?.selectedOptions?.[0]?.text || "All Metrics";
-  const timeframeLabel = selectedTimeframe.charAt(0).toUpperCase() + selectedTimeframe.slice(1);
-  const filePrefix = `${categoryText.replace(/\s+/g, "-").toLowerCase()}-${selectedTimeframe}`;
-  const header = `LuminaGrid Report,${categoryText},${timeframeLabel}\nreading_id,streetlight_id,current,voltage,ambient_light,power_consumption,light_status,timestamp\n`;
-  const body = readings
-    .map(r => `${r.reading_id},${r.streetlight_id},${r.current},${r.voltage},${r.ambient_light},${r.power_consumption},${r.light_status},${r.timestamp}`)
-    .join("\n");
-  const content = selectedExportFormat === "spreadsheet"
-    ? header + body
-    : `<html><body><h1>LuminaGrid Report</h1><p>${categoryText} | ${timeframeLabel}</p><pre>${header + body}</pre></body></html>`;
-  const extensions = { spreadsheet: "csv", pdf: "pdf", docx: "docx" };
-  const types = { spreadsheet: "text/csv", pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
-  const blob = new Blob([content], { type: types[selectedExportFormat] });
+  selectedReportType = modalReportType?.value || "energy_summary";
+  selectedStartDate = exportStartDate?.value || "";
+  selectedEndDate = exportEndDate?.value || "";
+
+  let report;
+  try {
+    report = exporter.buildAuthorizedEnergyReport({
+      role: currentRole,
+      reportType: selectedReportType,
+      timeframe: selectedTimeframe,
+      startDate: selectedStartDate,
+      endDate: selectedEndDate,
+      monthly: cachedMonthly,
+      streetlights: cachedStreetlights,
+      ratePerKwh: cachedRatePerKwh,
+    });
+  } catch (err) {
+    alert(err && err.message ? err.message : "Invalid report filter parameters.");
+    return;
+  }
+
+  if (report.rows.length === 0) {
+    alert("No energy report data matches the selected date range and filters.");
+    return;
+  }
+
+  currentReport = report;
+  renderSummaryTable();
+
+  const descriptor = exporter.getExportDescriptor(report, selectedExportFormat);
+  const blob = new Blob([descriptor.bytes], { type: descriptor.mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${filePrefix}_${new Date().toISOString().slice(0, 10)}.${extensions[selectedExportFormat]}`;
+  a.download = descriptor.filename;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   closeExportModal();
-});
-
-document.querySelectorAll(".pagination-pages button:not(.pagination-arrow)").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".pagination-pages button").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-  });
 });
 
 initChart();

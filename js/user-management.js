@@ -3,7 +3,7 @@
 // Account Management (Create, Update, Deactivate, Role Mgmt)
 // ============================================================
 
-const currentRole = requireRole(["super", "admin"]);
+const currentRole = requireRole();
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
@@ -23,7 +23,7 @@ async function renderUsers() {
         <td>${escapeHtml(u.contact_number || "—")}</td>
         <td><span class="status-pill ${u.status === 'Deactivated' ? 'offline' : 'ok'}">${escapeHtml(u.status || 'Active')}</span></td>
         <td>
-          ${u.role === "admin" || u.role === "super" ? "" : `<button class="link-btn danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
+          ${!["electrician", "finance"].includes(u.role) ? "" : `<button class="link-btn danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
         </td>
       </tr>`
     )
@@ -32,12 +32,17 @@ async function renderUsers() {
 
 async function deactivate(userId) {
   if (!confirm("Deactivate this user account?")) return;
-  await DataService.deactivateUser(userId);
-  renderUsers();
+  try {
+    await DataService.deactivateUser(userId);
+    await renderUsers();
+  } catch (error) {
+    alert(error.message || "Could not deactivate the account.");
+  }
 }
 window.deactivate = deactivate;
 
 const modal = document.getElementById("userModal");
+if (currentRole !== "super") document.querySelector('#userRoleSelect option[value="admin"]')?.remove();
 document.getElementById("addUserBtn").addEventListener("click", () => modal.classList.add("open"));
 document.getElementById("cancelUserBtn").addEventListener("click", () => modal.classList.remove("open"));
 

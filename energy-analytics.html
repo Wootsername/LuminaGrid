@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -19,16 +19,7 @@
       <div class="brand">
         <img src="assets/logo2.png" alt="LuminaGrid">
       </div>
-      <div class="nav-links" id="navLinks">
-        <a href="dashboard.html" data-roles="super,electrician,finance"><span class="nav-icon">📍</span> Dashboard</a>
-        <a href="energy_data.html" data-roles="super,finance"><span class="nav-icon">⚡</span> Energy</a>
-        <a href="notifications.html" data-roles="super,electrician,finance"><span class="nav-icon">🔔</span>
-          Notification</a>
-        <a href="energy-analytics.html" class="active" data-roles="super,finance"><span class="nav-icon">📊</span>
-          Report</a>
-        <a href="fault-records.html" data-roles="super,electrician"><span class="nav-icon">📋</span> History</a>
-        <a href="node-management.html" data-roles="super,admin"><span class="nav-icon" aria-hidden="true"></span> Admin</a>
-      </div>
+      <div class="nav-links" id="navLinks"></div>
       <div class="user-chip">
         <div class="user-profile">
           <span class="user-avatar" aria-hidden="true">JDL</span>
@@ -48,7 +39,7 @@
         <div class="page-header page-header-card reports-controls">
           <div class="reports-controls-left">
             <h2>REPORTS</h2>
-            <p class="subtitle">Energy consumption, fault summaries, and operational reporting across monitoring nodes.
+            <p class="subtitle">Authorized energy consumption, electricity cost summaries, and financial reporting across monitoring nodes.
             </p>
           </div>
           <div class="reports-controls-right">
@@ -72,32 +63,32 @@
             </div>
           </div>
 
-          <!-- Column 2: Fault Summary -->
+          <!-- Column 2: Authorized Billing & Grid Energy Summary -->
           <div class="report-card reports-fault-card" style="display:flex; flex-direction:column;">
             <div class="reports-card-header">
-              <h3>FAULT SUMMARY</h3>
+              <h3>BILLING &amp; ENERGY SUMMARY</h3>
             </div>
             <div class="reports-card-body reports-fault-list"
               style="display:flex; flex-direction:column; gap:16px; justify-content:center; flex:1;">
               <div class="fault-summary-item total">
-                <div class="fault-summary-icon" aria-label="Total faults"></div>
-                <span>Total Faults</span>
-                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.3rem;"
-                  id="sumTotalFaults">25</span>
+                <div class="fault-summary-icon" aria-label="Configured tariff rate"></div>
+                <span>Tariff Rate (₱/kWh)</span>
+                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.2rem;"
+                  id="sumTariffRate">—</span>
               </div>
 
               <div class="fault-summary-item resolved">
-                <div class="fault-summary-icon" aria-label="Resolved faults"></div>
-                <span>Resolved</span>
-                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.3rem;"
-                  id="sumResolvedFaults">20</span>
+                <div class="fault-summary-icon" aria-label="Reporting nodes"></div>
+                <span>Reporting Nodes</span>
+                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.2rem;"
+                  id="sumReportingNodes">—</span>
               </div>
 
               <div class="fault-summary-item pending">
-                <div class="fault-summary-icon" aria-label="Pending faults"></div>
-                <span>Pending</span>
-                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.3rem;"
-                  id="sumPendingFaults">20</span>
+                <div class="fault-summary-icon" aria-label="Energy consumed today"></div>
+                <span>Today (kWh)</span>
+                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.2rem;"
+                  id="sumTodayKwh">—</span>
               </div>
             </div>
           </div>
@@ -154,6 +145,33 @@
 
         </div>
 
+        <!-- Summary Report Preview Table -->
+        <div class="card" style="margin-top:18px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+            <h3 style="margin:0;">Summary Report Breakdown</h3>
+            <span id="reportActiveFilterLabel" style="font-size:0.78rem; color:var(--gray-500);">Energy &amp; Cost Summary · Monthly View · All Available Dates</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead id="reportTableHead">
+                <tr>
+                  <th>Billing Month</th>
+                  <th>Reporting Nodes</th>
+                  <th>Total Energy (kWh)</th>
+                  <th>Avg / Node (kWh)</th>
+                  <th>Rate (PHP/kWh)</th>
+                  <th>Est. Cost (PHP)</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody">
+                <tr>
+                  <td colspan="6" class="empty-state">Loading energy summary records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Pagination bar matching Figure 28 -->
         <div class="pagination-bar reports-pagination">
           <div class="reports-rows-control">
@@ -164,13 +182,9 @@
               <option>50</option>
             </select>
           </div>
-          <div class="reports-pagination-summary">1 - 10 of 50 items</div>
-          <div class="pagination-pages" aria-label="Report pages">
-            <button class="pagination-arrow" type="button" aria-label="Previous page">&lsaquo;</button>
+          <div class="reports-pagination-summary" id="reportsPaginationSummary">0 items</div>
+          <div class="pagination-pages" id="reportsPaginationPages" aria-label="Report pages">
             <button class="active" type="button">1</button>
-            <button type="button">2</button>
-            <button type="button">3</button>
-            <button class="pagination-arrow" type="button" aria-label="Next page">&rsaquo;</button>
           </div>
         </div>
 
@@ -189,12 +203,10 @@
       <div class="export-dialog-body">
         <div class="filter-step">
           <label class="modal-field" for="modalReportType">
-            <span>Filter by data type</span>
+            <span>Filter by report type</span>
             <select id="modalReportType" aria-label="Choose report type">
-              <option value="all">All Metrics</option>
-              <option value="energy">Energy Consumption</option>
-              <option value="faults">Fault Logs</option>
-              <option value="telemetry">Streetlight Telemetry</option>
+              <option value="energy_summary">Energy &amp; Cost Summary</option>
+              <option value="node_breakdown">Node Energy Breakdown</option>
             </select>
           </label>
         </div>
@@ -209,19 +221,33 @@
         </div>
 
         <div class="filter-step">
+          <span>Date range (optional)</span>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+            <label class="modal-field" for="exportStartDate">
+              <span>From</span>
+              <input type="date" id="exportStartDate" aria-label="Start date">
+            </label>
+            <label class="modal-field" for="exportEndDate">
+              <span>To</span>
+              <input type="date" id="exportEndDate" aria-label="End date">
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-step">
           <span>Export as</span>
           <div class="export-format-list">
             <button class="export-format-card selected" type="button" data-format="spreadsheet">
-              <span class="format-icon spreadsheet-icon">XLS</span>
-              <span><strong>Spreadsheet (.CSV / .XLSX)</strong><small>Best for raw data analysis</small></span>
+              <span class="format-icon spreadsheet-icon">CSV</span>
+              <span><strong>Spreadsheet (.CSV)</strong><small>RFC 4180 UTF-8 tabular energy summary</small></span>
             </button>
             <button class="export-format-card" type="button" data-format="pdf">
               <span class="format-icon pdf-icon">PDF</span>
-              <span><strong>PDF (.PDF)</strong><small>Best for print and sharing</small></span>
+              <span><strong>PDF (.PDF)</strong><small>Formatted printable PDF 1.4 document</small></span>
             </button>
             <button class="export-format-card" type="button" data-format="docx">
               <span class="format-icon docx-icon">W</span>
-              <span><strong>Word (.DOCX)</strong><small>Best for editable summaries</small></span>
+              <span><strong>Word (.DOCX)</strong><small>Office Open XML Word document</small></span>
             </button>
           </div>
         </div>
@@ -246,8 +272,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/energy-analytics.js"></script>
+  <script>openProtectedPage("energy-analytics.html", ["js/profile.js","js/report-exporter.js","js/energy-analytics.js"]);</script>
 </body>
 
 </html>

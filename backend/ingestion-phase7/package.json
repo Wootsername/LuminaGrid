@@ -1,0 +1,19 @@
+{
+  "name": "luminagrid-ingestion-phase7",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.cjs test/https.test.cjs",
+    "test:emulator": "python validation/run_emulator.py",
+    "start": "node src/local.cjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.4.0",
+    "firebase-tools": "15.36.0"
+  }
+}

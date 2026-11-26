@@ -1,0 +1,38 @@
+{
+    "release":  "Phase 49 Node 1 NTP fallback safety",
+    "verifiedUtc":  "2026-11-24T13:52:03.0673320+00:00",
+    "builtSlot":  1,
+    "application":  {
+                        "file":  "node1-phase49-ntp-fallback-app.bin",
+                        "bytes":  500384,
+                        "sha256":  "a4faf7a8414078f5323020ce6f2a678401c31a6b9d8c77f771cbf97a5218abef",
+                        "offset":  "0x10000",
+                        "sectorRoundedBytes":  503808
+                    },
+    "rollback":  {
+                     "file":  "../phase42/node1-phase42-cf-cadence-app.bin",
+                     "bytes":  497696,
+                     "sha256":  "18b0cd75d121061e2f3fc976ed1d39440993d7535b8d3d00f729795de90cec17",
+                     "offset":  "0x10000"
+                 },
+    "partition":  {
+                      "label":  "app0",
+                      "offset":  "0x10000",
+                      "bytes":  1310720,
+                      "tableSha256":  "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1",
+                      "matchesPhase42":  true
+                  },
+    "toolchain":  {
+                      "esp32Core":  "3.3.12",
+                      "tinyGsm":  "0.12.0",
+                      "espSslClient":  "3.1.3",
+                      "esptool":  "5.3.1"
+                  },
+    "fqbn":  "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none",
+    "nativeNtpCases":  23,
+    "offlineChecks":  191,
+    "esptoolVerified":  true,
+    "flashReadyForSeparateAuthorization":  true,
+    "flashed":  false,
+    "physicalNtpAttempts":  0
+}

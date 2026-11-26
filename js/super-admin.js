@@ -2,33 +2,13 @@
 // LuminaGrid — Super Admin
 // ============================================================
 
-const gateForm = document.getElementById("gateForm");
-if (gateForm) {
-  gateForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const pass = document.getElementById("gatePass").value;
-    if (!pass) return;
-
-    document.getElementById("gateWrap").style.display = "none";
-    document.getElementById("panelWrap").style.display = "block";
-  });
-}
+if (typeof paintUserChip === "function") paintUserChip();
+if (typeof wireLogout === "function") wireLogout();
 
 const createAdminForm = document.getElementById("createAdminForm");
 if (createAdminForm) {
   createAdminForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    // Step 13: the passphrase gate above is prototype UX only — real
-    // authorization is the signed-in Firebase administrator session. The
-    // candidate hardened rules require an active admin profile for the
-    // /user + /authz writes this form performs, and no rule access is ever
-    // granted based on the passphrase. Block the client-only path up front.
-    const sessionRole = sessionStorage.getItem("luminagrid_role");
-    const fbUser = (typeof auth !== "undefined" && auth) ? auth.currentUser : null;
-    if (sessionRole !== "super" || !fbUser) {
-      alert("Sign in with an administrator account first — the passphrase gate alone does not grant account-creation access.");
-      return;
-    }
     const resultDiv = document.getElementById("createAdminResult");
 
     const newAdmin = {

@@ -101,7 +101,7 @@ function setup(history = { oldLegacy: LEGACY, current: CURRENT }, applyQuery = t
     setInterval(fn, ms) { intervals.push({ fn, ms }); return intervals.length; }
   });
   vm.runInContext(source("utils"), context);
-  vm.runInContext('requireRole = () => "admin"; paintUserChip = wireLogout = gateNavByRole = () => {};', context);
+  vm.runInContext('requireRole = () => "electrician"; paintUserChip = wireLogout = gateNavByRole = () => {};', context);
   vm.runInContext(source("telemetry-time"), context);
   vm.runInContext(source("data-service") + "\nglobalThis.DataService = DataService;", context);
   return { store, queries, writes, listeners, intervals, errors, logs, elements, markerList, clock,

@@ -237,7 +237,15 @@ const DataService = (() => {
     return best ? { key: best.key, reading: best.reading } : null;
   }
 
+  function _sessionProfile() {
+    return typeof currentSessionProfile === "function" ? currentSessionProfile() : null;
+  }
+
   async function getAllReadings() {
+    const callerRole = _sessionProfile()?.role;
+    if (callerRole && !["super", "electrician"].includes(callerRole)) {
+      throw new Error("Your role is not authorized to access raw sensor readings.");
+    }
     const snapshot = await db
       .ref("sensor_reading")
       .once("value");
@@ -271,6 +279,10 @@ const DataService = (() => {
   }
 
   async function resolveFaultReport(faultId) {
+    const callerRole = _sessionProfile()?.role;
+    if (callerRole && !["super", "electrician"].includes(callerRole)) {
+      throw new Error("Your role is not authorized to resolve fault reports.");
+    }
     const snapshot = await db.ref("fault_report/" + faultId).once("value");
     const report = snapshot.val();
 
@@ -339,6 +351,9 @@ const DataService = (() => {
   // value present in the mock dataset, the value the maintenance history table
   // compares against ("resolved" pill) and the first option of the log form.
   const MAINTENANCE_COMPLETED_STATUS = "Completed";
+  // Exact status values validated by deployed Firebase RTDB rules.
+  const MAINTENANCE_STATUSES = Object.freeze(["In Progress", "Pending Parts", "Completed"]);
+  const MAINTENANCE_UPDATABLE_FIELDS = ["repair_status", "repair_date", "remarks"];
 
   // Next m### id derived purely from the existing Firebase keys, preserving the
   // m001/m002... convention (no Firebase push IDs). Empty node -> "m001".
@@ -365,13 +380,24 @@ const DataService = (() => {
   }
 
   async function addMaintenanceRecord(record) {
+    const profile = _sessionProfile();
+    if (profile && !["super", "electrician"].includes(profile.role)) {
+      throw new Error("Your role is not authorized to log maintenance records.");
+    }
+    const input = record || {};
+    if (input.repair_status && !MAINTENANCE_STATUSES.includes(input.repair_status)) {
+      throw new Error("Unsupported repair status: " + input.repair_status);
+    }
     const maintenanceId = await _nextMaintenanceId();
-    record.maintenance_id = maintenanceId;
+    input.maintenance_id = maintenanceId;
+    if (!input.user_id && profile?.user_id) {
+      input.user_id = profile.user_id;
+    }
 
     // Persist only the known maintenance schema fields.
     const saved = {};
     MAINTENANCE_FIELDS.forEach((field) => {
-      if (record[field] !== undefined) saved[field] = record[field];
+      if (input[field] !== undefined) saved[field] = input[field];
     });
 
     // The referenced fault lives in Firebase fault_report; this function only
@@ -383,7 +409,58 @@ const DataService = (() => {
     return saved;
   }
 
+  // Acknowledge a pending fault without marking repair Completed or resolving
+  // the fault. Stores acknowledged_at + responsible user_id on a linked
+  // maintenance_record (compatible with live deployed RTDB schema) and rejects
+  // duplicate acknowledgments for the same fault_id.
+  async function acknowledgeFaultReport(faultId, streetlightId, remarks) {
+    const profile = _sessionProfile();
+    if (profile && !["super", "electrician"].includes(profile.role)) {
+      throw new Error("Your role is not authorized to acknowledge faults.");
+    }
+    const userId = profile?.user_id;
+    if (!userId) {
+      throw new Error("An authenticated electrician session is required to acknowledge faults.");
+    }
+    const faultSnap = await db.ref("fault_report/" + String(faultId)).once("value");
+    if (!faultSnap.exists()) return null;
+    const fault = faultSnap.val();
+    if (fault.status === "Resolved") {
+      return { duplicate: false, alreadyResolved: true, record: null };
+    }
+
+    const existingRecords = await getMaintenanceRecords();
+    const existingAck = existingRecords.find(
+      (r) => r && String(r.fault_id) === String(faultId) && Boolean(r.acknowledged_at)
+    );
+    if (existingAck) {
+      return { duplicate: true, record: existingAck };
+    }
+
+    const nowIso = new Date().toISOString();
+    const automatic = isAutomaticFaultType(fault.fault_type);
+    const saved = await addMaintenanceRecord({
+      fault_id: String(faultId),
+      streetlight_id: streetlightId != null ? streetlightId : fault.streetlight_id,
+      user_id: userId,
+      repair_status: "In Progress",
+      acknowledged_at: nowIso,
+      repair_date: nowIso,
+      remarks: remarks || (automatic
+        ? "Fault acknowledged; inspection in progress. Hardware fault resolves automatically when telemetry confirms recovery."
+        : "Fault acknowledged; repair in progress.")
+    });
+    return { duplicate: false, record: saved };
+  }
+
   async function updateMaintenanceRecord(id, updates) {
+    const profile = _sessionProfile();
+    if (profile && !["super", "electrician"].includes(profile.role)) {
+      throw new Error("Your role is not authorized to update maintenance records.");
+    }
+    if (updates && updates.repair_status !== undefined && !MAINTENANCE_STATUSES.includes(updates.repair_status)) {
+      throw new Error("Unsupported repair status: " + updates.repair_status);
+    }
     const ref = db.ref("maintenance_record/" + id);
 
     const snapshot = await ref.once("value");
@@ -394,9 +471,10 @@ const DataService = (() => {
 
     const previous = snapshot.val() || {};
 
-    // Apply only the fields the application actually supports.
+    // Apply only mutable fields (keep maintenance_id, fault_id, streetlight_id,
+    // user_id, and acknowledged_at immutable to preserve audit history and live rules).
     const patch = {};
-    MAINTENANCE_FIELDS.forEach((field) => {
+    MAINTENANCE_UPDATABLE_FIELDS.forEach((field) => {
       if (updates && updates[field] !== undefined) patch[field] = updates[field];
     });
 
@@ -434,18 +512,18 @@ const DataService = (() => {
   // record per event, so no content is lost). Return shape (array) and the
   // sent_at descending sort are unchanged.
   async function getNotifications(userId) {
-    let target = userId || null;
-    if (!target) {
-      try {
-        const role = sessionStorage.getItem("luminagrid_role");
-        if (role && role !== "super") {
-          target = sessionStorage.getItem("luminagrid_user_id") || null;
-        }
-      } catch (_) {
-        target = null; // no session context (tools/tests): legacy full read
-      }
-    }
+    const profile = currentSessionProfile();
+    if (!profile || !["super", "electrician"].includes(profile.role)) return [];
+    const target = profile.role === "super" ? userId || null : profile.user_id;
+    return readNotifications(target);
+  }
 
+  async function getSystemNotificationLog() {
+    if (!["super", "admin"].includes(currentSessionProfile()?.role)) return [];
+    return readNotifications(null);
+  }
+
+  async function readNotifications(target) {
     let snapshot;
     if (target) {
       snapshot = await db
@@ -476,6 +554,8 @@ const DataService = (() => {
   }
 
   async function markNotificationRead(notificationId) {
+    const profile = currentSessionProfile();
+    if (!profile || !["super", "electrician"].includes(profile.role)) return null;
     const ref = db.ref(
       "notification/" + notificationId
     );
@@ -486,6 +566,7 @@ const DataService = (() => {
       return null;
     }
     const current = snapshot.val();
+    if (String(current.user_id) !== String(profile.user_id)) return null;
     // Step 13 revision: the candidate owner-write rule only permits the
     // Unread -> Read transition, so an already-Read record needs no write.
     if (current.status === "Read") {
@@ -503,48 +584,28 @@ const DataService = (() => {
   }
 
   // Step 13 revision: Mark-All-As-Read operates on the CURRENT user's own
-  // notification copies only — even for admin (the sidebar badge / mark-all
-  // must never touch another user's copies, only the full-feed admin VIEW
-  // does that). It resolves the logged-in logical user_id from the session,
+  // notification copies only. It resolves the logical user_id from the verified session,
   // queries the user's own records via the same orderByChild path
   // getNotifications() uses, then flips each still-"Unread" copy to "Read"
   // with an individual RECORD-LEVEL write that changes ONLY status. Reuses
   // markNotificationRead() so all other fields (notification_id, fault_id,
   // notification_type, message, sent_at) are preserved exactly and already-Read
   // records are skipped. Returns the number of records updated (0 if none).
-  async function markAllNotificationsRead(userId) {
-    let target = userId || null;
-    if (!target) {
-      try {
-        target = sessionStorage.getItem("luminagrid_user_id") || null;
-      } catch (_) {
-        target = null; // no session (tools/tests): nothing to mark
-      }
-    }
+  async function markAllNotificationsRead() {
+    const target = currentSessionProfile()?.user_id;
     if (!target) return 0;
-
     const notifs = await getNotifications(target);
     const unread = notifs.filter((n) => n.status === "Unread");
     let updated = 0;
     for (const n of unread) {
-      await markNotificationRead(n.notification_id);
-      updated += 1;
+      if (await markNotificationRead(n.notification_id)) updated += 1;
     }
     return updated;
   }
 
-  async function getUnreadCount(userId) {
-    let target = userId || null;
-    if (!target) {
-      // Step 13 revision: the badge is ALWAYS scoped to the current user's own
-      // copies for EVERY role, including admin. Even though admin can read the
-      // full feed, the unread badge must never count other users' copies.
-      try {
-        target = sessionStorage.getItem("luminagrid_user_id") || null;
-      } catch (_) {
-        target = null; // no session (tools/tests): fall back to full-feed read
-      }
-    }
+  async function getUnreadCount() {
+    const target = currentSessionProfile()?.user_id;
+    if (!target) return 0;
     const notifs = await getNotifications(target);
     return notifs.filter((n) => n.status === "Unread").length;
   }
@@ -667,6 +728,11 @@ const DataService = (() => {
   // again so no orphaned credential is left behind.
   async function addUser(user) {
     const input = user || {};
+    const caller = currentSessionProfile()?.role;
+    const allowedRoles = caller === "super" ? ["admin", "electrician", "finance"] : ["electrician", "finance"];
+    if (!["super", "admin"].includes(caller) || !allowedRoles.includes(input.role)) {
+      throw new Error("Your role cannot create this account.");
+    }
     const password = input.password;
     if (!password) {
       throw new Error("A password is required to create a sign-in account.");
@@ -737,9 +803,15 @@ const DataService = (() => {
   // this project does not have. Enforcement therefore happens in the app:
   // login rejects Deactivated profiles and session checks do the same.
   async function deactivateUser(userId) {
+    if (!["super", "admin"].includes(currentSessionProfile()?.role)) {
+      throw new Error("Your role cannot deactivate accounts.");
+    }
     const snapshot = await db.ref("user/" + String(userId)).once("value");
     if (!snapshot.exists()) return null;
     const profile = snapshot.val();
+    if (!["electrician", "finance"].includes(profile.role)) {
+      throw new Error("This account cannot be deactivated from the dashboard.");
+    }
     // Step 13: mirror the status flip into /authz in the SAME atomic update as
     // the profile. The authz record is never deleted (historical references
     // stay intact) — only its status changes. Profiles that predate the
@@ -772,6 +844,10 @@ const DataService = (() => {
   // alone would desync the Firebase Auth login email (changing another
   // account's Auth email requires the Admin SDK — see migration report).
   async function updateUser(userId, updates) {
+    const caller = _sessionProfile();
+    if (caller && String(caller.user_id) !== String(userId) && !["super", "admin"].includes(caller.role)) {
+      throw new Error("You can only update your own account profile.");
+    }
     const snapshot = await db.ref("user/" + String(userId)).once("value");
     if (!snapshot.exists()) return null;
     const current = snapshot.val();
@@ -902,8 +978,8 @@ const DataService = (() => {
     getStreetlights, getStreetlight, upsertStreetlight,
     getLatestReading, getLatestReadingEntry, getAllReadings, parseTelemetryTimestamp, timestampAge,
     getFaultReports, resolveFaultReport, isAutomaticFaultType,
-    getMaintenanceRecords, addMaintenanceRecord, updateMaintenanceRecord,
-    getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount,
+    getMaintenanceRecords, addMaintenanceRecord, acknowledgeFaultReport, updateMaintenanceRecord, MAINTENANCE_STATUSES,
+    getNotifications, getSystemNotificationLog, markNotificationRead, markAllNotificationsRead, getUnreadCount,
     getUsers, getUserByEmail, getUserById, getUserByAuthUid, setAuthUid, getAuthz,
     addUser, deactivateUser, updateUser,
     getTotalKwhToday, getMonthlyEnergy,

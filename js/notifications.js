@@ -2,7 +2,7 @@
 // LuminaGrid — Notifications & Alerts
 // ============================================================
 
-const currentRole = requireRole(["super", "electrician"]);
+const currentRole = requireRole();
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
@@ -36,7 +36,7 @@ function formatNotifDate(iso) {
 }
 
 async function buildRows() {
-  const notifications = await DataService.getNotifications(); // Fetch all for full feed in demo
+  const notifications = await DataService.getNotifications();
   const faultReports = await DataService.getFaultReports();
   const streetlights = await DataService.getStreetlights();
 
@@ -144,7 +144,7 @@ async function viewNotification(notificationId) {
   `;
 
   const markReadBtn = document.getElementById("notifMarkReadBtn");
-  if (n.status === "Unread") {
+  if (n.status === "Unread" && String(n.user_id) === String(currentSessionProfile()?.user_id)) {
     markReadBtn.style.display = "inline-flex";
     markReadBtn.onclick = async () => {
       await markRead(n.notification_id);

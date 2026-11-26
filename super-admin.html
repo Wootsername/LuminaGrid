@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -20,30 +20,20 @@
         <img src="assets/logo2.png" alt="LuminaGrid">
         <small style="margin-left:8px; display:inline;">Super Admin Panel</small>
       </div>
-      <div class="user-chip">
-        <a href="index.html" class="logout-btn">← Back to LGU Sign In</a>
-      </div>
-    </div>
-
-    <div id="gateWrap" class="flex-center" style="min-height:75vh;">
-      <div class="card" style="max-width:380px;">
-        <h2>Super Admin Sign In</h2>
-        <p class="sub">Development & System Provisioning Access</p>
-        <div class="error-box" id="gateError"></div>
-        <form id="gateForm">
-          <div class="field">
-            <label>Dev Passphrase</label>
-            <input type="password" id="gatePass" required placeholder="Enter developer passphrase" class="no-icon">
+      <div class="user-chip" style="display:flex; align-items:center; gap:12px;">
+        <div class="user-profile" style="display:flex; align-items:center; gap:8px;">
+          <span class="user-avatar" aria-hidden="true">SA</span>
+          <div class="user-profile-copy">
+            <span id="userName">—</span>
+            <span class="role-badge" id="userRole">—</span>
           </div>
-          <button type="submit" class="btn btn-amber">Enter Panel</button>
-        </form>
-        <p class="form-footer" style="font-size:0.75rem;">
-          Any passphrase works in mock/prototype mode.
-        </p>
+        </div>
+        <a href="dashboard.html" class="logout-btn">Dashboard</a>
+        <button class="logout-btn" id="logoutLink" type="button"><span class="logout-icon" aria-hidden="true"></span>Logout</button>
       </div>
     </div>
 
-    <div id="panelWrap" style="display:none;" class="page-wrap">
+    <div id="panelWrap" class="page-wrap">
       <div class="card" style="max-width:540px; margin:20px auto;">
         <h3>Create Barangay / LGU Administrator Account</h3>
         <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:20px;">
@@ -76,7 +66,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/super-admin.js"></script>
+  <script>openProtectedPage("super-admin.html", ["js/profile.js", "js/super-admin.js"]);</script>
 </body>
 
 </html>

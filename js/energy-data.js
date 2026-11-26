@@ -9,7 +9,7 @@
 //   - Nodes with no telemetry show NO DATA / 0 — never fabricated.
 // ============================================================
 
-const currentRole = requireRole(["super", "finance"]);
+const currentRole = requireRole();
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);

@@ -10,7 +10,7 @@
 // this: if a node disconnects we resume accumulation from the next fresh
 // reading instead of assuming the last power continued indefinitely.
 const MAX_ENERGY_GAP_MS = 60000;
-const { inspectEnergyInputs } = require("./energy-diagnostics");
+const { inspectEnergyInputs, effectiveEnergyPowerW } = require("./energy-diagnostics");
 
 // Philippines is UTC+8 with no DST, so a fixed offset is exact year-round and
 // lets us find local day boundaries deterministically.
@@ -89,12 +89,14 @@ function intervalKey(sid, prevTs, curTs) {
 }
 
 function mkState(r) {
-  // Accept both raw reading shape ({ key, ts, power_consumption }) and the
-  // loop's running shape ({ ts, power, key }).
+  // Accept both raw reading shape ({ key, ts, power_consumption, light_status })
+  // and the loop's running shape ({ ts, power, key }). Uses effectiveEnergyPowerW
+  // so verified OFF-state residual noise (~0.04 W) does not leak into kWh baseline
+  // while the stored sensor_reading record itself remains completely unmodified.
   return {
     last_reading_id: r.key,
     last_timestamp: new Date(r.ts).toISOString(),
-    last_power_w: typeof r.power_consumption === "number" ? r.power_consumption : r.power
+    last_power_w: effectiveEnergyPowerW(r)
   };
 }
 
@@ -131,8 +133,9 @@ function planIntervals(state, readings, nowMs = Date.now()) {
 
   for (const r of valid) {
     if (r.ts <= prev.ts) continue; // older / duplicate / replay
+    const rPower = effectiveEnergyPowerW(r);
     if (typeof prev.power === "number" && r.ts - prev.ts <= MAX_ENERGY_GAP_MS) {
-      const kwh = integrateIntervalKwh(prev.power, r.power_consumption, r.ts - prev.ts);
+      const kwh = integrateIntervalKwh(prev.power, rPower, r.ts - prev.ts);
       if (kwh >= 0) { // a valid zero-watt interval is still processed once
         intervals.push({
           key: intervalKey(undefined, prev.ts, r.ts), // sid filled by worker
@@ -144,7 +147,7 @@ function planIntervals(state, readings, nowMs = Date.now()) {
         });
       }
     }
-    prev = { ts: r.ts, power: r.power_consumption, key: r.key };
+    prev = { ts: r.ts, power: rPower, key: r.key };
   }
 
   return { bootstrap: false, intervals, newState: mkState(prev) };
@@ -152,6 +155,7 @@ function planIntervals(state, readings, nowMs = Date.now()) {
 
 module.exports = {
   MAX_ENERGY_GAP_MS,
+  effectiveEnergyPowerW,
   integrateIntervalKwh,
   manilaMonthKey,
   manilaDayKey,

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -19,14 +19,7 @@
       <div class="brand">
         <img src="assets/logo2.png" alt="LuminaGrid">
       </div>
-      <div class="nav-links" id="navLinks">
-        <a href="dashboard.html" data-roles="super,electrician,finance"><span class="nav-icon">📍</span> Dashboard</a>
-        <a href="energy_data.html" data-roles="super,finance"><span class="nav-icon">⚡</span> Energy</a>
-        <a href="notifications.html" data-roles="super,electrician,finance"><span class="nav-icon">🔔</span> Notification</a>
-        <a href="energy-analytics.html" data-roles="super,finance"><span class="nav-icon">📊</span> Report</a>
-        <a href="fault-records.html" data-roles="super,electrician"><span class="nav-icon">📋</span> History</a>
-        <a href="node-management.html" data-roles="super,admin"><span class="nav-icon" aria-hidden="true"></span> Admin</a>
-      </div>
+      <div class="nav-links" id="navLinks"></div>
       <div class="user-chip">
         <div class="user-profile">
           <span class="user-avatar" aria-hidden="true">JDL</span>
@@ -69,13 +62,15 @@
               <th>Node / Pole</th>
               <th>Electrician</th>
               <th>Repair Status</th>
+              <th>Acknowledged</th>
               <th>Repair Date</th>
               <th>Remarks</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="maintenanceTableBody">
             <tr>
-              <td colspan="6" class="empty-state">Loading maintenance records...</td>
+              <td colspan="8" class="empty-state">Loading maintenance records...</td>
             </tr>
           </tbody>
         </table>
@@ -87,7 +82,7 @@
     <div class="modal-backdrop" id="maintenanceModal">
       <div class="card" style="max-width:440px;">
         <h2>Log Maintenance Record</h2>
-        <p class="sub">Record repair details and update streetlight status.</p>
+        <p class="sub">Record repair details and track maintenance progress.</p>
         <form id="maintenanceForm">
           <div class="field">
             <label>Target Streetlight Node</label>
@@ -96,9 +91,9 @@
           <div class="field">
             <label>Repair Status</label>
             <select id="mRepairStatus" required class="no-icon">
-              <option value="Completed">Completed</option>
               <option value="In Progress">In Progress</option>
               <option value="Pending Parts">Pending Parts</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
           <div class="field">
@@ -113,6 +108,36 @@
       </div>
     </div>
 
+    <!-- Update Repair Status Modal -->
+    <div class="modal-backdrop" id="updateRepairModal" role="dialog" aria-modal="true" aria-labelledby="updateRepairTitle">
+      <div class="card" style="max-width:460px;">
+        <h2 id="updateRepairTitle">Update Repair Status</h2>
+        <p class="sub" id="editRepairMeta">Update workflow progress while preserving historical audit fields.</p>
+        <form id="updateRepairForm">
+          <input type="hidden" id="editMaintenanceId">
+          <div class="field">
+            <label for="editRepairStatus">Repair Status</label>
+            <select id="editRepairStatus" required class="no-icon">
+              <option value="In Progress">In Progress</option>
+              <option value="Pending Parts">Pending Parts</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editRepairRemarks">Remarks / Repair Notes</label>
+            <input type="text" id="editRepairRemarks" placeholder="Update progress or parts status" required class="no-icon">
+          </div>
+          <p id="editRepairAutoNote" style="display:none; font-size:0.78rem; color:var(--gray-500); margin-top:8px;">
+            Linked to an automatically detected hardware fault — updating repair status will not force the hardware fault Resolved until telemetry confirms recovery.
+          </p>
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" id="cancelUpdateRepairBtn">Cancel</button>
+            <button type="submit" class="btn btn-amber" id="saveUpdateRepairBtn">Update Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -122,8 +147,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/maintenance.js"></script>
+  <script>openProtectedPage("maintenance.html", ["js/profile.js","js/maintenance.js"]);</script>
 </body>
 
 </html>

@@ -1,0 +1,236 @@
+{
+    "schemaVersion":  1,
+    "release":  "LuminaGrid Phase 58B integrated Node 1 supervised pilot",
+    "createdUtc":  "2026-11-24T20:04:50.9735239+00:00",
+    "gitReference":  "c333c8569889e9be6f6feec1a76c00b718bfa318",
+    "approvedForSeparatePilot":  true,
+    "authorizationState":  "No physical or production activation authorization has been issued for this pilot",
+    "physicalPreflight":  "The signed-in dedicated Chrome P-001 panel remains to be verified before activation",
+    "invariants":  {
+                       "sid":  1,
+                       "node":  "node001",
+                       "maxAdmissions":  40,
+                       "maxSeconds":  1800,
+                       "writerSdkOperationsPerAdmission":  1,
+                       "maxWorkerPasses":  40,
+                       "workerSdkOperationsPerPass":  7,
+                       "maxConcurrentWriter":  1,
+                       "maxConcurrentWorker":  1,
+                       "maxEnergyGapSeconds":  60,
+                       "energyDecimalPlaces":  6,
+                       "automaticSms":  "DISARMED",
+                       "origin":  "http://127.0.0.1:8443",
+                       "publicGateway":  "https://api.luminagridph.com",
+                       "rtdbProject":  "luminagrid-cf8c4",
+                       "trustReference":  "Phase 57 frozen ISRG Root X2",
+                       "rollback":  "Phase 42 app0"
+                   },
+    "verification":  {
+                         "rehearsalPass":  17,
+                         "regressionPass":  112,
+                         "phase58AcceptedChecks":  6,
+                         "productionWrites":  0,
+                         "phase57HashesMatched":  87,
+                         "manifestHashAlgorithm":  "SHA-256"
+                     },
+    "runtime":  {
+                    "node":  "24.22.3",
+                    "firebaseDeviceSdk":  "13.4.0",
+                    "rtdbEmulator":  "4.11.2",
+                    "testJdk":  "21.0.8",
+                    "operatingSystem":  "Windows",
+                    "dashboard":  "https://luminagrid-cf8c4--preview-phase24-k3e41pu3.web.app/dashboard.html"
+                },
+    "files":  [
+                  {
+                      "path":  "backend/energy-diagnostics.js",
+                      "bytes":  3669,
+                      "sha256":  "bc1939d8b734185087147e7ee4f3f333edf80bb7e6b20c0de044445f70b6c2ff"
+                  },
+                  {
+                      "path":  "backend/energy-service.js",
+                      "bytes":  6985,
+                      "sha256":  "7796681640d70cfca8ef761fc43178bd6ba36e167acf9433b7054718bb9933a1"
+                  },
+                  {
+                      "path":  "backend/energy-worker.js",
+                      "bytes":  11034,
+                      "sha256":  "fa273e56ce10246da316ff23a82b65abced86de38274517879ae991cf1e5ac5e"
+                  },
+                  {
+                      "path":  "backend/fault-service.js",
+                      "bytes":  11047,
+                      "sha256":  "dca9e03d6efa59004027be8641e2e4057c5c7ed626ff601ea7104e94307c1841"
+                  },
+                  {
+                      "path":  "backend/fault-worker.js",
+                      "bytes":  23267,
+                      "sha256":  "2c8f9afa9dd67551c9d432b72e37c6b000253b837dfca81ee74a60cf76dcb3d0"
+                  },
+                  {
+                      "path":  "backend/firebase-admin.js",
+                      "bytes":  1870,
+                      "sha256":  "b657508b3474aae660834514cae0019f095c8a54a114aea6e598f0abe6fe6504"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase22n/src/phase22-ingestion-backend.cjs",
+                      "bytes":  19861,
+                      "sha256":  "47639a8cd5601a76b6b4f59b2a4fb9ef4c6fb0f99dd24d724ac48f60efeb27e8"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase22n/src/phase22n-https-ingress.cjs",
+                      "bytes":  21666,
+                      "sha256":  "3423e1c51bf223716f069ab7909b150e20d41dfcf25559379652fc695687ccb4"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase22n/src/run-phase22n-ingress.cjs",
+                      "bytes":  13783,
+                      "sha256":  "119ea5aed9d5a403e0dc8d1ce4654e04d7d0bbfa5c4fce8761e111a727a93c63"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase22n/test/node1-firebase-readonly-preflight.cjs",
+                      "bytes":  13410,
+                      "sha256":  "9cb020871c2a42996ebd2a9fcd26deb798c99880d915113f1f81a5b37b61cf61"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase7/package-lock.json",
+                      "bytes":  349172,
+                      "sha256":  "e15fb537a913bc4aa84b7f0c583a48c8c8ea0b2a7cdc39eacdf2d49d5b04ca97"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase7/src/engine.cjs",
+                      "bytes":  3842,
+                      "sha256":  "d34ce206485eddc4917eda9e9ec3628fc86444fecfc80c4321b08eae3a572586"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase7/src/ledger.cjs",
+                      "bytes":  6218,
+                      "sha256":  "a8107a4c1934adb4e0e65a0d5f4d421d24f7780dcf40556d91fa1f04b2be2c12"
+                  },
+                  {
+                      "path":  "backend/ingestion-phase7/src/protocol.cjs",
+                      "bytes":  3537,
+                      "sha256":  "808d69ba8eb4bfe2558f989b24cf2319b194628a23db5b5c8c6dbb1c9004d054"
+                  },
+                  {
+                      "path":  "backend/package-lock.json",
+                      "bytes":  73109,
+                      "sha256":  "9e10723008dd8b0f69f6fc9e60addd0b4165b2f7e8377b0acf4a3fee44c8f11d"
+                  },
+                  {
+                      "path":  "docs/deployment/phase42/node1-phase42-cf-cadence-app.bin",
+                      "bytes":  497696,
+                      "sha256":  "18b0cd75d121061e2f3fc976ed1d39440993d7535b8d3d00f729795de90cec17"
+                  },
+                  {
+                      "path":  "docs/deployment/phase49/node1-phase49-ntp-fallback-app.bin",
+                      "bytes":  500384,
+                      "sha256":  "a4faf7a8414078f5323020ce6f2a678401c31a6b9d8c77f771cbf97a5218abef"
+                  },
+                  {
+                      "path":  "docs/deployment/phase56/full-firebase-snapshot.cjs",
+                      "bytes":  8373,
+                      "sha256":  "aa150e8b36cda35d9e758c071c911a86ba25eed8271e599c01730e930708ad24"
+                  },
+                  {
+                      "path":  "docs/deployment/phase56/node1-write-guard.cjs",
+                      "bytes":  13208,
+                      "sha256":  "bcde40817cacd78c3e7d163a9a0c17e2675988e41120a66fe46883bb1110655b"
+                  },
+                  {
+                      "path":  "docs/deployment/phase57/release-manifest.json",
+                      "bytes":  21200,
+                      "sha256":  "d71c30c2840743358f2524588fef41d4151735a51a909f91e87c8dd5a477686b"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58/atomic-node1-delivery.cjs",
+                      "bytes":  1616,
+                      "sha256":  "88b4f883e663225b6a0910db780d174e4e3ccc094d51fcf63e4922f8726a1429"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58/pilot-cutoff.cjs",
+                      "bytes":  3031,
+                      "sha256":  "d3f672d860996e4ec3fc3c6cd2e9eebc73083424fd75569a02410146464a930b"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58/pilot-offline.test.cjs",
+                      "bytes":  11805,
+                      "sha256":  "e0550b751ddd3edf174b864ebe60b781dda3a4b86db4f9c9ff5626373fb56dc6"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58/readiness-readonly.json",
+                      "bytes":  7131,
+                      "sha256":  "c2140fbbab799f0f0de2e8b873ef9e6444c00784e68c861866cc25a024c64cd7"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/activate-pilot.ps1",
+                      "bytes":  15631,
+                      "sha256":  "1b74d325a3120140060755520f4f8121ba9a49e4708ffd8ae0c18750f77c400c"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/capture-pilot.cjs",
+                      "bytes":  3545,
+                      "sha256":  "d22fa67b915e4cc0c685f9b37c75003624048cda6c6f7b6e18332b96174b4c22"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/pilot-firebase.cjs",
+                      "bytes":  6834,
+                      "sha256":  "de8014a161d7d25021cbe34ae1509e7c96dd4814f5bc68df538cc8b3f131befe"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/pilot-gateway.cjs",
+                      "bytes":  4940,
+                      "sha256":  "6f2651167e9f225623226dba495eac4dd745dc35d66877ebd66b0e8e1b07bba6"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/pilot-rehearsal.test.cjs",
+                      "bytes":  23232,
+                      "sha256":  "055015563dddc88607ee4fa5c7c509593e4e1cdb9de53fe3c5ed8806c9291dc5"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/pilot-runtime.cjs",
+                      "bytes":  16931,
+                      "sha256":  "058283f1a07842dd9b38e381e75bbb6e7e8dfc5879c9180fa79bb4442a0e816f"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/pilot-store.cjs",
+                      "bytes":  5805,
+                      "sha256":  "da306fe5f0e5f988f952eb80a19b3318a92aa83174af7b94615e5fb03256aad3"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/pilot-worker.cjs",
+                      "bytes":  14232,
+                      "sha256":  "bec7b6a6365cb53d1fadd0edaa9469fbb630c5a7ffc348c0fa172b55dd288237"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/readiness-readonly.json",
+                      "bytes":  1284,
+                      "sha256":  "fb0fb55b6f5ab6e7561b5e579cbb6a3e4be80baead102c0331fb61be0d241b21"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/readiness-report.md",
+                      "bytes":  8535,
+                      "sha256":  "65c01d2ad74addf7e71df6bbf8dc4298380026afc957642c70c4f4a5c032958b"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/rehearsal.log",
+                      "bytes":  3402,
+                      "sha256":  "4663540e64721ecf68b7766469c4edf0acdff7716f3e76e118a033564a18cc34"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/stop-pilot.ps1",
+                      "bytes":  1005,
+                      "sha256":  "324d5b97f38876050700701759c509b167681abc2e2086f38ccb291a9e2f464d"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/verify-pilot-evidence.cjs",
+                      "bytes":  5548,
+                      "sha256":  "1d2d9e6d31f8e4a415b04ac37c9e4ab7c54b150d79d36730a329961fb7bd3a0d"
+                  },
+                  {
+                      "path":  "docs/deployment/phase58b/worker-regressions.log",
+                      "bytes":  47590,
+                      "sha256":  "1b144e7ea24b6c0dab59717fdb69953d7e81a52618eb65a4ba3e153dae889a20"
+                  }
+              ]
+}

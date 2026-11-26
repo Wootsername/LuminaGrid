@@ -58,134 +58,147 @@ const NAV_ITEMS = Object.freeze([
   { label: "Report", path: "energy-analytics.html", roles: ["super", "finance"], icon: "report" },
   { label: "History", path: "fault-records.html", roles: ["super", "electrician"], icon: "history" },
   { label: "Maintenance", path: "maintenance.html", roles: ["super", "electrician"], icon: "maintenance" },
-  { label: "Admin", path: "node-management.html", roles: ["super", "admin"], icon: "admin", activePaths: ["node-management.html", "user-management.html", "system-logs.html"] }
-].map((item) => Object.freeze({
-  ...item,
-  roles: Object.freeze([...item.roles]),
-  activePaths: item.activePaths ? Object.freeze([...item.activePaths]) : undefined
-})));
+  { label: "Admin", path: "node-management.html", roles: ["super", "admin"], icon: "admin",
+    relatedPaths: ["user-management.html", "system-logs.html"] },
+  { label: "Super Admin", path: "super-admin.html", roles: ["super"], icon: "admin" }
+]);
 
-function currentRouteName() {
-  const path = window.location.pathname.replace(/\\/g, "/").split("/").pop() || "dashboard.html";
-  const routeAliases = {
-    energy: "energy_data.html",
-    report: "energy-analytics.html",
-    notifications: "notifications.html",
-    dashboard: "dashboard.html",
-    admin: "node-management.html"
+const USER_ROLES = new Set(["super", "admin", "electrician", "finance"]);
+let pageSession = null;
+let protectedPage = null;
+
+function defaultLandingPage(role) {
+  return role === "admin" ? "user-management.html" : "dashboard.html";
+}
+
+async function resolveSessionProfile(fbUser) {
+  if (!fbUser?.uid) return null;
+  const entry = await DataService.getAuthz(fbUser.uid);
+  if (!entry?.user_id || entry.status !== "Active" || !USER_ROLES.has(entry.role)) return null;
+  const profile = await DataService.getUserById(entry.user_id);
+  if (profile?.status === "Deactivated") throw new Error("inactive");
+  if (!profile || profile.status !== "Active" || profile.role !== entry.role
+      || profile.user_id !== entry.user_id || (profile.auth_uid && profile.auth_uid !== fbUser.uid)) return null;
+  return profile;
+}
+
+function cacheSessionProfile(profile) {
+  const displayName = [profile.first_name, profile.last_name].filter(Boolean).join(" ")
+    || profile.full_name || "";
+  sessionStorage.setItem("luminagrid_role", profile.role);
+  sessionStorage.setItem("luminagrid_user_id", profile.user_id);
+  sessionStorage.setItem("luminagrid_name", displayName);
+  sessionStorage.setItem("luminagrid_initials", formatInitials(displayName));
+}
+
+function currentSessionProfile() {
+  return pageSession?.profile || null;
+}
+
+function requireRole() {
+  return currentSessionProfile()?.role || null;
+}
+
+function loadProtectedScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Could not load " + src));
+    document.body.append(script);
+  });
+}
+
+function openProtectedPage(page, scripts) {
+  protectedPage = page;
+  const pageAccess = NAV_ITEMS.find(item => item.path === page || item.relatedPaths?.includes(page));
+  const redirect = (target) => {
+    pageSession = null;
+    document.documentElement.setAttribute("data-auth-pending", "");
+    window.location.replace(target);
   };
-  return routeAliases[path] || path;
+  const endSession = () => {
+    sessionStorage.clear();
+    redirect("index.html");
+  };
+  if (typeof auth === "undefined" || !auth) {
+    endSession();
+    return;
+  }
+  const observe = auth.onIdTokenChanged || auth.onAuthStateChanged;
+  let attempt = 0;
+  observe.call(auth, async fbUser => {
+    const checking = ++attempt;
+    if (!fbUser) {
+      endSession();
+      return;
+    }
+    let profile = null;
+    try {
+      profile = await resolveSessionProfile(fbUser);
+    } catch (error) {
+      if (checking !== attempt) return;
+      if (error.code !== "PERMISSION_DENIED" && error.message !== "inactive") {
+        console.warn("LuminaGrid session verification failed.", error.code || error.name);
+      }
+    }
+    if (checking !== attempt) return;
+    if (!profile) {
+      endSession();
+      try { await auth.signOut(); } catch (_) { /* The page session has ended. */ }
+      return;
+    }
+    if (!pageAccess?.roles.includes(profile.role)) {
+      redirect(defaultLandingPage(profile.role));
+      return;
+    }
+    if (pageSession) {
+      if (pageSession.uid !== fbUser.uid || pageSession.profile.role !== profile.role
+          || pageSession.profile.user_id !== profile.user_id) {
+        pageSession = null;
+        document.documentElement.setAttribute("data-auth-pending", "");
+        window.location.reload();
+      }
+      return;
+    }
+
+    pageSession = { uid: fbUser.uid, profile: Object.freeze(profile) };
+    cacheSessionProfile(profile);
+    try {
+      for (const script of scripts) {
+        if (!pageSession) return;
+        await loadProtectedScript(script);
+      }
+    } catch (error) {
+      console.error(error);
+      const message = document.createElement("p");
+      message.setAttribute("role", "alert");
+      message.textContent = "This page could not load. Refresh to try again.";
+      document.body.prepend(message);
+    }
+    if (pageSession) document.documentElement.removeAttribute("data-auth-pending");
+  });
 }
 
 function renderGlobalNav() {
   const nav = document.getElementById("navLinks");
-  const role = sessionStorage.getItem("luminagrid_role");
+  const role = requireRole();
   if (!nav || !role) return;
 
-  const currentRoute = currentRouteName();
-  nav.innerHTML = NAV_ITEMS.map((item) => {
-    const visible = item.roles.includes(role);
-    const active = currentRoute === item.path || (item.activePaths || []).includes(currentRoute);
+  nav.innerHTML = NAV_ITEMS.filter(item => item.roles.includes(role)).map(item => {
+    const active = protectedPage === item.path || item.relatedPaths?.includes(protectedPage);
     const badge = item.icon === "notification"
       ? '<span class="nav-notif-badge" id="navNotifBadge" aria-label="Unread notifications"></span>'
-      : '';
-    return `<a href="${item.path}" class="${active ? "active" : ""}" data-roles="${item.roles.join(",")}" data-nav-icon="${item.icon}"${active ? ' aria-current="page"' : ""}${visible ? "" : " hidden"}>
+      : "";
+    return `<a href="${item.path}"${active ? ' class="active" aria-current="page"' : ""} data-nav-icon="${item.icon}">
       <span class="nav-icon" aria-hidden="true"></span>${item.label}${badge}
     </a>`;
   }).join("");
 }
 
-// Call on every protected page to enforce the Use Case Diagram's
-// access boundaries (e.g. only 'admin' may see Node Management,
-// User Management, Fault Records, System Logs).
-// Since Step 9, sessionStorage is only a UI cache: Firebase
-// Authentication is the actual source of truth for "is someone
-// signed in", so a stale local session must not grant access.
-function requireRole(allowedRoles) {
-  const role = sessionStorage.getItem("luminagrid_role");
-  if (!role) {
-    window.location.href = "index.html";
-    return null;
-  }
-  _enforceFirebaseSession();
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    alert("Your role (" + roleLabel(role) + ") doesn't have access to this page.");
-    // Redirect to a page the user can access: admin -> user management,
-    // everyone else -> dashboard.
-    window.location.href = role === "admin" ? "user-management.html" : "dashboard.html";
-    return null;
-  }
-  return role;
-}
-
-// Verify via auth.onAuthStateChanged that Firebase Authentication really
-// has a signed-in user, and that the linked /user profile still exists and
-// is Active. If not, end the Auth session, clear the cached UI session and
-// return to the login page. Smallest change that prevents a logged-out
-// user from being treated as authenticated merely because stale
-// sessionStorage exists. Role/profile data in sessionStorage remains only
-// as UI convenience for the nav/chips.
-function _enforceFirebaseSession() {
-  if (typeof auth === "undefined" || !auth) return;
-  auth.onAuthStateChanged(async (fbUser) => {
-    const reject = async () => {
-      try { await auth.signOut(); } catch (_) { /* already signed out */ }
-      sessionStorage.clear();
-      window.location.href = "index.html";
-    };
-    if (!fbUser) {
-      // No Firebase Auth session — only stale local storage remains.
-      await reject();
-      return;
-    }
-    try {
-      // Step 13 revision: authz-first resolution (auth.uid -> authz/{uid} ->
-      // logical user_id -> own profile) so hardened rules never need a whole
-      // /user scan. PERMISSION_DENIED means "no authz / deactivated" -> reject.
-      // Missing authz under still-permissive rules (transition) falls back to
-      // the legacy lookups. Other errors keep the existing blip tolerance.
-      let profile = null;
-      let entry = null;
-      try {
-        entry = await DataService.getAuthz(fbUser.uid);
-      } catch (err) {
-        if (err && err.code === "PERMISSION_DENIED") {
-          await reject();
-          return;
-        }
-        throw err; // transient read failure -> outer catch keeps session
-      }
-      if (entry && entry.user_id) {
-        profile = await DataService.getUserById(entry.user_id);
-      } else {
-        profile = await DataService.getUserByAuthUid(fbUser.uid);
-        if (!profile && fbUser.email) {
-          profile = await DataService.getUserByEmail(fbUser.email);
-        }
-      }
-      if (!profile || String(profile.status) !== "Active") {
-        await reject();
-      }
-    } catch (_) {
-      // Profile read failed (e.g. transient network error) — keep the
-      // session rather than locking the user out on a blip.
-    }
-  });
-}
-
-function gateNavByRole(role) {
+function gateNavByRole() {
   renderGlobalNav();
-  document.querySelectorAll("#navLinks a").forEach((link) => {
-    const allowed = (link.dataset.roles || "super,electrician,finance")
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-    const visible = allowed.includes(role);
-    link.hidden = !visible;
-    link.setAttribute("aria-hidden", String(!visible));
-  });
-  // Kick off real-time notification badge polling
-  _startNotificationBadgePolling();
+  if (document.getElementById("navNotifBadge")) _startNotificationBadgePolling();
 }
 
 // ---- Real-time notification badge ----

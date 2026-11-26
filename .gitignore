@@ -1,34 +1,68 @@
 # ---- dependencies (never committed) ----
 node_modules/
 
-# ---- Firebase Admin credentials — NEVER commit private keys ----
+# ---- Firebase Admin credentials & private secrets — NEVER commit ----
 serviceAccountKey.json
 *serviceAccount*.json
 *service-account*.json
 backend/serviceAccountKey.json
 .env
 .env.*
+!.env.example
+*hmac*.hex
+*.hex
+*credentials*.json
+*tunnel*token*
+*cloudflared*.json
 
-# ---- local outputs and editor/OS cache ----
+# ---- Firebase CLI cache, emulators & local debug logs ----
+.firebase/
+database-debug.log
+firebase-debug.log
+ui-debug.log
 *.log
-Thumbs.db
-.DS_Store
-__pycache__/
-*.py[cod]
-.pytest_cache/
-coverage/
 
-# ---- local databases and private key material ----
+# ---- local databases, runtime ledgers, NVS/flash dumps & private exports ----
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
 *.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm
+*.jsonl
 *.pem
 *.key
 *.p12
 *.pfx
+*nvs*.bin
+*flash*dump*.bin
+*backup*.bin
+*firebase*export*.json
+*firebase-after*.json
+*firebase-before*.json
+*firebase-baseline*.json
+data/*.json
+
+# ---- Arduino build caches & local scratch ----
+build/
+.arduino/
+scratch/
+*.elf
+*.map
+
+# ---- Unfinished commissioning & experimental local work ----
+docs/deployment/phase60/
+docs/deployment/phase62/
+
+# ---- local editor / OS / Python cache ----
+.continue/
+.qodo/
+Thumbs.db
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+coverage/
 
 # ---- retired one-off scripts kept only in existing local checkouts ----
 /backend/test/_debug.js

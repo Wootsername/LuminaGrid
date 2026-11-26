@@ -89,7 +89,7 @@ const $ = (id) => document.getElementById(id);
 
   async function openProfile() {
     const modal = ensureModal();
-    const userId = sessionStorage.getItem("luminagrid_user_id");
+    const userId = currentSessionProfile()?.user_id;
     if (!userId) {
       alert("No active user session. Please log in again.");
       return;
@@ -166,7 +166,7 @@ const $ = (id) => document.getElementById(id);
 
     $("profileForm").addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      const userId = sessionStorage.getItem("luminagrid_user_id");
+      const userId = currentSessionProfile()?.user_id;
       if (!userId) return;
 
       const first = $("profileFirstName").value.trim();

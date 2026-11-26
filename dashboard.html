@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -20,14 +20,7 @@
       <div class="brand">
         <img src="assets/logo2.png" alt="LuminaGrid">
       </div>
-      <div class="nav-links" id="navLinks">
-        <a href="dashboard.html" class="active" data-roles="super,electrician,finance"><span class="nav-icon">📍</span> Dashboard</a>
-        <a href="energy_data.html" data-roles="super,finance"><span class="nav-icon">⚡</span> Energy</a>
-        <a href="notifications.html" data-roles="super,electrician,finance"><span class="nav-icon">🔔</span> Notification</a>
-        <a href="energy-analytics.html" data-roles="super,finance"><span class="nav-icon">📊</span> Report</a>
-        <a href="fault-records.html" data-roles="super,electrician"><span class="nav-icon">📋</span> History</a>
-        <a href="node-management.html" data-roles="super,admin"><span class="nav-icon" aria-hidden="true"></span> Admin</a>
-      </div>
+      <div class="nav-links" id="navLinks"></div>
       <div class="user-chip">
         <div class="user-profile">
           <span class="user-avatar" aria-hidden="true">JDL</span>
@@ -41,56 +34,56 @@
     </aside>
 
     <main class="app-content">
-    <!-- Fault alert banner -->
-    <div class="fault-banner fault-banner-hidden" id="faultBanner">
-      <div class="banner-text">
-        <span class="warn-icon">⚠️</span>
-        <span id="bannerText">—</span>
+      <!-- Fault alert banner -->
+      <div class="fault-banner fault-banner-hidden" id="faultBanner">
+        <div class="banner-text">
+          <span class="warn-icon">⚠️</span>
+          <span id="bannerText">—</span>
+        </div>
+        <div class="banner-actions">
+          <button class="btn-view" id="bannerViewBtn">View Node</button>
+          <button class="btn-resolve" id="bannerResolveBtn">Resolve</button>
+        </div>
       </div>
-      <div class="banner-actions">
-        <button class="btn-view" id="bannerViewBtn">View Node</button>
-        <button class="btn-resolve" id="bannerResolveBtn">Resolve</button>
-      </div>
-    </div>
 
-    <!-- KPI row -->
-    <div class="kpi-row">
-      <div class="kpi-card total">
-        <div class="kpi-icon">💡</div>
-        <div class="kpi-info">
-          <div class="label">Total Nodes</div>
-          <div class="value" id="kpiTotal">—</div>
+      <!-- KPI row -->
+      <div class="kpi-row">
+        <div class="kpi-card total">
+          <div class="kpi-icon">💡</div>
+          <div class="kpi-info">
+            <div class="label">Total Nodes</div>
+            <div class="value" id="kpiTotal">—</div>
+          </div>
+        </div>
+        <div class="kpi-card active">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-info">
+            <div class="label">Working</div>
+            <div class="value" id="kpiActive">—</div>
+          </div>
+        </div>
+        <div class="kpi-card fault">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-info">
+            <div class="label">Faulty</div>
+            <div class="value" id="kpiFaults">—</div>
+          </div>
+        </div>
+        <div class="kpi-card energy">
+          <div class="kpi-icon">📡</div>
+          <div class="kpi-info">
+            <div class="label">Offline</div>
+            <div class="value" id="kpiOffline">—</div>
+          </div>
         </div>
       </div>
-      <div class="kpi-card active">
-        <div class="kpi-icon">✅</div>
-        <div class="kpi-info">
-          <div class="label">Working</div>
-          <div class="value" id="kpiActive">—</div>
-        </div>
-      </div>
-      <div class="kpi-card fault">
-        <div class="kpi-icon">⚠️</div>
-        <div class="kpi-info">
-          <div class="label">Faulty</div>
-          <div class="value" id="kpiFaults">—</div>
-        </div>
-      </div>
-      <div class="kpi-card energy">
-        <div class="kpi-icon">📡</div>
-        <div class="kpi-info">
-          <div class="label">Offline</div>
-          <div class="value" id="kpiOffline">—</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Main area: map + side panel -->
-    <div class="main-area">
-      <div id="map"></div>
+      <!-- Main area: map + side panel -->
+      <div class="main-area">
+        <div id="map"></div>
 
-      <!-- Side panel: node list + detail -->
-      <div class="side-panel" id="sidePanel">
+        <!-- Side panel: node list + detail -->
+        <div class="side-panel" id="sidePanel">
         <!-- Node list view -->
         <div id="nodeListView">
           <div class="side-panel-header">
@@ -114,7 +107,7 @@
             <button class="close-detail" id="closeDetailBtn">✕</button>
           </div>
 
-          <div class="sensor-grid">
+          <div class="sensor-grid" id="dashboardSensorGrid">
             <div class="sensor-item">
               <div class="sensor-label">Current Draw</div>
               <div class="sensor-value" id="detailCurrent">—</div>
@@ -136,6 +129,54 @@
               <div class="sensor-unit" id="detailAmbientCode">0 = Daylight · 1 = Night</div>
             </div>
           </div>
+
+          <!-- Isolated Node 1 (P-001) Cellular Engineering Preview (local ingress only; never written to Firebase) -->
+          <section class="eng-detail-preview" id="engineeringPreviewPanel" style="display:none;"
+            aria-label="Node 1 Cellular Engineering Preview">
+            <div class="eng-detail-header">
+              <div class="eng-detail-title-row">
+                <h4>Cellular Engineering Preview</h4>
+                <span class="status-pill offline" id="engPreviewConnBadge">DISCONNECTED</span>
+              </div>
+              <div class="eng-detail-badges">
+                <span class="eng-badge eng-badge-uncalibrated">UNCALIBRATED</span>
+                <span class="eng-badge eng-badge-isolated">LOCAL PREVIEW, NOT FIREBASE</span>
+              </div>
+              <div class="eng-preview-conn-detail" id="engPreviewConnDetail">Waiting for local ingress (127.0.0.1:8443)
+              </div>
+            </div>
+
+            <div class="eng-detail-grid">
+              <div class="eng-metric-card">
+                <div class="eng-metric-label">Digital LDR</div>
+                <div class="eng-metric-value" id="engPreviewLdr">—</div>
+                <div class="eng-metric-sub" id="engPreviewLdrSub">GPIO27 · 0 = Daylight · 1 = Night</div>
+              </div>
+              <div class="eng-metric-card">
+                <div class="eng-metric-label">Voltage <span class="eng-metric-tag">UNCALIBRATED</span></div>
+                <div class="eng-metric-value" id="engPreviewVoltage">—</div>
+                <div class="eng-metric-sub" id="engPreviewVoltageSub">GPIO34 raw: —</div>
+              </div>
+              <div class="eng-metric-card">
+                <div class="eng-metric-label">Current <span class="eng-metric-tag">UNCALIBRATED</span></div>
+                <div class="eng-metric-value" id="engPreviewCurrent">—</div>
+                <div class="eng-metric-sub" id="engPreviewCurrentSub">GPIO35 raw: —</div>
+              </div>
+              <div class="eng-metric-card">
+                <div class="eng-metric-label">Power <span class="eng-metric-tag">UNCALIBRATED</span></div>
+                <div class="eng-metric-value" id="engPreviewPower">—</div>
+                <div class="eng-metric-sub" id="engPreviewPowerSub">Uncalibrated estimate</div>
+              </div>
+            </div>
+
+            <div class="eng-detail-meta">
+              <div class="eng-meta-row"><span>Last Cellular UTC</span><span><span id="engPreviewLastUtc">—</span> <span
+                    id="engPreviewAge"></span></span></div>
+              <div class="eng-meta-row"><span>Zero Ref</span><span id="engPreviewZeroMode">—</span></div>
+              <div class="eng-meta-row"><span>Packets · Receipt</span><span><span id="engPreviewPackets">0</span> ·
+                  <code id="engPreviewReceipt">—</code></span></div>
+            </div>
+          </section>
 
           <table class="node-info-table">
             <tr>
@@ -178,7 +219,7 @@
           </div>
         </div>
       </div>
-    </div>
+      </div>
 
     </main>
 
@@ -192,8 +233,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script>openProtectedPage("dashboard.html", ["js/profile.js","js/engineering-preview.js","js/dashboard.js"]);</script>
 </body>
 
 </html>

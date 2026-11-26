@@ -2,7 +2,7 @@
 // LuminaGrid — Node Management
 // ============================================================
 
-const currentRole = requireRole(["super", "admin"]);
+const currentRole = requireRole();
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);

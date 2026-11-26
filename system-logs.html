@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -20,14 +20,7 @@
       <div class="brand">
         <img src="assets/logo2.png" alt="LuminaGrid">
       </div>
-      <div class="nav-links" id="navLinks">
-        <a href="dashboard.html" data-roles="super,electrician,finance"><span class="nav-icon">📍</span> Dashboard</a>
-        <a href="energy_data.html" data-roles="super,finance"><span class="nav-icon">⚡</span> Energy</a>
-        <a href="notifications.html" data-roles="super,electrician,finance"><span class="nav-icon">🔔</span> Notification</a>
-        <a href="energy-analytics.html" data-roles="super,finance"><span class="nav-icon">📊</span> Report</a>
-        <a href="fault-records.html" data-roles="super,electrician"><span class="nav-icon">📋</span> History</a>
-        <a href="node-management.html" class="active" data-roles="super,admin"><span class="nav-icon" aria-hidden="true"></span> Admin</a>
-      </div>
+      <div class="nav-links" id="navLinks"></div>
       <div class="user-chip">
         <div class="user-profile">
           <span class="user-avatar" aria-hidden="true">JDL</span>
@@ -77,8 +70,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/system-logs.js"></script>
+  <script>openProtectedPage("system-logs.html", ["js/profile.js","js/system-logs.js"]);</script>
 </body>
 
 </html>

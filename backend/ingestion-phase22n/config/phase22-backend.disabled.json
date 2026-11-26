@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "bindHost": "127.0.0.1",
+  "port": 8443,
+  "hostname": "ingress.luminagrid.internal",
+  "audience": "luminagrid-phase7-staging-v1",
+  "ledgerPath": "C:\\ProgramData\\LuminaGrid\\phase22\\ingestion-ledger.sqlite",
+  "tls": {
+    "certPath": "C:\\ProgramData\\LuminaGrid\\phase22\\tls\\server.crt.pem",
+    "keyPath": "C:\\ProgramData\\LuminaGrid\\phase22\\tls\\server.key.pem",
+    "rootPath": "C:\\ProgramData\\LuminaGrid\\phase22\\tls\\ca-root.crt.pem",
+    "rootSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "firebase": {
+    "projectId": "luminagrid-cf8c4",
+    "databaseHost": "luminagrid-cf8c4-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "databaseNamespace": "luminagrid-cf8c4-default-rtdb",
+    "writerMode": "offline-rules-sim",
+    "authTransport": "wss-auth-frame-only",
+    "forbidTokenInUrl": true,
+    "tokenRefreshMarginMs": 300000,
+    "allowLiveProductionWrites": false
+  },
+  "nodes": [
+    {
+      "slot": 1,
+      "logicalNode": "node001",
+      "deviceId": "lg22-node001",
+      "sid": "1",
+      "streetlightId": 1,
+      "keyId": "k_node001_v1",
+      "version": "1",
+      "hmacSecretEnvVar": "LUMINAGRID_NODE1_HMAC_HEX",
+      "deviceAuthzUid": "device-node001",
+      "relayControlMode": "HARDWARE_LDR_CONTROL"
+    },
+    {
+      "slot": 2,
+      "logicalNode": "node002",
+      "deviceId": "lg22-node002",
+      "sid": "2",
+      "streetlightId": 2,
+      "keyId": "k_node002_v1",
+      "version": "1",
+      "hmacSecretEnvVar": "LUMINAGRID_NODE2_HMAC_HEX",
+      "deviceAuthzUid": "device-node002",
+      "relayControlMode": "HARDWARE_LDR_CONTROL"
+    },
+    {
+      "slot": 3,
+      "logicalNode": "node003",
+      "deviceId": "lg22-node003",
+      "sid": "3",
+      "streetlightId": 3,
+      "keyId": "k_node003_v1",
+      "version": "1",
+      "hmacSecretEnvVar": "LUMINAGRID_NODE3_HMAC_HEX",
+      "deviceAuthzUid": "device-node003",
+      "relayControlMode": "HARDWARE_LDR_CONTROL"
+    },
+    {
+      "slot": 4,
+      "logicalNode": "node004",
+      "deviceId": "lg22-node004",
+      "sid": "4",
+      "streetlightId": 4,
+      "keyId": "k_node004_v1",
+      "version": "1",
+      "hmacSecretEnvVar": "LUMINAGRID_NODE4_HMAC_HEX",
+      "deviceAuthzUid": "device-node004",
+      "relayControlMode": "HARDWARE_LDR_CONTROL"
+    }
+  ]
+}

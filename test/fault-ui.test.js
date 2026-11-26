@@ -28,11 +28,11 @@ function setup(type = "Power Fault") {
     value: "", style: {}, classList: { add() {}, remove() {} }, addEventListener() {}, innerHTML: ""
   }; } };
   const context = vm.createContext({ db, document, console, window: {},
-    sessionStorage: { getItem: k => k === "luminagrid_role" ? "admin" : "u1" },
-    requireRole: () => "admin", paintUserChip() {}, wireLogout() {}, gateNavByRole() {}, formatDateTime: () => "date"
+    sessionStorage: { getItem: k => k === "luminagrid_role" ? "electrician" : "u1" },
+    requireRole: () => "electrician", paintUserChip() {}, wireLogout() {}, gateNavByRole() {}, formatDateTime: () => "date"
   });
   vm.runInContext(source("utils"), context);
-  vm.runInContext('requireRole = () => "admin"; paintUserChip = wireLogout = gateNavByRole = () => {}; formatDateTime = () => "date";', context);
+  vm.runInContext('requireRole = () => "electrician"; paintUserChip = wireLogout = gateNavByRole = () => {}; formatDateTime = () => "date"; pageSession = { profile: {user_id: "u1", role: "electrician"} };', context);
   vm.runInContext(source("telemetry-time"), context);
   vm.runInContext(source("data-service") + "\nglobalThis.DataService = DataService;", context);
   return { store, writes, context, elements, service: context.DataService };
@@ -65,7 +65,7 @@ for (const type of ["Power Fault", "Bulb Fault", "Node Offline"]) {
     const f = setup(type); const dash = source("dashboard");
     const start = dash.indexOf("async function renderFaultBanner");
     const end = dash.indexOf("// ---------- Auto-refresh", start);
-    vm.runInContext('const currentRole = "admin"; async function safeRefresh() {} function showNodeDetail() {}\n' + dash.slice(start, end), f.context);
+    vm.runInContext('const currentRole = "electrician"; const canMaintainDashboard = true; async function safeRefresh() {} function showNodeDetail() {}\n' + dash.slice(start, end), f.context);
     await f.context.renderFaultBanner(await f.service.getFaultReports({ status: "Pending" }), await f.service.getStreetlights());
     assert.equal(f.elements.bannerResolveBtn.disabled, true);
     assert.equal(f.elements.bannerResolveBtn.onclick, null);

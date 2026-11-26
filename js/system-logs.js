@@ -2,14 +2,14 @@
 // LuminaGrid — System Logs
 // ============================================================
 
-const currentRole = requireRole(["super", "admin"]);
+const currentRole = requireRole();
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
 
 async function renderLogs() {
   const reports = await DataService.getFaultReports();
-  const notifications = await DataService.getNotifications();
+  const notifications = await DataService.getSystemNotificationLog();
   const maintenance = await DataService.getMaintenanceRecords();
   const streetlights = await DataService.getStreetlights();
   const faultById = Object.fromEntries(reports.map(r => [r.fault_id, r]));

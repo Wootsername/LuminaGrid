@@ -132,7 +132,9 @@ if (loginForm) {
       sessionStorage.setItem("luminagrid_initials", initials);
       sessionStorage.setItem("luminagrid_user_id", user.user_id);
 
-      if (user.role === "admin") {
+      if (user.role === "super") {
+        window.location.href = "super-admin-dashboard.html";
+      } else if (user.role === "admin") {
         window.location.href = "user-management.html";
       } else {
         window.location.href = "dashboard.html";

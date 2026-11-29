@@ -7054,3 +7054,57 @@ select:focus-visible {
   color: var(--gray-600);
   border: 1px solid var(--gray-200);
 }
+
+/* ============================================================
+   Super Administrator module cards
+   ============================================================ */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.module-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--gray-900);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.module-card:hover {
+  border-color: var(--amber);
+  background: var(--amber-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.module-card:active {
+  transform: translateY(0);
+}
+
+.module-icon {
+  font-size: 1.75rem;
+}
+
+.module-info {
+  flex: 1;
+}
+
+.module-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--navy-900);
+  margin-bottom: 4px;
+}
+
+.module-desc {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+}

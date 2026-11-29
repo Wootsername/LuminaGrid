@@ -4,66 +4,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LuminaGrid — Super Admin Panel</title>
+  <title>LuminaGrid — Super Administrator Access</title>
   <meta name="description"
-    content="LuminaGrid Super Admin Control Panel — System provisioner for developer operations and Barangay Administrator setup">
+    content="LuminaGrid Super Administrator — Secure provisioning and system administration gateway">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-  <div class="app-shell">
+  <div class="auth-shell">
 
-    <!-- Top bar -->
-    <div class="topbar">
-      <div class="brand">
-        <img src="assets/logo2.png" alt="LuminaGrid">
-        <small style="margin-left:8px; display:inline;">Super Admin Panel</small>
-      </div>
-      <div class="user-chip">
-        <a href="index.html" class="logout-btn">← Back to LGU Sign In</a>
-      </div>
-    </div>
+    <div class="auth-side" style="background-image: url('assets/login-bg.png');"></div>
 
-    <div id="gateWrap" class="flex-center" style="min-height:75vh;">
-      <div class="card" style="max-width:380px;">
-        <h2>Super Admin Sign In</h2>
-        <p class="sub">Development & System Provisioning Access</p>
-        <div class="error-box" id="gateError"></div>
-        <form id="gateForm">
-          <div class="field">
-            <label>Dev Passphrase</label>
-            <input type="password" id="gatePass" required placeholder="Enter developer passphrase" class="no-icon">
-          </div>
-          <button type="submit" class="btn btn-amber">Enter Panel</button>
-        </form>
-        <p class="form-footer" style="font-size:0.75rem;">
-          Any passphrase works in mock/prototype mode.
-        </p>
-      </div>
-    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-card">
 
-    <div id="panelWrap" style="display:none;" class="page-wrap">
-      <div class="card" style="max-width:540px; margin:20px auto;">
-        <h3>Create Barangay / LGU Administrator Account</h3>
-        <p style="color:var(--gray-500); font-size:0.82rem; margin-bottom:20px;">
-          Use Case: <strong>Create Barangay/LGU Administrator Account</strong>. The Super Admin provisions the top-level
-          Administrator account for Barangay Guadalupe.
-        </p>
-        <form id="createAdminForm">
-          <div class="field"><label>First Name</label><input type="text" id="saFirstName" required class="no-icon">
+        <div id="stepPassphrase" class="auth-step active">
+          <div class="auth-logo">
+            <img src="assets/logo1.png" alt="LuminaGrid">
           </div>
-          <div class="field"><label>Last Name</label><input type="text" id="saLastName" required class="no-icon"></div>
-          <div class="field"><label>Municipal Email</label><input type="email" id="saEmail" required class="no-icon">
-          </div>
-          <div class="field"><label>Contact Number</label><input type="text" id="saContact" placeholder="0917-000-0000"
-              class="no-icon"></div>
-          <div class="field"><label>Initial Password</label><input type="password" id="saPassword" required
-              minlength="6" autocomplete="new-password" placeholder="At least 6 characters" class="no-icon"></div>
-          <button type="submit" class="btn btn-amber" style="margin-top:12px;">Create Administrator Account</button>
-        </form>
-        <div id="createAdminResult" style="margin-top:14px; font-size:0.85rem; font-weight:600; color:var(--green);">
+          <h1 class="auth-title">Super Administrator</h1>
+          <p class="auth-subtitle">Secure system provisioning gateway</p>
+          <p class="auth-location">Barangay Guadalupe, Cebu City</p>
+
+          <div class="error-box" id="passphraseError"></div>
+
+          <p class="form-footer" style="font-size:0.78rem; color:var(--gray-500); margin-bottom:16px;">
+            Step 1 of 2 — Enter the developer passphrase to proceed.
+          </p>
+          <form id="passphraseForm">
+            <div class="field">
+              <label for="superPassphrase">Developer Passphrase</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔐</span>
+                <input type="password" id="superPassphrase" required
+                  placeholder="Enter super admin passphrase" class="no-icon">
+              </div>
+            </div>
+            <button type="submit" class="btn" id="passphraseBtn">Continue to Sign In</button>
+          </form>
+          <p class="form-footer" style="margin-top:16px; font-size:0.72rem; color:var(--gray-400);">
+            Restricted access. Authorized developers only.
+          </p>
         </div>
+
+        <div id="stepLogin" class="auth-step" style="display:none;">
+          <div class="auth-logo">
+            <img src="assets/logo1.png" alt="LuminaGrid">
+          </div>
+          <h1 class="auth-title">Super Administrator Sign In</h1>
+          <p class="auth-subtitle">Super Administrator account</p>
+
+          <div class="error-box" id="superLoginError"></div>
+
+          <form id="superLoginForm">
+            <div class="field">
+              <label for="superEmail">Email Address</label>
+              <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="email" id="superEmail" required
+                  placeholder="super@luminagrid.example" class="no-icon">
+              </div>
+            </div>
+            <div class="field">
+              <label for="superPassword">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="superPassword" required
+                  placeholder="Enter your password" class="no-icon">
+                <button type="button" class="toggle-password" id="superTogglePassword"
+                  aria-label="Toggle password visibility">👁</button>
+              </div>
+              <a href="index.html" class="forgot-link">← Back to LGU Sign In</a>
+            </div>
+            <button type="submit" class="btn" id="superLoginBtn">Sign In as Super Administrator</button>
+          </form>
+          <p class="form-footer" style="margin-top:16px; font-size:0.72rem; color:var(--gray-400);">
+            Step 2 of 2 — Super Administrator credentials required.
+          </p>
+        </div>
+
       </div>
     </div>
 

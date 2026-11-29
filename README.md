@@ -15,15 +15,18 @@ device heartbeat and sensor data.
 luminagrid-dashboard/
 ├── index.html               Secured Login Portal
 ├── dashboard.html            Interactive Telemetry Dashboard / Main Map View
-├── energy-analytics.html     Energy Analytics Workspace (Admin, Finance)
-├── node-management.html      Register / configure monitoring nodes (Admin)
-├── user-management.html      Manage Electrician & Finance accounts (Admin)
-├── fault-records.html        Full fault history + resolve (Admin)
-├── system-logs.html          Combined audit feed (Admin)
-├── super-admin.html          Dev-team panel — creates the Admin account
+├── energy-analytics.html     Energy Analytics Workspace (Super, Finance)
+├── energy_data.html          Energy Data View (Super, Finance)
+├── fault-records.html        Fault History & Resolve (Super, Electrician)
+├── maintenance.html          Maintenance Management (Super, Electrician)
+├── node-management.html      Register / configure monitoring nodes (Super, Admin)
+├── super-admin.html          Super Administrator entry (passphrase + Firebase sign in)
+├── super-admin-dashboard.html Super Administrator Control Panel (all modules)
+├── system-logs.html          Combined audit feed (Super, Admin)
+├── user-management.html      Manage all user accounts (Super, Admin)
 │
 ├── css/
-│   └── style.css              shared styling for every page
+│   └── style.css              shared styling for every module card and layout
 │
 ├── js/
 │   ├── firebase-config.js     Firebase project config (active — wired in)
@@ -32,24 +35,41 @@ luminagrid-dashboard/
 │   ├── auth.js                 login only — no self-registration (see below)
 │   ├── dashboard.js
 │   ├── energy-analytics.js
-│   ├── node-management.js
-│   ├── user-management.js
+│   ├── energy-data.js
 │   ├── fault-records.js
+│   ├── maintenance.js
+│   ├── node-management.js
+│   ├── notifications.js
+│   ├── profile.js
+│   ├── super-admin.js          Super Admin passphrase gate + Firebase sign in
+│   ├── super-admin-dashboard.js Super Admin panel: create/deactivate users, user list
 │   ├── system-logs.js
-│   └── super-admin.js
+│   └── user-management.js
 │
 └── assets/icons/               (empty — favicon, map pin icons, etc.)
 ```
 
 ## Why no register.html
 
-Per the confirmed Use Case Diagrams, there's no self-service sign-up for any
-of the three LGU-facing roles:
+Per the confirmed Use Case Diagrams, there's no self-service sign-up for any role:
 
-- The **Super Admin** (dev team, `super-admin.html`) creates the one
-  **Barangay/LGU Administrator** account.
-- That **Administrator** then creates **Maintenance Electrician** and
-  **Budget/Finance Officer** accounts in `user-management.html`.
+- The **Super Administrator** (dev team, accessed via `super-admin.html`) creates accounts for all roles
+  (Super, Administrator, Electrician, Finance) through the Super Administrator Control Panel.
+- That **Administrator** then creates **Maintenance Electrician** and **Budget/Finance Officer**
+  accounts in `user-management.html`.
+
+## Super Administrator access
+
+Super Administrator entry is a two-step gate on `super-admin.html`:
+
+1. **Developer passphrase** — an extra security step before the sign-in form appears. Change
+   `SUPER_ADMIN_PASSPHRASE` in `js/super-admin.js` before deployment.
+2. **Firebase Authentication** — sign in with a Super Administrator email/password. The profile's
+   `role` must be exactly `"super"` and status `"Active"`.
+
+After sign in, you land on `super-admin-dashboard.html`, which exposes all 24 module-points:
+Dashboard, Energy Data, Energy Analytics, Fault Records, Maintenance, Notifications, Node
+Management, System Logs, and User Management (account create/deactivate for all roles).
 
 ## Roles enforced by `requireRole()` (in `utils.js`)
 
@@ -67,6 +87,7 @@ Role keys: `super` = Super Administrator, `admin` = Barangay/LGU Administrator,
 | node-management.html | ✔ | ✔ | — | — |
 | system-logs.html | ✔ | ✔ | — | — |
 | user-management.html | ✔ | ✔ | — | — |
+| super-admin-dashboard.html | ✔ | — | — | — |
 
 The nav bar itself also hides links a role can't use (`data-roles` attribute
 on each `<a>`, checked by `gateNavByRole()` in `utils.js`, which every page
@@ -138,18 +159,21 @@ Firebase. The dashboard reads telemetry and automatic fault status from Firebase
   secondary "UserCreator" Firebase app instance — a client-side prototype
   convenience; an admin-only server boundary would need the Admin SDK /
   Cloud Functions.
-- `super-admin.html`'s passphrase gate is a placeholder, not real access
-  control.
 - Energy totals come from the trusted worker interval aggregates. Offline
   checks do not exercise the live worker deployment.
+- `SUPER_ADMIN_PASSPHRASE` in `js/super-admin.js` is hardcoded for prototype
+  use — change it before deployment.
 
 ## Next steps
 
 1. Verify the deployed Firebase Realtime Database rules against the team role
-   and write-access requirements before deployment.
+   and write-access requirements before deployment. Rules must recognize the
+   four role keys (`super`, `admin`, `electrician`, `finance`).
 2. Replace the placeholder map center in `dashboard.js` with the real GPS
    coordinates of the four installed nodes.
-3. Decide whether `super-admin.html`'s other Use Case items (deploy
+3. Create the first Super Administrator account: add a Firebase Auth user with
+   role `"super"` in `/user` and `/authz`, then sign in via `super-admin.html`.
+4. Decide whether `super-admin.html`'s other Use Case items (deploy
    firmware, configure DB/backend settings, monitor system health) need
    actual UI, or stay as manual dev-team tasks — flagged as an open
    assumption in the page itself.

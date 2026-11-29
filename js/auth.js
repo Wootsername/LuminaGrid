@@ -125,16 +125,19 @@ if (loginForm) {
         ? "JDL"
         : fullName.split(/\s+/).filter(Boolean).slice(0, 3).map(part => part.charAt(0).toUpperCase()).join("");
 
-      // sessionStorage stays as UI convenience only (role/name chips) —
-      // Firebase Auth is the actual authentication source.
+      // Super Administrators must sign in via the Super Admin portal
+      // (super-admin.html passphrase gate), not the LGU login page.
+      if (user.role === "super") {
+        await auth.signOut();
+        throw new Error("super-admin");
+      }
+
       sessionStorage.setItem("luminagrid_role", user.role);
       sessionStorage.setItem("luminagrid_name", fullName);
       sessionStorage.setItem("luminagrid_initials", initials);
       sessionStorage.setItem("luminagrid_user_id", user.user_id);
 
-      if (user.role === "super") {
-        window.location.href = "super-admin-dashboard.html";
-      } else if (user.role === "admin") {
+      if (user.role === "admin") {
         window.location.href = "user-management.html";
       } else {
         window.location.href = "dashboard.html";
@@ -145,6 +148,8 @@ if (loginForm) {
         errorBox.textContent = "No LuminaGrid profile is linked to this account. Contact your administrator.";
       } else if (err && err.message === "inactive") {
         errorBox.textContent = "This account has been deactivated. Contact your administrator.";
+      } else if (err && err.message === "super-admin") {
+        errorBox.textContent = "Super Administrators must sign in via the Super Admin portal (Super Admin sign in).";
       } else {
         errorBox.textContent = "No account found with those credentials.";
       }

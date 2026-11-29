@@ -67,11 +67,12 @@
               <th>Coordinates</th>
               <th>Installation Date</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="nodeTableBody">
             <tr>
-              <td colspan="6" class="empty-state">Loading nodes...</td>
+              <td colspan="7" class="empty-state">Loading nodes...</td>
             </tr>
           </tbody>
         </table>
@@ -140,6 +141,31 @@
           <div style="display:flex; gap:10px; margin-top:16px;">
             <button type="button" class="btn btn-secondary" id="cancelConfigBtn">Cancel</button>
             <button type="submit" class="btn btn-amber" id="saveConfigBtn">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Node Modal -->
+    <div class="modal-backdrop" id="editNodeModal">
+      <div class="card" style="max-width:420px;">
+        <h2>Edit Monitoring Node</h2>
+        <p class="sub">Update the node's details and status.</p>
+        <div class="error-box" id="editNodeError"></div>
+        <form id="editNodeForm">
+          <div class="field"><label>Node ID</label><input type="text" id="editNodeId" required class="no-icon"></div>
+          <div class="field"><label>Pole Number</label><input type="text" id="editPoleNumber" required class="no-icon"></div>
+          <div class="field"><label>Location Description</label><input type="text" id="editLocation" required class="no-icon"></div>
+          <div class="field"><label>Latitude</label><input type="text" id="editLatitude" required class="no-icon"></div>
+          <div class="field"><label>Longitude</label><input type="text" id="editLongitude" required class="no-icon"></div>
+          <div class="field"><label>Status</label><select id="editStatus" required class="no-icon">
+            <option value="Active">Active</option>
+            <option value="Faulty">Faulty</option>
+            <option value="Offline">Offline</option>
+          </select></div>
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" id="cancelEditNodeBtn">Cancel</button>
+            <button type="submit" class="btn btn-amber">Save Changes</button>
           </div>
         </form>
       </div>

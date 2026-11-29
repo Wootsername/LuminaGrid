@@ -22,6 +22,7 @@ async function renderNodeTable() {
       <td>${coords}</td>
       <td>${escapeHtml(n.installation_date || "—")}</td>
       <td><span class="status-pill ${n.status === 'Active' ? 'ok' : n.status === 'Faulty' ? 'fault' : 'offline'}">${escapeHtml(n.status === 'Active' ? 'OK' : n.status)}</span></td>
+<td><a href="#" class="link-btn" onclick="editNode(${htmlStringArgument(String(n.streetlight_id))})">Edit</a></td>
     </tr>
   `;
   }).join("");
@@ -204,3 +205,62 @@ document.getElementById("configForm").addEventListener("submit", async (e) => {
 });
 
 renderNodeTable();
+
+// ---------- Edit Node (onclick -> modal -> update) ----------
+const editNodeModal = document.getElementById("editNodeModal");
+let editingNodeId = null;
+
+function openEditNodeModal() {
+  if (editNodeModal) editNodeModal.classList.add("open");
+}
+function closeEditNodeModal() {
+  if (editNodeModal) {
+    editNodeModal.classList.remove("open");
+    editingNodeId = null;
+    document.getElementById("editNodeForm").reset();
+    document.getElementById("editNodeError").textContent = "";
+  }
+}
+
+async function editNode(streetlightId) {
+  const node = await DataService.getStreetlight(streetlightId);
+  if (!node) {
+    alert("Could not load node details.");
+    return;
+  }
+  editingNodeId = String(node.streetlight_id);
+  document.getElementById("editNodeId").value = node.node_id || "";
+  document.getElementById("editPoleNumber").value = node.pole_number || "";
+  document.getElementById("editLocation").value = node.location || node.barangay || "";
+  document.getElementById("editLatitude").value = node.latitude || "";
+  document.getElementById("editLongitude").value = node.longitude || "";
+  document.getElementById("editStatus").value = node.status || "Offline";
+  openEditNodeModal();
+}
+window.editNode = editNode;
+
+document.getElementById("cancelEditNodeBtn").addEventListener("click", closeEditNodeModal);
+editNodeModal.addEventListener("click", (e) => { if (e.target === editNodeModal) closeEditNodeModal(); });
+
+document.getElementById("editNodeForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById("editNodeError");
+  errBox.textContent = "";
+  if (!editingNodeId) return;
+
+  try {
+    await DataService.upsertStreetlight({
+      streetlight_id: editingNodeId,
+      node_id: document.getElementById("editNodeId").value.trim(),
+      pole_number: document.getElementById("editPoleNumber").value.trim(),
+      location: document.getElementById("editLocation").value.trim(),
+      latitude: document.getElementById("editLatitude").value.trim(),
+      longitude: document.getElementById("editLongitude").value.trim(),
+      status: document.getElementById("editStatus").value
+    });
+    closeEditNodeModal();
+    renderNodeTable();
+  } catch (err) {
+    errBox.textContent = err && err.message ? err.message : "Could not update the node. Please try again.";
+  }
+});

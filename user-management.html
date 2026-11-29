@@ -109,6 +109,30 @@
       </div>
     </div>
 
+    <!-- Edit User Modal -->
+    <div class="modal-backdrop" id="editUserModal">
+      <div class="card" style="max-width:420px;">
+        <h2>Edit User Account</h2>
+        <p class="sub">Update the user's profile details.</p>
+        <div class="error-box" id="editUserError"></div>
+        <form id="editUserForm">
+          <div class="field"><label>First Name</label><input type="text" id="editFirstName" required class="no-icon"></div>
+          <div class="field"><label>Last Name</label><input type="text" id="editLastName" required class="no-icon"></div>
+          <div class="field"><label>Municipal Email / Username</label><input type="email" id="editEmail" required class="no-icon" readonly></div>
+          <div class="field"><label>Contact Number</label><input type="text" id="editContactNumber" placeholder="0917-000-0000" class="no-icon"></div>
+          <div class="field"><label>Role</label><select id="editRoleSelect" required class="no-icon" disabled>
+            <option value="electrician">Maintenance Electrician</option>
+            <option value="finance">Budget / Finance Officer</option>
+            <option value="admin">Barangay / LGU Administrator</option>
+          </select></div>
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" id="cancelEditUserBtn">Cancel</button>
+            <button type="submit" class="btn btn-amber">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>

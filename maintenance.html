@@ -39,11 +39,11 @@
       </div>
     </aside>
 
-    <div class="page-wrap">
+    <div class="page-wrap maintenance-page">
 
       <div class="page-header">
         <div>
-          <h2>Maintenance Management</h2>
+          <h1>Maintenance Management</h1>
           <p class="subtitle">Log maintenance activities, acknowledge assigned fault alerts, and update repair statuses.
           </p>
         </div>
@@ -51,8 +51,10 @@
           Record</button>
       </div>
 
+      <!-- Visual wrapper groups existing work orders and history; form hooks remain unchanged. -->
+      <section class="maintenance-content-grid" aria-label="Maintenance work orders and history">
       <!-- Active Tasks for Electrician -->
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card maintenance-work-orders" style="margin-bottom:20px;">
         <h3>Assigned & Pending Repairs</h3>
         <div id="pendingRepairsList">
           <div class="empty-state">Loading assigned repairs...</div>
@@ -60,8 +62,16 @@
       </div>
 
       <!-- Maintenance History Table -->
-      <div class="card">
-        <h3>Maintenance Record History</h3>
+      <div class="card maintenance-history">
+        <div class="maintenance-history-toolbar">
+          <h3>Maintenance Record History</h3>
+          <label class="maintenance-history-filter">
+            <span>Filter records</span>
+            <select class="maintenance-history-filter-select" aria-label="Filter maintenance records">
+              <option value="all">All records</option>
+            </select>
+          </label>
+        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -80,6 +90,7 @@
           </tbody>
         </table>
       </div>
+      </section>
 
     </div>
 

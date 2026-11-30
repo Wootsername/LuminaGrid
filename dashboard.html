@@ -41,6 +41,13 @@
     </aside>
 
     <main class="app-content">
+    <div class="page-wrap dashboard-page">
+    <header class="dashboard-page-header">
+      <div>
+        <h1>Streetlight Operations Dashboard</h1>
+        <p class="subtitle">Monitor streetlight status, electrical performance, and fault alerts across the barangay.</p>
+      </div>
+    </header>
     <!-- Fault alert banner -->
     <div class="fault-banner fault-banner-hidden" id="faultBanner">
       <div class="banner-text">
@@ -53,7 +60,8 @@
       </div>
     </div>
 
-    <!-- KPI row -->
+    <!-- Visual wrapper groups the existing status widgets without changing their IDs. -->
+    <section class="dashboard-status-grid" aria-label="System status">
     <div class="kpi-row">
       <div class="kpi-card total">
         <div class="kpi-icon">💡</div>
@@ -84,7 +92,10 @@
         </div>
       </div>
     </div>
+    </section>
 
+    <!-- Visual wrapper groups the existing map and node panel without changing their IDs. -->
+    <section class="dashboard-monitoring-grid" aria-label="Streetlight monitoring">
     <!-- Main area: map + side panel -->
     <div class="main-area">
       <div id="map"></div>
@@ -179,7 +190,9 @@
         </div>
       </div>
     </div>
+    </section>
 
+    </div>
     </main>
 
   </div>

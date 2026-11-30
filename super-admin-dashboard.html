@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="super-admin-panel">
 
   <div class="app-shell">
 
@@ -49,7 +49,8 @@
           </div>
         </div>
 
-        <div class="module-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:16px; margin-bottom:32px;">
+        <!-- Responsive Super Admin module grid; layout rules are scoped in style.css. -->
+        <div class="module-grid">
           <a href="dashboard.html" class="module-card">
             <div class="module-icon">📍</div>
             <div class="module-info">
@@ -99,6 +100,13 @@
               <div class="module-desc">Register nodes, set thresholds, view logs</div>
             </div>
           </a>
+          <a href="system-logs.html" class="module-card">
+            <div class="module-icon">📜</div>
+            <div class="module-info">
+              <div class="module-title">System Logs</div>
+              <div class="module-desc">Review system activity and administrative events</div>
+            </div>
+          </a>
           <a href="user-management.html" class="module-card" style="border:2px solid var(--amber); background:var(--amber-light);">
             <div class="module-icon">👥</div>
             <div class="module-info">
@@ -144,7 +152,7 @@
               <input type="password" id="suPassword" required minlength="6"
                 autocomplete="new-password" placeholder="At least 6 characters" class="no-icon">
             </div>
-            <div style="display:flex; gap:10px; margin-top:16px;">
+            <div class="super-admin-form-actions">
               <button type="button" class="btn btn-secondary" id="suCancelBtn">Cancel</button>
               <button type="submit" class="btn btn-amber">Create Account</button>
             </div>

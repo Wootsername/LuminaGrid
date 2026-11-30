@@ -47,7 +47,7 @@
         <!-- Page Header matching Figure 28 -->
         <div class="page-header page-header-card reports-controls">
           <div class="reports-controls-left">
-            <h2>REPORTS</h2>
+            <h1>Reports</h1>
             <p class="subtitle">Energy consumption, fault summaries, and operational reporting across monitoring nodes.
             </p>
           </div>
@@ -156,13 +156,24 @@
 
         <!-- Pagination bar matching Figure 28 -->
         <div class="pagination-bar reports-pagination">
-          <div class="reports-rows-control">
-            <span>Rows per page:</span>
-            <select id="rowsPerPage" aria-label="Rows per page">
-              <option selected>10</option>
-              <option>20</option>
-              <option>50</option>
-            </select>
+          <div class="reports-bottom-controls">
+            <div class="reports-rows-control">
+              <span>Rows per page:</span>
+              <select id="rowsPerPage" aria-label="Rows per page">
+                <option selected>10</option>
+                <option>20</option>
+                <option>50</option>
+              </select>
+            </div>
+            <label class="reports-filter-control">
+              <span>Filter:</span>
+              <select class="reports-filter-select" aria-label="Filter reports">
+                <option value="all" selected>All Reports</option>
+                <option value="energy">Energy</option>
+                <option value="faults">Faults</option>
+                <option value="telemetry">Telemetry</option>
+              </select>
+            </label>
           </div>
           <div class="reports-pagination-summary">1 - 10 of 50 items</div>
           <div class="pagination-pages" aria-label="Report pages">

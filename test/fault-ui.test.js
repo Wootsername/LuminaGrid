@@ -25,7 +25,8 @@ function setup(type = "Power Fault") {
   } };
   const elements = {};
   const document = { getElementById(id) { return elements[id] ||= {
-    value: "", style: {}, classList: { add() {}, remove() {} }, addEventListener() {}, innerHTML: ""
+    value: "", style: {}, classList: { add() {}, remove() {} }, listeners: {},
+    addEventListener(event, handler) { this.listeners[event] = handler; }, innerHTML: ""
   }; } };
   const context = vm.createContext({ db, document, console, window: {},
     sessionStorage: { getItem: k => k === "luminagrid_role" ? "admin" : "u1" },
@@ -92,6 +93,52 @@ test("fault table renders a missing severity and displays plain text labels", as
   assert.match(f.elements.faultTableBody.innerHTML, /Pole &lt; East &amp; West/);
   assert.match(f.elements.faultTableBody.innerHTML, /severity-">—<\/span>/);
   assert.match(f.elements.faultTableBody.innerHTML, /resolveFaultRecord\(&quot;f501&quot;\)/);
+});
+
+test("fault history filters from report data and Clear filters restores all records", async () => {
+  const f = setup();
+  f.store.streetlight[2] = {
+    streetlight_id: 2, node_id: "P-002", pole_number: "Pole B", location: "North"
+  };
+  f.store.fault_report.f502 = {
+    fault_id: "f502", streetlight_id: 2, fault_type: "Bulb Fault", severity: "Medium",
+    status: "Resolved", description: "Lamp outage", detected_at: "2025-02-02T09:30:00Z",
+    resolved_at: "2025-02-02T12:00:00Z"
+  };
+  f.store.fault_report.f503 = {
+    fault_id: "f503", streetlight_id: 1, fault_type: "Loose Wiring", status: "Pending",
+    detected_at: "2025-02-03T08:00:00Z"
+  };
+
+  vm.runInContext(source("fault-records"), f.context);
+  await vm.runInContext("renderFaultTable()", f.context);
+  assert.match(f.elements.faultTypeFilter.innerHTML, /Bulb Fault/);
+  assert.match(f.elements.faultTypeFilter.innerHTML, /Loose Wiring/);
+  assert.match(f.elements.severityFilter.innerHTML, /Unspecified/);
+
+  f.elements.statusFilter.value = "Resolved";
+  f.elements.faultTypeFilter.value = "Bulb Fault";
+  f.elements.severityFilter.value = "Medium";
+  f.elements.faultDateFrom.value = "2025-02-02";
+  f.elements.faultDateTo.value = "2025-02-02";
+  f.elements.faultSearch.value = "Pole B";
+  await vm.runInContext("renderFaultTable()", f.context);
+  assert.match(f.elements.faultTableBody.innerHTML, /f502/);
+  assert.doesNotMatch(f.elements.faultTableBody.innerHTML, /f501|f503/);
+  assert.equal(f.elements.faultFilterCount.textContent, "Showing 1 of 3 records");
+
+  f.elements.severityFilter.value = "High";
+  await vm.runInContext("renderFaultTable()", f.context);
+  assert.match(f.elements.faultTableBody.innerHTML, /No fault records found/);
+
+  await f.elements.clearFaultFilters.listeners.click();
+  assert.equal(f.elements.statusFilter.value, "");
+  assert.equal(f.elements.faultTypeFilter.value, "");
+  assert.equal(f.elements.severityFilter.value, "");
+  assert.equal(f.elements.faultDateFrom.value, "");
+  assert.equal(f.elements.faultDateTo.value, "");
+  assert.equal(f.elements.faultSearch.value, "");
+  assert.equal(f.elements.faultFilterCount.textContent, "Showing 3 of 3 records");
 });
 
 test("dashboard refresh is display-only, no dormant evaluator or simulation writers", () => {

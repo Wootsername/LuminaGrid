@@ -131,6 +131,10 @@ const $ = (id) => document.getElementById(id);
   }
 
   function wireOpeners() {
+    if (["admin", "electrician", "finance"].includes(sessionStorage.getItem("luminagrid_role"))) {
+      return;
+    }
+
     // The round initials avatar in the sidebar is the click target.
     document.querySelectorAll(".user-avatar").forEach((el) => {
       el.setAttribute("role", "button");

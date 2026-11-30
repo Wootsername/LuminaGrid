@@ -40,17 +40,80 @@
       </div>
     </aside>
 
-    <div class="page-wrap">
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mb-6 flex items-center justify-between">
+    <div class="page-wrap admin-logs-layout">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mb-6 flex items-center justify-between page-header page-header-card admin-logs-header">
         <div>
-          <h2 class="text-2xl font-bold">System Logs & Audit Analytics</h2>
+          <h1 class="text-2xl font-bold">System Logs & Audit Analytics</h1>
           <p class="subtitle">Real-time event logs of node heartbeats, fault detections, and system operations.</p>
         </div>
-        <a href="node-management.html" class="flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 rounded-xl border border-slate-200">← Back to Admin</a>
+        <a href="node-management.html" class="flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 rounded-xl border border-slate-200 admin-back-link">← Back to Admin</a>
       </div>
 
       <!-- Logs Table Card -->
-      <div class="card">
+      <div class="card admin-logs-table">
+        <section class="system-log-filter-card" aria-labelledby="systemLogFiltersTitle">
+          <div class="system-log-filter-header">
+            <div class="system-log-filter-heading">
+              <span class="system-log-filter-icon" aria-hidden="true"></span>
+              <h2 id="systemLogFiltersTitle">Filters</h2>
+              <span class="system-log-filter-count" id="activeLogFilterCount" aria-live="polite">0 Active</span>
+            </div>
+            <div class="system-log-filter-actions">
+              <button type="button" class="system-log-clear-all" id="clearLogFilters">Clear All</button>
+              <button type="button" class="system-log-apply" id="applyLogFilters">
+                <span class="system-log-apply-icon" aria-hidden="true"></span>
+                <span id="applyLogFiltersLabel">Apply</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="system-log-filter-grid">
+            <div class="system-log-filter-field system-log-search-field">
+              <label for="logSearch">Search</label>
+              <div class="system-log-search-control">
+                <span class="system-log-search-icon" aria-hidden="true"></span>
+                <input id="logSearch" type="search" autocomplete="off" placeholder="Node, fault ID, timestamp, or message">
+                <button type="button" id="clearLogSearch" class="system-log-search-clear" aria-label="Clear search" hidden>×</button>
+              </div>
+            </div>
+
+            <div class="system-log-filter-field">
+              <label for="logEventType">Event Type</label>
+              <select id="logEventType">
+                <option value="all" data-log-filter="all">All Logs</option>
+                <option value="Fault Resolved" data-log-filter="resolved">Fault Resolved</option>
+                <option value="GSM Alert Dispatch" data-log-filter="dispatch">GSM Alert Dispatch</option>
+                <option value="Fault Detected" data-log-filter="detected">Fault Detected</option>
+                <option value="System Warning" data-log-filter="warning">System Warning</option>
+              </select>
+            </div>
+
+            <div class="system-log-filter-field">
+              <label for="logSeverity">Severity</label>
+              <select id="logSeverity">
+                <option value="all">All Severities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div class="system-log-filter-field system-log-date-field">
+              <label for="logDateFrom">Date Range</label>
+              <div class="system-log-date-range">
+                <span class="system-log-calendar-icon" aria-hidden="true"></span>
+                <input id="logDateFrom" type="date" aria-label="From date">
+                <span class="system-log-date-separator" aria-hidden="true">to</span>
+                <input id="logDateTo" type="date" aria-label="To date">
+              </div>
+            </div>
+          </div>
+
+          <div class="system-log-active-filters" id="activeLogFilters" aria-live="polite">
+            <span class="system-log-no-filters">No active filters</span>
+          </div>
+        </section>
+
         <table class="data-table">
           <thead>
             <tr>

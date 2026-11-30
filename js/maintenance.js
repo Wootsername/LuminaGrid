@@ -8,6 +8,131 @@ paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
 
+let maintenanceHistoryState = {
+  records: [],
+  nodeById: {},
+  userById: {}
+};
+
+function getMaintenanceHistoryFilter() {
+  return typeof document.querySelector === "function"
+    ? document.querySelector(".maintenance-history-filter-select")
+    : null;
+}
+
+function getMaintenanceDateKey(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function getMaintenanceElectricianName(record, userById) {
+  return userById[record.user_id] || "Electrician";
+}
+
+function populateMaintenanceHistoryFilter(records, userById) {
+  const filter = getMaintenanceHistoryFilter();
+  if (!filter) return;
+
+  const selectedValue = filter.value;
+  const dateKeys = new Set();
+  const electricianNames = new Set();
+  records.forEach(record => {
+    const dateKey = getMaintenanceDateKey(record.repair_date);
+    if (dateKey) dateKeys.add(dateKey);
+    electricianNames.add(getMaintenanceElectricianName(record, userById));
+  });
+
+  while (filter.firstChild) filter.removeChild(filter.firstChild);
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "All records";
+  filter.appendChild(allOption);
+
+  if (dateKeys.size) {
+    const dateGroup = document.createElement("optgroup");
+    dateGroup.label = "Repair date";
+    Array.from(dateKeys).sort((a, b) => b.localeCompare(a)).forEach(dateKey => {
+      const [year, month, day] = dateKey.split("-").map(Number);
+      const dateLabel = new Date(year, month - 1, day).toLocaleDateString("en-PH", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+      const option = document.createElement("option");
+      option.value = `date:${dateKey}`;
+      option.textContent = dateLabel;
+      dateGroup.appendChild(option);
+    });
+    filter.appendChild(dateGroup);
+  }
+
+  if (electricianNames.size) {
+    const electricianGroup = document.createElement("optgroup");
+    electricianGroup.label = "Electrician";
+    Array.from(electricianNames).sort((a, b) => a.localeCompare(b)).forEach(name => {
+      const option = document.createElement("option");
+      option.value = `electrician:${name}`;
+      option.textContent = name;
+      electricianGroup.appendChild(option);
+    });
+    filter.appendChild(electricianGroup);
+  }
+
+  const selectedOptionExists = Array.from(filter.options).some(option => option.value === selectedValue);
+  filter.value = selectedOptionExists ? selectedValue : "all";
+}
+
+function renderMaintenanceHistory() {
+  const { records, nodeById, userById } = maintenanceHistoryState;
+  const tbody = document.getElementById("maintenanceTableBody");
+  if (records.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No maintenance records logged yet.</td></tr>`;
+    return;
+  }
+
+  const filter = getMaintenanceHistoryFilter();
+  const filterValue = filter ? filter.value : "all";
+  let visibleRecords = records;
+  if (filterValue.indexOf("date:") === 0) {
+    const dateKey = filterValue.slice("date:".length);
+    visibleRecords = records.filter(record => getMaintenanceDateKey(record.repair_date) === dateKey);
+  } else if (filterValue.indexOf("electrician:") === 0) {
+    const electricianName = filterValue.slice("electrician:".length);
+    visibleRecords = records.filter(record => getMaintenanceElectricianName(record, userById) === electricianName);
+  }
+
+  if (visibleRecords.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No maintenance records match this filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = visibleRecords.map(record => {
+    const node = nodeById[record.streetlight_id] || {};
+    const electricianName = getMaintenanceElectricianName(record, userById);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(record.maintenance_id)}</strong></td>
+        <td>${escapeHtml(node.node_id ? `${node.node_id} (${node.pole_number || "—"})` : (node.pole_number || record.streetlight_id || "—"))}</td>
+        <td>${escapeHtml(electricianName)}</td>
+        <td><span class="status-pill ${record.repair_status === 'Completed' ? 'resolved' : 'pending'}">${escapeHtml(record.repair_status)}</span></td>
+        <td>${formatDateTime(record.repair_date)}</td>
+        <td>${escapeHtml(record.remarks || "—")}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+const maintenanceHistoryFilter = getMaintenanceHistoryFilter();
+if (maintenanceHistoryFilter) {
+  maintenanceHistoryFilter.addEventListener("change", renderMaintenanceHistory);
+}
+
 async function loadMaintenanceData() {
   const records = await DataService.getMaintenanceRecords();
   const streetlights = await DataService.getStreetlights();
@@ -16,26 +141,9 @@ async function loadMaintenanceData() {
   const nodeById = Object.fromEntries(streetlights.map(s => [s.streetlight_id, s]));
   const userById = Object.fromEntries(users.map(u => [u.user_id, u.first_name + " " + u.last_name]));
 
-  // Populate history table
-  const tbody = document.getElementById("maintenanceTableBody");
-  if (records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No maintenance records logged yet.</td></tr>`;
-  } else {
-    tbody.innerHTML = records.map(r => {
-      const node = nodeById[r.streetlight_id] || {};
-      const electricianName = userById[r.user_id] || "Electrician";
-      return `
-        <tr>
-          <td><strong>${escapeHtml(r.maintenance_id)}</strong></td>
-          <td>${escapeHtml(node.node_id ? `${node.node_id} (${node.pole_number || "—"})` : (node.pole_number || r.streetlight_id || "—"))}</td>
-          <td>${escapeHtml(electricianName)}</td>
-          <td><span class="status-pill ${r.repair_status === 'Completed' ? 'resolved' : 'pending'}">${escapeHtml(r.repair_status)}</span></td>
-          <td>${formatDateTime(r.repair_date)}</td>
-          <td>${escapeHtml(r.remarks || "—")}</td>
-        </tr>
-      `;
-    }).join("");
-  }
+  maintenanceHistoryState = { records, nodeById, userById };
+  populateMaintenanceHistoryFilter(records, userById);
+  renderMaintenanceHistory();
 
   // Populate pending repairs / unacknowledged faults
   const pendingFaults = await DataService.getFaultReports({ status: "Pending" });

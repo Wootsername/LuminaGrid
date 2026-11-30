@@ -175,6 +175,7 @@ function _enforceFirebaseSession() {
 
 function gateNavByRole(role) {
   renderGlobalNav();
+  configureRoleNavigation(role);
   document.querySelectorAll("#navLinks a").forEach((link) => {
     const allowed = (link.dataset.roles || "super,electrician,finance")
       .split(",")
@@ -184,8 +185,166 @@ function gateNavByRole(role) {
     link.hidden = !visible;
     link.setAttribute("aria-hidden", String(!visible));
   });
+  refreshOperationalNavPill(role);
   // Kick off real-time notification badge polling
   _startNotificationBadgePolling();
+}
+
+function configureRoleNavigation(role) {
+  if (!["admin", "electrician", "finance"].includes(role)) return;
+
+  document.body.classList.add("role-" + role);
+  const sidebar = document.querySelector(".app-shell > .sidebar");
+  const brand = sidebar && sidebar.querySelector(".brand");
+  const nav = document.getElementById("navLinks");
+  const userChip = sidebar && sidebar.querySelector(".user-chip");
+  const userProfile = userChip && userChip.querySelector(".user-profile");
+  const logout = document.getElementById("logoutLink");
+  if (!sidebar || !brand || !nav || !userChip || !logout) return;
+
+  setupOperationalNavPill(nav);
+
+  const menuToggle = document.createElement("button");
+  menuToggle.type = "button";
+  menuToggle.className = "nav-menu-toggle";
+  menuToggle.setAttribute("aria-controls", nav.id);
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.innerHTML = '<span class="menu-icon" aria-hidden="true"></span><span>Menu</span>';
+  brand.insertAdjacentElement("afterend", menuToggle);
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = sidebar.classList.toggle("nav-open");
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    requestAnimationFrame(() => refreshOperationalNavPill(role));
+  });
+  sidebar.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && sidebar.classList.contains("nav-open")) {
+      sidebar.classList.remove("nav-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.focus();
+    }
+  });
+  nav.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (link && nav.contains(link)) {
+      if (nav._operationalNavPill) {
+        nav._operationalNavPill.move(link, link.classList.contains("active") ? "active" : "hover");
+      }
+      sidebar.classList.remove("nav-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (userProfile) {
+    userProfile.setAttribute("role", "button");
+    userProfile.setAttribute("tabindex", "0");
+    userProfile.setAttribute("aria-label", "Open profile");
+    userProfile.setAttribute("aria-haspopup", "dialog");
+    userProfile.title = "View or update profile";
+    if (!userProfile._profileTriggerBound) {
+      userProfile.addEventListener("click", () => window.openProfileModal());
+      userProfile.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          window.openProfileModal();
+        }
+      });
+      userProfile._profileTriggerBound = true;
+    }
+  }
+}
+
+function setupOperationalNavPill(nav) {
+  if (!nav || nav._operationalNavPill) return;
+
+  const indicator = document.createElement("span");
+  indicator.className = "nav-pill-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  nav.insertBefore(indicator, nav.firstChild);
+
+  const activeLink = () =>
+    nav.querySelector("a.active:not([hidden])") || nav.querySelector("a:not([hidden])");
+  let pendingClickFrame = 0;
+  const cancelPendingClickMove = () => {
+    if (!pendingClickFrame) return;
+    cancelAnimationFrame(pendingClickFrame);
+    pendingClickFrame = 0;
+  };
+  const move = (link, state) => {
+    if (!link || link.hidden || !nav.contains(link)) return;
+    if (!nav.getClientRects().length) {
+      indicator.style.opacity = "0";
+      return;
+    }
+
+    const initializePosition = !indicator.classList.contains("is-positioned");
+    if (initializePosition) indicator.classList.add("is-initializing");
+
+    const navBounds = nav.getBoundingClientRect();
+    const linkBounds = link.getBoundingClientRect();
+    indicator.style.setProperty("--pill-x", Math.round(linkBounds.left - navBounds.left + nav.scrollLeft) + "px");
+    indicator.style.setProperty("--pill-y", Math.round(linkBounds.top - navBounds.top + nav.scrollTop) + "px");
+    indicator.style.setProperty("--pill-scale-x", (linkBounds.width / 100).toFixed(4));
+    indicator.style.setProperty("--pill-scale-y", (linkBounds.height / 40).toFixed(4));
+    indicator.classList.toggle("is-hover", state === "hover");
+    nav.classList.toggle("nav-pill-hovering", state === "hover" && !link.classList.contains("active"));
+    indicator.style.opacity = "1";
+
+    if (initializePosition) {
+      indicator.classList.add("is-positioned");
+      indicator.offsetWidth;
+      requestAnimationFrame(() => indicator.classList.remove("is-initializing"));
+    }
+  };
+  const restoreActive = () => {
+    cancelPendingClickMove();
+    move(activeLink(), "active");
+  };
+
+  nav.addEventListener("pointerover", (event) => {
+    cancelPendingClickMove();
+    const link = event.target.closest("a");
+    if (link && nav.contains(link)) {
+      move(link, link.classList.contains("active") ? "active" : "hover");
+    }
+  });
+  nav.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link || !nav.contains(link)) return;
+    cancelPendingClickMove();
+    pendingClickFrame = requestAnimationFrame(() => {
+      pendingClickFrame = 0;
+      move(link, link.classList.contains("active") ? "active" : "hover");
+    });
+  });
+  nav.addEventListener("pointerleave", restoreActive);
+  nav.addEventListener("focusin", (event) => {
+    cancelPendingClickMove();
+    const link = event.target.closest("a");
+    if (link && nav.contains(link)) {
+      move(link, link.classList.contains("active") ? "active" : "hover");
+    }
+  });
+  nav.addEventListener("focusout", (event) => {
+    cancelPendingClickMove();
+    const nextLink = event.relatedTarget && event.relatedTarget.closest
+      ? event.relatedTarget.closest("a")
+      : null;
+    if (nextLink && nav.contains(nextLink)) {
+      move(nextLink, nextLink.classList.contains("active") ? "active" : "hover");
+    } else {
+      restoreActive();
+    }
+  });
+  window.addEventListener("resize", () => requestAnimationFrame(restoreActive));
+
+  nav._operationalNavPill = { move, restoreActive };
+}
+
+function refreshOperationalNavPill(role) {
+  if (!["admin", "electrician", "finance"].includes(role)) return;
+  const nav = document.getElementById("navLinks");
+  if (nav && nav._operationalNavPill) nav._operationalNavPill.restoreActive();
 }
 
 // ---- Real-time notification badge ----

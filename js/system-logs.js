@@ -50,7 +50,7 @@ async function renderLogs() {
             : (n.message || "Notification sent."));
       logs.push({
         time: n.sent_at,
-        type: "GSM Alert Dispatch",
+        type: "Database Notification",
         detail
       });
     });
@@ -66,12 +66,18 @@ async function renderLogs() {
     // Sort descending by timestamp
     logs.sort((a, b) => new Date(b.time) - new Date(a.time));
 
-    if (logs.length === 0) {
+    const dateMode = (document.getElementById("logDateFilter") && document.getElementById("logDateFilter").value) || "";
+    const specificDate = (document.getElementById("logSpecificDate") && document.getElementById("logSpecificDate").value) || "";
+    const filteredLogs = logs.filter(l =>
+      typeof matchesDateFilter !== "function" || matchesDateFilter(l.time, dateMode, specificDate)
+    );
+
+    if (filteredLogs.length === 0) {
       tbody.innerHTML = `<tr><td colspan="3" class="empty-state">No system log entries found.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = logs.map(l => `
+    tbody.innerHTML = filteredLogs.map(l => `
       <tr>
         <td style="font-family:var(--font-mono); font-size:0.8rem; color:var(--gray-500);">${formatDateTime(l.time)}</td>
         <td><span class="role-badge" style="background:var(--gray-200); color:var(--navy-900);">${l.type}</span></td>
@@ -82,6 +88,14 @@ async function renderLogs() {
     console.error("Failed to load system logs:", err);
     if (tbody) tbody.innerHTML = `<tr><td colspan="3" class="empty-state">Could not load system logs (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
   }
+}
+
+if (typeof wireDateFilterControls === "function") {
+  wireDateFilterControls(
+    document.getElementById("logDateFilter"),
+    document.getElementById("logSpecificDate"),
+    renderLogs
+  );
 }
 
 renderLogs();

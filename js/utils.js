@@ -211,7 +211,7 @@ function gateNavByRole(role) {
 }
 
 function configureRoleNavigation(role) {
-  if (!["admin", "electrician", "finance"].includes(role)) return;
+  if (!["super", "admin", "electrician", "finance"].includes(role)) return;
 
   document.body.classList.add("role-" + role);
   const sidebar = document.querySelector(".app-shell > .sidebar");
@@ -362,7 +362,7 @@ function setupOperationalNavPill(nav) {
 }
 
 function refreshOperationalNavPill(role) {
-  if (!["admin", "electrician", "finance"].includes(role)) return;
+  if (!["super", "admin", "electrician", "finance"].includes(role)) return;
   const nav = document.getElementById("navLinks");
   if (nav && nav._operationalNavPill) nav._operationalNavPill.restoreActive();
 }
@@ -428,4 +428,52 @@ function formatDateTime(iso) {
   return new Date(iso).toLocaleString("en-PH", {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
   });
+}
+
+function _manilaDayString(date) {
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+}
+
+function matchesDateFilter(isoOrMs, mode, specificDate) {
+  if (!mode) return true;
+  if (!isoOrMs) return false;
+  const parsed = isoOrMs instanceof Date ? isoOrMs : new Date(isoOrMs);
+  const ms = parsed.getTime();
+  if (!Number.isFinite(ms)) return false;
+
+  const recDay = _manilaDayString(parsed);
+  const now = new Date();
+  const nowDay = _manilaDayString(now);
+
+  if (mode === "week") {
+    const diff = now.getTime() - ms;
+    return diff >= -60000 && diff <= 7 * 24 * 60 * 60 * 1000;
+  }
+  if (mode === "month") {
+    return recDay.slice(0, 7) === nowDay.slice(0, 7);
+  }
+  if (mode === "year") {
+    return recDay.slice(0, 4) === nowDay.slice(0, 4);
+  }
+  if (mode === "date") {
+    return !specificDate || recDay === specificDate;
+  }
+  return true;
+}
+
+function wireDateFilterControls(selectEl, dateInputEl, onChange) {
+  if (!selectEl) return;
+  const syncVisibility = () => {
+    if (dateInputEl) {
+      dateInputEl.hidden = selectEl.value !== "date";
+    }
+  };
+  syncVisibility();
+  selectEl.addEventListener("change", () => {
+    syncVisibility();
+    onChange();
+  });
+  if (dateInputEl) {
+    dateInputEl.addEventListener("change", onChange);
+  }
 }

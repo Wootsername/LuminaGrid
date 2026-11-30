@@ -81,14 +81,17 @@
             <span class="notif-mag" aria-hidden="true"></span>
             <input type="text" id="notifSearchInput" placeholder="Search by node, pole, or address">
           </div>
-          <label class="notif-date-select">
+          <div class="notif-date-select date-filter-group">
             <span>Filter by date</span>
-            <select id="notifDateFilter">
+            <select id="notifDateFilter" aria-label="Filter notifications by date">
               <option value="">All dates</option>
-              <option value="7">Last 7 days</option>
-              <option value="30">Last 30 days</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+              <option value="date">Specific Date</option>
             </select>
-          </label>
+            <input type="date" id="notifSpecificDate" aria-label="Specific notification date" hidden>
+          </div>
           <button type="button" class="btn btn-secondary" id="notifMarkAllBtn">Mark all as read</button>
           <span class="notif-bell-badge" id="notifUnreadBadge" style="display:none;">0 unread</span>
         </div>

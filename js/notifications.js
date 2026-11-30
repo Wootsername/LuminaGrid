@@ -91,6 +91,7 @@ function updateUnreadBadge(rows) {
 function applyFilters() {
   const query = (document.getElementById("notifSearchInput").value || "").toLowerCase().trim();
   const dateFilter = document.getElementById("notifDateFilter").value;
+  const specificDate = (document.getElementById("notifSpecificDate") && document.getElementById("notifSpecificDate").value) || "";
 
   let rows = _allRows;
 
@@ -103,9 +104,7 @@ function applyFilters() {
   }
 
   if (dateFilter) {
-    const days = Number(dateFilter);
-    const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-    rows = rows.filter(({ notification }) => new Date(notification.sent_at).getTime() >= cutoff);
+    rows = rows.filter(({ notification }) => matchesDateFilter(notification.sent_at, dateFilter, specificDate));
   }
 
   renderRows(rows);
@@ -190,7 +189,15 @@ window.markAllRead = markAllRead;
 
 document.getElementById("notifModalCloseBtn").addEventListener("click", () => notifModal.classList.remove("open"));
 document.getElementById("notifSearchInput").addEventListener("input", applyFilters);
-document.getElementById("notifDateFilter").addEventListener("change", applyFilters);
+if (typeof wireDateFilterControls === "function") {
+  wireDateFilterControls(
+    document.getElementById("notifDateFilter"),
+    document.getElementById("notifSpecificDate"),
+    applyFilters
+  );
+} else {
+  document.getElementById("notifDateFilter").addEventListener("change", applyFilters);
+}
 document.getElementById("notifMarkAllBtn").addEventListener("click", markAllRead);
 
 loadNotifications();

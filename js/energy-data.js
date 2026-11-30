@@ -107,7 +107,8 @@ async function loadEnergyData() {
       hasTelemetry,
       powerKw,
       energyKwh: nodeKwh,
-      cost: nodeCost
+      cost: nodeCost,
+      timestamp: (latest && latest.timestamp) || node.last_seen || null
     });
   }
 
@@ -167,17 +168,34 @@ async function loadEnergyData() {
   // ---- Detailed Breakdown table ----
   const breakdownBody = document.getElementById("breakdownBody");
   if (breakdownBody) {
-    breakdownBody.innerHTML = nodeBreakdowns.map((n) => `
-      <tr>
-        <td><strong>${escapeHtml(n.id)}</strong></td>
-        <td>${escapeHtml(n.location)}</td>
-        <td><span class="status-pill ${n.statusClass}">${escapeHtml(n.status)}</span></td>
-        <td style="font-family:var(--font-mono);">${n.hasTelemetry ? fmt(n.powerKw, 3) : "—"}</td>
-        <td style="font-family:var(--font-mono); font-weight:600;">${fmt(n.energyKwh, 3)}</td>
-        <td style="font-family:var(--font-mono); font-weight:600; color:var(--green);">₱ ${fmt(n.cost, 2)}</td>
-      </tr>
-    `).join("");
+    const dateMode = (document.getElementById("energyDateFilter") && document.getElementById("energyDateFilter").value) || "";
+    const specificDate = (document.getElementById("energySpecificDate") && document.getElementById("energySpecificDate").value) || "";
+    const filteredBreakdowns = nodeBreakdowns.filter((n) =>
+      !dateMode || (typeof matchesDateFilter === "function" && matchesDateFilter(n.timestamp, dateMode, specificDate))
+    );
+    if (filteredBreakdowns.length === 0) {
+      breakdownBody.innerHTML = `<tr><td colspan="6" class="empty-state">No energy records match the selected date filter.</td></tr>`;
+    } else {
+      breakdownBody.innerHTML = filteredBreakdowns.map((n) => `
+        <tr>
+          <td><strong>${escapeHtml(n.id)}</strong></td>
+          <td>${escapeHtml(n.location)}</td>
+          <td><span class="status-pill ${n.statusClass}">${escapeHtml(n.status)}</span></td>
+          <td style="font-family:var(--font-mono);">${n.hasTelemetry ? fmt(n.powerKw, 3) : "—"}</td>
+          <td style="font-family:var(--font-mono); font-weight:600;">${fmt(n.energyKwh, 3)}</td>
+          <td style="font-family:var(--font-mono); font-weight:600; color:var(--green);">₱ ${fmt(n.cost, 2)}</td>
+        </tr>
+      `).join("");
+    }
   }
+}
+
+if (typeof wireDateFilterControls === "function") {
+  wireDateFilterControls(
+    document.getElementById("energyDateFilter"),
+    document.getElementById("energySpecificDate"),
+    loadEnergyData
+  );
 }
 
 loadEnergyData();

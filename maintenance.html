@@ -65,10 +65,23 @@
       <div class="card maintenance-history">
         <div class="maintenance-history-toolbar">
           <h3>Maintenance Record History</h3>
+          <div class="date-filter-group">
+            <select id="maintDateFilter" aria-label="Filter maintenance by date">
+              <option value="">All dates</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+              <option value="date">Specific Date</option>
+            </select>
+            <input type="date" id="maintSpecificDate" aria-label="Specific maintenance date" hidden>
+          </div>
           <label class="maintenance-history-filter">
             <span>Filter records</span>
-            <select class="maintenance-history-filter-select" aria-label="Filter maintenance records">
+            <select id="maintStatusFilter" class="maintenance-history-filter-select" aria-label="Filter maintenance records">
               <option value="all">All records</option>
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending Parts">Pending Parts</option>
             </select>
           </label>
         </div>
@@ -81,11 +94,12 @@
               <th>Repair Status</th>
               <th>Repair Date</th>
               <th>Remarks</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="maintenanceTableBody">
             <tr>
-              <td colspan="6" class="empty-state">Loading maintenance records...</td>
+              <td colspan="7" class="empty-state">Loading maintenance records...</td>
             </tr>
           </tbody>
         </table>
@@ -105,6 +119,12 @@
             <select id="mStreetlightSelect" required class="no-icon"></select>
           </div>
           <div class="field">
+            <label>Linked Pending Fault (optional)</label>
+            <select id="mFaultSelect" class="no-icon">
+              <option value="">General maintenance (no fault)</option>
+            </select>
+          </div>
+          <div class="field">
             <label>Repair Status</label>
             <select id="mRepairStatus" required class="no-icon">
               <option value="Completed">Completed</option>
@@ -116,9 +136,37 @@
             <label>Remarks / Work Done</label>
             <input type="text" id="mRemarks" placeholder="e.g. Replaced faulty relay unit" required class="no-icon">
           </div>
+          <p id="maintFormError" class="form-error" hidden></p>
           <div style="display:flex; gap:10px; margin-top:16px;">
             <button type="button" class="btn btn-secondary" id="cancelMaintBtn">Cancel</button>
-            <button type="submit" class="btn btn-amber">Save Record</button>
+            <button type="submit" class="btn btn-amber" id="saveMaintBtn">Save Record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Maintenance Modal -->
+    <div class="modal-backdrop" id="editMaintModal">
+      <div class="card" style="max-width:440px;">
+        <h2>Edit Maintenance Record</h2>
+        <p class="sub" id="editMaintSubtitle">Update repair status and remarks.</p>
+        <form id="editMaintForm">
+          <div class="field">
+            <label>Repair Status</label>
+            <select id="editMaintStatus" required class="no-icon">
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending Parts">Pending Parts</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Remarks / Work Done</label>
+            <input type="text" id="editMaintRemarks" required class="no-icon">
+          </div>
+          <p id="editMaintError" class="form-error" hidden></p>
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" id="cancelEditMaintBtn">Cancel</button>
+            <button type="submit" class="btn btn-amber" id="saveEditMaintBtn">Save Changes</button>
           </div>
         </form>
       </div>

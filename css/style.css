@@ -6592,8 +6592,11 @@ select:focus-visible {
   display: flex;
   flex: 0 0 248px;
   flex-direction: column;
+  align-self: flex-start;
   width: 248px;
+  height: 100vh;
   min-height: 100vh;
+  overflow-y: auto;
   padding: 24px 16px 18px;
   background: var(--navy-900);
   color: var(--white);
@@ -6893,7 +6896,9 @@ select:focus-visible {
   .sidebar {
     position: relative;
     width: 100%;
+    height: auto;
     min-height: auto;
+    overflow-y: visible;
     padding: 14px 12px;
   }
 
@@ -6954,13 +6959,13 @@ select:focus-visible {
 }
 
 /* Operational dashboard refresh: scoped to Barangay Admin, Electrician, and Finance. */
-body:is(.role-admin, .role-electrician, .role-finance) {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) {
   background: #F4F6FA;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
-body:is(.role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
-body:is(.role-admin, .role-electrician, .role-finance) .page-wrap {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-wrap {
   width: 100%;
   max-width: 1480px;
   min-width: 0;
@@ -6970,15 +6975,15 @@ body:is(.role-admin, .role-electrician, .role-finance) .page-wrap {
   overflow: visible;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .page-header {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header {
   align-items: center;
   gap: 16px;
   margin: 0 0 20px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .page-header h1,
-body:is(.role-admin, .role-electrician, .role-finance) .page-header-card h1,
-body:is(.role-admin, .role-electrician, .role-finance) .page-header-card .reports-controls-left h1 {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header h1,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header-card h1,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header-card .reports-controls-left h1 {
   margin: 0;
   color: #0F172A;
   font-size: clamp(1.4rem, 2vw, 1.75rem);
@@ -6986,7 +6991,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .page-header-card .report
   line-height: 1.25;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .page-header .subtitle {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header .subtitle {
   max-width: 72ch;
   margin: 6px 0 0;
   color: #64748B;
@@ -6994,7 +6999,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .page-header .subtitle {
   line-height: 1.55;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .page-header-card {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header-card {
   margin-bottom: 20px;
   padding: 20px 24px;
   border-color: #E2E8F0;
@@ -7002,30 +7007,30 @@ body:is(.role-admin, .role-electrician, .role-finance) .page-header-card {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .card,
-body:is(.role-admin, .role-electrician, .role-finance) .report-card,
-body:is(.role-admin, .role-electrician, .role-finance) .energy-section-card,
-body:is(.role-admin, .role-electrician, .role-finance) .notif-panel {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .report-card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-section-card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .notif-panel {
   border: 1px solid #E2E8F0;
   border-radius: 12px;
   background: #FFFFFF;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .energy-page .energy-card-header {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-page .energy-card-header {
   background: #F8FAFC;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .card h2,
-body:is(.role-admin, .role-electrician, .role-finance) .card h3 {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .card h2,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .card h3 {
   color: #1E293B;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .data-table {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .data-table {
   font-size: 0.84rem;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .data-table th {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .data-table th {
   padding: 12px 14px;
   border-bottom: 1px solid #E2E8F0;
   background: #F8FAFC;
@@ -7035,42 +7040,42 @@ body:is(.role-admin, .role-electrician, .role-finance) .data-table th {
   letter-spacing: 0.055em;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .data-table td {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .data-table td {
   padding: 12px 14px;
   border-bottom-color: #EEF2F6;
   color: #334155;
   line-height: 1.45;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .data-table tbody tr:hover {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .data-table tbody tr:hover {
   background: #F8FAFC;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) input:not([type="checkbox"]):not([type="radio"]),
-body:is(.role-admin, .role-electrician, .role-finance) select,
-body:is(.role-admin, .role-electrician, .role-finance) textarea {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) input:not([type="checkbox"]):not([type="radio"]),
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) select,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) textarea {
   border-color: #CBD5E1;
   border-radius: 8px;
   color: #1E293B;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) input:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) select:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) textarea:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) input:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) select:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) textarea:focus-visible {
   border-color: var(--navy-700);
   outline: 3px solid rgba(58, 80, 120, 0.16);
   outline-offset: 1px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .btn,
-body:is(.role-admin, .role-electrician, .role-finance) .admin-quick-link,
-body:is(.role-admin, .role-electrician, .role-finance) .history-resolve-btn {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .btn,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-quick-link,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-resolve-btn {
   transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .btn:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .admin-quick-link:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .history-resolve-btn:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .btn:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-quick-link:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-resolve-btn:focus-visible {
   outline: 3px solid rgba(58, 80, 120, 0.24);
   outline-offset: 2px;
 }
@@ -7567,9 +7572,9 @@ body.role-electrician .maintenance-history .data-table th:nth-child(4) {
 }
 
 @media (max-width: 760px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
-  body:is(.role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
-  body:is(.role-admin, .role-electrician, .role-finance) .page-wrap {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-wrap {
     min-height: auto;
     padding: 18px 14px;
   }
@@ -7666,6 +7671,28 @@ body.role-electrician .maintenance-history .data-table th:nth-child(4) {
   font-size: 0.82rem;
   line-height: 1.45;
   margin-top: 12px;
+}
+
+.date-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.date-filter-group select,
+.date-filter-group input[type="date"] {
+  height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--gray-800);
+  font-size: 0.84rem;
+}
+
+.date-filter-group input[type="date"][hidden] {
+  display: none;
 }
 
 .lumina-toast {
@@ -7909,11 +7936,16 @@ body.role-electrician .maintenance-history .data-table th:nth-child(4) {
 }
 
 /* Horizontal navigation for operational roles. Super Admin keeps the sidebar. */
+body.role-super .app-shell,
+
 body.role-admin .app-shell,
 body.role-electrician .app-shell,
 body.role-finance .app-shell {
   flex-direction: column;
 }
+
+body.role-super .sidebar,
+
 
 body.role-admin .sidebar,
 body.role-electrician .sidebar,
@@ -7923,12 +7955,18 @@ body.role-finance .sidebar {
   flex: 0 0 auto;
   flex-direction: row;
   align-items: center;
+  align-self: stretch;
   gap: 16px;
   width: 100%;
+  height: auto;
   min-height: 72px;
+  overflow-y: visible;
   padding: 8px 20px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
 }
+
+body.role-super .sidebar .brand,
+
 
 body.role-admin .sidebar .brand,
 body.role-electrician .sidebar .brand,
@@ -7940,6 +7978,9 @@ body.role-finance .sidebar .brand {
   padding: 0;
 }
 
+body.role-super .sidebar .brand img,
+
+
 body.role-admin .sidebar .brand img,
 body.role-electrician .sidebar .brand img,
 body.role-finance .sidebar .brand img {
@@ -7947,6 +7988,9 @@ body.role-finance .sidebar .brand img {
   height: 44px;
   margin: 0;
 }
+
+body.role-super .sidebar .nav-links,
+
 
 body.role-admin .sidebar .nav-links,
 body.role-electrician .sidebar .nav-links,
@@ -7960,6 +8004,9 @@ body.role-finance .sidebar .nav-links {
   margin: 0;
 }
 
+body.role-super .sidebar .nav-links a,
+
+
 body.role-admin .sidebar .nav-links a,
 body.role-electrician .sidebar .nav-links a,
 body.role-finance .sidebar .nav-links a {
@@ -7971,7 +8018,12 @@ body.role-finance .sidebar .nav-links a {
   font-size: 0.84rem;
 }
 
+body.role-super .sidebar .nav-links a:hover,
+
+
 body.role-admin .sidebar .nav-links a:hover,
+body.role-super .sidebar .nav-links a:focus-visible,
+
 body.role-admin .sidebar .nav-links a:focus-visible,
 body.role-electrician .sidebar .nav-links a:hover,
 body.role-electrician .sidebar .nav-links a:focus-visible,
@@ -7979,6 +8031,9 @@ body.role-finance .sidebar .nav-links a:hover,
 body.role-finance .sidebar .nav-links a:focus-visible {
   transform: translateY(-1px);
 }
+
+body.role-super .sidebar .nav-links a .nav-icon,
+
 
 body.role-admin .sidebar .nav-links a .nav-icon,
 body.role-electrician .sidebar .nav-links a .nav-icon,
@@ -7988,12 +8043,18 @@ body.role-finance .sidebar .nav-links a .nav-icon {
   flex-basis: 18px;
 }
 
+body.role-super .sidebar .nav-links .nav-notif-badge,
+
+
 body.role-admin .sidebar .nav-links .nav-notif-badge,
 body.role-electrician .sidebar .nav-links .nav-notif-badge,
 body.role-finance .sidebar .nav-links .nav-notif-badge {
   top: 1px;
   right: 2px;
 }
+
+body.role-super .sidebar .user-chip,
+
 
 body.role-admin .sidebar .user-chip,
 body.role-electrician .sidebar .user-chip,
@@ -8007,6 +8068,9 @@ body.role-finance .sidebar .user-chip {
   border: 0;
 }
 
+body.role-super .sidebar .user-profile,
+
+
 body.role-admin .sidebar .user-profile,
 body.role-electrician .sidebar .user-profile,
 body.role-finance .sidebar .user-profile {
@@ -8014,12 +8078,18 @@ body.role-finance .sidebar .user-profile {
   gap: 8px;
 }
 
+body.role-super .sidebar .user-avatar,
+
+
 body.role-admin .sidebar .user-avatar,
 body.role-electrician .sidebar .user-avatar,
 body.role-finance .sidebar .user-avatar {
   width: 36px;
   height: 36px;
 }
+
+body.role-super .sidebar .user-chip #userName,
+
 
 body.role-admin .sidebar .user-chip #userName,
 body.role-electrician .sidebar .user-chip #userName,
@@ -8030,6 +8100,9 @@ body.role-finance .sidebar .user-chip #userName {
   white-space: nowrap;
 }
 
+body.role-super .sidebar .user-chip .role-badge,
+
+
 body.role-admin .sidebar .user-chip .role-badge,
 body.role-electrician .sidebar .user-chip .role-badge,
 body.role-finance .sidebar .user-chip .role-badge {
@@ -8039,7 +8112,12 @@ body.role-finance .sidebar .user-chip .role-badge {
   white-space: nowrap;
 }
 
+body.role-super .profile-btn,
+
+
 body.role-admin .profile-btn,
+body.role-super .nav-menu-toggle,
+
 body.role-admin .nav-menu-toggle,
 body.role-electrician .profile-btn,
 body.role-electrician .nav-menu-toggle,
@@ -8061,9 +8139,18 @@ body.role-finance .nav-menu-toggle {
   transition: background var(--transition), color var(--transition);
 }
 
+body.role-super .profile-btn:hover,
+
+
 body.role-admin .profile-btn:hover,
+body.role-super .nav-menu-toggle:hover,
+
 body.role-admin .nav-menu-toggle:hover,
+body.role-super .profile-btn:focus-visible,
+
 body.role-admin .profile-btn:focus-visible,
+body.role-super .nav-menu-toggle:focus-visible,
+
 body.role-admin .nav-menu-toggle:focus-visible,
 body.role-electrician .profile-btn:hover,
 body.role-electrician .nav-menu-toggle:hover,
@@ -8077,6 +8164,9 @@ body.role-finance .nav-menu-toggle:focus-visible {
   color: #FFFFFF;
 }
 
+body.role-super .profile-icon,
+
+
 body.role-admin .profile-icon,
 body.role-electrician .profile-icon,
 body.role-finance .profile-icon {
@@ -8089,6 +8179,9 @@ body.role-finance .profile-icon {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21a7 7 0 0 1 14 0'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
+body.role-super .sidebar .logout-btn,
+
+
 body.role-admin .sidebar .logout-btn,
 body.role-electrician .sidebar .logout-btn,
 body.role-finance .sidebar .logout-btn {
@@ -8099,11 +8192,17 @@ body.role-finance .sidebar .logout-btn {
   font-size: 0.78rem;
 }
 
+body.role-super .nav-menu-toggle,
+
+
 body.role-admin .nav-menu-toggle,
 body.role-electrician .nav-menu-toggle,
 body.role-finance .nav-menu-toggle {
   display: none;
 }
+
+body.role-super .menu-icon,
+
 
 body.role-admin .menu-icon,
 body.role-electrician .menu-icon,
@@ -8117,6 +8216,9 @@ body.role-finance .menu-icon {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
+body.role-super .app-content,
+
+
 body.role-admin .app-content,
 body.role-electrician .app-content,
 body.role-finance .app-content {
@@ -8125,6 +8227,8 @@ body.role-finance .app-content {
 }
 
 @media (max-width: 960px) {
+  body.role-super .sidebar,
+
   body.role-admin .sidebar,
   body.role-electrician .sidebar,
   body.role-finance .sidebar {
@@ -8132,11 +8236,17 @@ body.role-finance .app-content {
     justify-content: space-between;
   }
 
+  body.role-super .nav-menu-toggle,
+
+
   body.role-admin .nav-menu-toggle,
   body.role-electrician .nav-menu-toggle,
   body.role-finance .nav-menu-toggle {
     display: inline-flex;
   }
+
+  body.role-super .sidebar .nav-links,
+
 
   body.role-admin .sidebar .nav-links,
   body.role-electrician .sidebar .nav-links,
@@ -8157,11 +8267,17 @@ body.role-finance .app-content {
     box-shadow: 0 8px 14px rgba(15, 23, 42, 0.2);
   }
 
+  body.role-super .sidebar.nav-open .nav-links,
+
+
   body.role-admin .sidebar.nav-open .nav-links,
   body.role-electrician .sidebar.nav-open .nav-links,
   body.role-finance .sidebar.nav-open .nav-links {
     display: flex;
   }
+
+  body.role-super .sidebar .nav-links a,
+
 
   body.role-admin .sidebar .nav-links a,
   body.role-electrician .sidebar .nav-links a,
@@ -8173,6 +8289,8 @@ body.role-finance .app-content {
 }
 
 @media (max-width: 540px) {
+  body.role-super .sidebar,
+
   body.role-admin .sidebar,
   body.role-electrician .sidebar,
   body.role-finance .sidebar {
@@ -8181,11 +8299,17 @@ body.role-finance .app-content {
     padding-left: 12px;
   }
 
+  body.role-super .sidebar .brand img,
+
+
   body.role-admin .sidebar .brand img,
   body.role-electrician .sidebar .brand img,
   body.role-finance .sidebar .brand img {
     height: 38px;
   }
+
+  body.role-super .sidebar .user-profile,
+
 
   body.role-admin .sidebar .user-profile,
   body.role-electrician .sidebar .user-profile,
@@ -8193,7 +8317,12 @@ body.role-finance .app-content {
     display: none;
   }
 
+  body.role-super .profile-btn,
+
+
   body.role-admin .profile-btn,
+  body.role-super .sidebar .logout-btn,
+
   body.role-admin .sidebar .logout-btn,
   body.role-electrician .profile-btn,
   body.role-electrician .sidebar .logout-btn,
@@ -8205,6 +8334,8 @@ body.role-finance .app-content {
 }
 
 /* Admin navbar identity: keep the complete role label visible in the light user chip. */
+body.role-super .sidebar .user-chip ,
+
 body.role-admin .sidebar .user-chip {
   flex: 0 0 auto;
   flex-wrap: nowrap;
@@ -8216,6 +8347,9 @@ body.role-admin .sidebar .user-chip {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
+body.role-super .sidebar .user-profile ,
+
+
 body.role-admin .sidebar .user-profile {
   display: grid;
   flex: 0 0 auto;
@@ -8224,10 +8358,16 @@ body.role-admin .sidebar .user-profile {
   width: max-content;
 }
 
+body.role-super .sidebar .user-profile-copy ,
+
+
 body.role-admin .sidebar .user-profile-copy {
   width: max-content;
   max-width: none;
 }
+
+body.role-super .sidebar .user-chip #userName ,
+
 
 body.role-admin .sidebar .user-chip #userName {
   max-width: 180px;
@@ -8235,6 +8375,9 @@ body.role-admin .sidebar .user-chip #userName {
   font-size: 0.84rem;
   font-weight: 600;
 }
+
+body.role-super .sidebar .user-chip .role-badge ,
+
 
 body.role-admin .sidebar .user-chip .role-badge {
   width: max-content;
@@ -8249,7 +8392,12 @@ body.role-admin .sidebar .user-chip .role-badge {
   white-space: nowrap;
 }
 
+body.role-super .sidebar .profile-btn,
+
+
 body.role-admin .sidebar .profile-btn,
+body.role-super .sidebar .logout-btn ,
+
 body.role-admin .sidebar .logout-btn {
   min-height: 38px;
   padding: 8px 10px;
@@ -8261,35 +8409,58 @@ body.role-admin .sidebar .logout-btn {
   font-weight: 600;
 }
 
+body.role-super .sidebar .profile-btn:hover,
+
+
 body.role-admin .sidebar .profile-btn:hover,
+body.role-super .sidebar .profile-btn:focus-visible ,
+
 body.role-admin .sidebar .profile-btn:focus-visible {
   border-color: #E2E8F0;
   background: #F8FAFC;
   color: #1E293B;
 }
 
+body.role-super .sidebar .logout-btn:hover,
+
+
 body.role-admin .sidebar .logout-btn:hover,
+body.role-super .sidebar .logout-btn:focus-visible ,
+
 body.role-admin .sidebar .logout-btn:focus-visible {
   border-color: #FECACA;
   background: #FEF2F2;
   color: #B91C1C;
 }
 
+body.role-super .sidebar .logout-icon ,
+
+
 body.role-admin .sidebar .logout-icon {
   background: currentColor;
 }
 
+body.role-super .sidebar .logout-btn:active,
+
+
 body.role-admin .sidebar .logout-btn:active,
+body.role-super .sidebar .profile-btn:active ,
+
 body.role-admin .sidebar .profile-btn:active {
   transform: translateY(1px);
 }
 
 @media (max-width: 540px) {
+  body.role-super .sidebar .user-chip ,
+
   body.role-admin .sidebar .user-chip {
     flex: 1 0 100%;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
+
+  body.role-super .sidebar .user-profile ,
+
 
   body.role-admin .sidebar .user-profile {
     flex: 1 1 100%;
@@ -8298,10 +8469,16 @@ body.role-admin .sidebar .profile-btn:active {
     margin-bottom: 2px;
   }
 
+  body.role-super .sidebar .user-profile-copy ,
+
+
   body.role-admin .sidebar .user-profile-copy {
     width: auto;
     min-width: 0;
   }
+
+  body.role-super .sidebar .user-chip .role-badge ,
+
 
   body.role-admin .sidebar .user-chip .role-badge {
     width: auto;
@@ -8309,6 +8486,8 @@ body.role-admin .sidebar .profile-btn:active {
 }
 
 /* Make the return link read as primary navigation, not a secondary toolbar action. */
+body.role-super .admin-logs-header > .admin-back-link ,
+
 body.role-admin .admin-logs-header > .admin-back-link {
   display: inline-flex;
   flex: 0 0 auto;
@@ -8329,7 +8508,12 @@ body.role-admin .admin-logs-header > .admin-back-link {
   transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
 }
 
+body.role-super .admin-logs-header > .admin-back-link:hover,
+
+
 body.role-admin .admin-logs-header > .admin-back-link:hover,
+body.role-super .admin-logs-header > .admin-back-link:focus-visible ,
+
 body.role-admin .admin-logs-header > .admin-back-link:focus-visible {
   border-color: #0F172A;
   background: #0F172A;
@@ -8338,11 +8522,16 @@ body.role-admin .admin-logs-header > .admin-back-link:focus-visible {
   text-decoration: none;
 }
 
+body.role-super .admin-logs-header > .admin-back-link:active ,
+
+
 body.role-admin .admin-logs-header > .admin-back-link:active {
   transform: translateY(1px);
 }
 
 /* System log filters and event badges. */
+body.role-super .admin-logs-table ,
+
 body.role-admin .admin-logs-table {
   padding: 0;
   overflow-x: auto;
@@ -8735,6 +8924,8 @@ body.role-admin .admin-logs-table {
 }
 
 @media (max-width: 680px) {
+  body.role-super .admin-logs-header > .admin-back-link ,
+
   body.role-admin .admin-logs-header > .admin-back-link {
     align-self: flex-start;
   }
@@ -8784,24 +8975,24 @@ body.role-admin .admin-logs-table {
 
 /* Scope: operational body role classes only; Super Admin retains its existing shared layout. */
 /* Operational role page rhythm: consistent surface spacing without changing page hooks. */
-body:is(.role-admin, .role-electrician, .role-finance) .maintenance-content-grid,
-body:is(.role-admin, .role-electrician, .role-finance) .dashboard-page,
-body:is(.role-admin, .role-electrician, .role-finance) .admin-node-layout,
-body:is(.role-admin, .role-electrician, .role-finance) .admin-users-layout,
-body:is(.role-admin, .role-electrician, .role-finance) .admin-logs-layout {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-content-grid,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .dashboard-page,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-node-layout,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-users-layout,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-logs-layout {
   gap: 20px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .maintenance-content-grid > .card,
-body:is(.role-admin, .role-electrician, .role-finance) .dashboard-monitoring-grid .side-panel,
-body:is(.role-admin, .role-electrician, .role-finance) .report-card,
-body:is(.role-admin, .role-electrician, .role-finance) .energy-section-card {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-content-grid > .card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .dashboard-monitoring-grid .side-panel,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .report-card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-section-card {
   border-color: #E2E8F0;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
 }
 
 /* Operational top navbar: keep identity, role, and actions aligned and readable. */
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
   flex: 0 1 auto;
   flex-direction: row;
   flex-wrap: nowrap;
@@ -8815,7 +9006,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
   box-shadow: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
   position: relative;
   display: grid;
   flex: 0 0 auto;
@@ -8833,7 +9024,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
   text-decoration: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy {
   display: flex;
   width: auto;
   min-width: 0;
@@ -8844,7 +9035,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile-co
 }
 
 /* Replace initials visually with a palette-matched user glyph. */
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-avatar {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-avatar {
   position: relative;
   display: grid;
   width: 28px;
@@ -8858,7 +9049,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-avatar {
   font-size: 0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-avatar::before {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-avatar::before {
   width: 21px;
   height: 21px;
   background: currentColor;
@@ -8868,7 +9059,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-avatar::be
 }
 
 /* Keep the name and role in normal flow while extending the existing profile hit area. */
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName {
   position: static;
   display: block;
   flex: 0 0 auto;
@@ -8887,7 +9078,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #user
   text-decoration: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName::after {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName::after {
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -8895,7 +9086,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #user
   cursor: pointer;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
   display: block;
   width: max-content;
   max-width: none;
@@ -8913,13 +9104,13 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role
   flex: 0 0 auto;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile:focus-within {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile:focus-within {
   border-radius: 7px;
   outline: 2px solid rgba(226, 232, 240, 0.62);
   outline-offset: 3px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .logout-btn {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .logout-btn {
   flex: 0 0 auto;
   width: auto;
   min-width: 40px;
@@ -8936,39 +9127,48 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .logout-btn {
   transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .logout-btn:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .logout-btn:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .logout-btn:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .logout-btn:focus-visible {
   border-color: rgba(226, 232, 240, 0.36);
   background: rgba(255, 255, 255, 0.1);
   color: #FFFFFF;
 }
 
 /* Profile block hit area uses the existing name click hook; hide duplicate buttons for operational roles. */
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .profile-btn {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .profile-btn {
   display: none !important;
 }
+
+body.role-super .sidebar .user-chip #userName ,
+
 
 body.role-admin .sidebar .user-chip #userName {
   color: #FFFFFF;
   font-size: 0.86rem;
 }
 
+body.role-super .sidebar .user-chip .role-badge ,
+
+
 body.role-admin .sidebar .user-chip .role-badge {
   color: rgba(226, 232, 240, 0.82);
 }
+
+body.role-super .sidebar .user-avatar ,
+
 
 body.role-admin .sidebar .user-avatar {
   color: #F8FAFC;
 }
 
 /* Operational profile modal: centered title, balanced form spacing, and a top-right close control. */
-body:is(.role-admin, .role-electrician, .role-finance) #profileModal {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal {
   padding: 20px;
   background: rgba(15, 23, 42, 0.56);
   backdrop-filter: blur(4px);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #profileModal > .card {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal > .card {
   position: relative;
   box-sizing: border-box;
   width: min(100%, 520px) !important;
@@ -8980,14 +9180,14 @@ body:is(.role-admin, .role-electrician, .role-finance) #profileModal > .card {
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.2);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header {
   position: relative;
   justify-content: center;
   min-height: 40px;
   margin-bottom: 8px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header h2 {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header h2 {
   margin: 0;
   color: #0F172A;
   font-size: 1.2rem;
@@ -8995,7 +9195,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header h2 
   text-align: center;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close {
   position: absolute;
   top: 50%;
   right: 0;
@@ -9009,18 +9209,18 @@ body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .mo
   transform: translateY(-50%);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:focus-visible {
   border-color: #E2E8F0;
   background: #F8FAFC;
   color: #0F172A;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-avatar-wrap {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-avatar-wrap {
   margin: 8px 0 20px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-avatar {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-avatar {
   width: 56px;
   height: 56px;
   background: #F1F5F9;
@@ -9028,11 +9228,11 @@ body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-avatar {
   font-size: 1rem;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #profileForm > .field {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > .field {
   margin-bottom: 14px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #profileForm > .field > label {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > .field > label {
   display: block;
   margin-bottom: 7px;
   color: #475569;
@@ -9043,7 +9243,7 @@ body:is(.role-admin, .role-electrician, .role-finance) #profileForm > .field > l
   text-transform: uppercase;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #profileForm > .field > input {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > .field > input {
   box-sizing: border-box;
   width: 100%;
   min-height: 42px;
@@ -9056,27 +9256,27 @@ body:is(.role-admin, .role-electrician, .role-finance) #profileForm > .field > i
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #profileForm > .field > input:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > .field > input:focus-visible {
   border-color: #94A3B8;
   outline: 3px solid rgba(148, 163, 184, 0.28);
   outline-offset: 1px;
   box-shadow: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #profileForm > div:last-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > div:last-child {
   justify-content: flex-end;
   margin-top: 18px !important;
 }
 
 @media (max-width: 960px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
     flex: 0 1 auto;
     max-width: 100%;
   }
 }
 
 @media (max-width: 540px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
     flex: 1 0 100%;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -9086,7 +9286,7 @@ body:is(.role-admin, .role-electrician, .role-finance) #profileForm > div:last-c
     border-top: 1px solid rgba(226, 232, 240, 0.16);
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
     display: grid;
     flex: 1 1 220px;
     grid-template-columns: 28px minmax(0, 1fr);
@@ -9094,28 +9294,28 @@ body:is(.role-admin, .role-electrician, .role-finance) #profileForm > div:last-c
     max-width: 100%;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName,
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName {
     min-width: 0;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) #profileModal {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal {
     padding: 14px;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) #profileModal > .card {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal > .card {
     padding: 20px !important;
   }
 }
 
 /* Shared modal system for operational roles only; Super Admin keeps existing modal styles. */
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop {
   align-items: center;
   justify-content: center;
   padding: 20px;
@@ -9124,7 +9324,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop {
   backdrop-filter: blur(4px);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card {
   box-sizing: border-box;
   width: min(100%, 520px) !important;
   max-width: 520px !important;
@@ -9139,7 +9339,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card {
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.2);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child {
   margin: 0 0 16px;
   padding: 0 42px 14px;
   border-bottom: 1px solid #E2E8F0;
@@ -9150,7 +9350,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card >
   text-align: center;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child + .sub {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child + .sub {
   margin: -5px 0 18px;
   color: #64748B;
   font-size: 0.82rem;
@@ -9158,17 +9358,17 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card >
   text-align: center;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form {
   margin: 0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field {
   margin: 0 0 16px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > label,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-field > span,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .export-dialog .filter-step > span {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > label,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-field > span,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .export-dialog .filter-step > span {
   display: block;
   margin: 0 0 7px;
   color: #475569;
@@ -9179,10 +9379,10 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .export-d
   text-transform: uppercase;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > input,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > select,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > textarea,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-field select {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > input,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > select,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > textarea,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-field select {
   box-sizing: border-box;
   width: 100%;
   min-height: 42px;
@@ -9195,17 +9395,17 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-fi
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > input:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > select:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > textarea:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-field select:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > input:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > select:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > .field > textarea:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .modal-field select:focus-visible {
   border-color: #94A3B8;
   outline: 3px solid rgba(148, 163, 184, 0.28);
   outline-offset: 1px;
   box-shadow: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > div:last-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card form > div:last-child {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -9216,7 +9416,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card f
   border-top: 1px solid #E2E8F0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > div:last-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > div:last-child {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -9227,8 +9427,8 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card >
   border-top: 1px solid #E2E8F0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn,
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-footer button {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer button {
   min-width: 96px;
   min-height: 40px;
   padding: 9px 14px;
@@ -9238,70 +9438,70 @@ body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-footer but
   transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary,
-body:is(.role-admin, .role-electrician, .role-finance) .export-cancel {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-cancel {
   border: 1px solid #CBD5E1;
   background: #FFFFFF;
   color: #475569;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .export-cancel:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .export-cancel:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-cancel:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-cancel:focus-visible {
   border-color: #94A3B8;
   background: #F8FAFC;
   color: #1E293B;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-amber,
-body:is(.role-admin, .role-electrician, .role-finance) .export-download {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-amber,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-download {
   border: 1px solid var(--amber);
   background: var(--amber);
   color: var(--navy-900);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-amber:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-amber:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .export-download:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .export-download:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-amber:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-amber:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-download:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-download:focus-visible {
   border-color: var(--amber-dark);
   background: var(--amber-dark);
   color: #FFFFFF;
 }
 
 /* Profile and export dialogs share the same centered, divided title treatment. */
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header,
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header {
   justify-content: center;
   margin: 0 0 18px;
   padding: 0 42px 14px;
   border-bottom: 1px solid #E2E8F0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header h2,
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header h2 {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header h2,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header h2 {
   color: #0F172A;
   text-align: center;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close {
   top: 0;
   right: 0;
   transform: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close:focus-visible {
   border-color: #E2E8F0;
   background: #F8FAFC;
   color: #0F172A;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog {
   width: min(100%, 520px);
   max-height: calc(100vh - 40px);
   max-height: calc(100dvh - 40px);
@@ -9309,66 +9509,66 @@ body:is(.role-admin, .role-electrician, .role-finance) .export-dialog {
   overflow: hidden;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header {
   position: relative;
   margin: 24px 24px 0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-body {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-body {
   max-height: calc(100dvh - 210px);
   padding: 18px 24px 94px;
   overflow-y: auto;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-footer {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer {
   gap: 10px;
   padding: 14px 24px 18px;
   border-top-color: #E2E8F0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-footer .export-download {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer .export-download {
   flex: 1 1 auto;
   height: 40px;
   border-radius: 8px;
 }
 
 @media (max-width: 540px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop {
     padding: 12px;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card:not(.export-dialog) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card:not(.export-dialog) {
     padding: 20px !important;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child {
     padding-right: 32px;
     padding-left: 32px;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header,
-  body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header {
     padding-right: 34px;
     padding-left: 34px;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
-  body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close {
     right: 0;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-header {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header {
     margin: 20px 20px 0;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .export-dialog-body {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-body {
     padding-right: 20px;
     padding-left: 20px;
   }
 }
 
 /* Operational navigation: right-align links beside the identity block. */
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links {
   position: relative;
   align-items: center;
   flex-wrap: nowrap;
@@ -9377,11 +9577,11 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links {
   margin-left: auto;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
   gap: 8px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a {
   position: relative;
   flex: 0 0 auto;
   z-index: 1;
@@ -9393,11 +9593,11 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a {
   transition: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active {
   font-weight: 600;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator {
   position: absolute;
   z-index: 0;
   top: 0;
@@ -9419,81 +9619,84 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-
     opacity 200ms ease;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-initializing {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-initializing {
   transition: none !important;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-hover {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-hover {
   border-color: rgba(245, 166, 35, 0.5);
   background: rgba(245, 166, 35, 0.22);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a::before {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a::before {
   display: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
   background: transparent;
   color: #FFFFFF;
   transform: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
   outline: 2px solid rgba(245, 166, 35, 0.72);
   outline-offset: 2px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active {
   background: transparent;
   color: var(--navy-900);
   font-weight: 700;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-hovering a.active {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-hovering a.active {
   color: #FFFFFF;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:active {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:active {
   transform: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile,
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy,
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
   white-space: nowrap;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
   cursor: pointer;
   transition: background-color 180ms ease;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile:hover {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile:hover {
   border-color: rgba(226, 232, 240, 0.38);
   background: rgba(255, 255, 255, 0.1);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile:hover #userName {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile:hover #userName {
   color: #FFFFFF;
   text-decoration: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile:hover .role-badge {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile:hover .role-badge {
   color: #F8FAFC;
 }
+
+body.role-super .sidebar .user-profile:hover .role-badge ,
+
 
 body.role-admin .sidebar .user-profile:hover .role-badge {
   color: #F8FAFC;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile[role="button"]:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile[role="button"]:focus-visible {
   outline: 2px solid rgba(245, 166, 35, 0.8);
   outline-offset: 3px;
 }
 
 @media (max-width: 960px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .nav-links {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links {
     justify-content: flex-start;
     gap: 4px;
     margin-left: 0;
@@ -9501,7 +9704,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile[ro
 }
 
 @media (max-width: 540px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
     flex: 1 0 100%;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -9510,7 +9713,7 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile[ro
     border-top: 1px solid rgba(226, 232, 240, 0.18);
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
     display: grid;
     flex: 0 1 auto;
     grid-template-columns: 28px max-content;
@@ -9520,30 +9723,30 @@ body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile[ro
     margin: 0;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy {
     width: max-content;
     min-width: 0;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName,
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
     max-width: none;
     white-space: nowrap;
     overflow-wrap: normal;
   }
 
-  body:is(.role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
     width: max-content;
   }
 }
 
 /* Render existing secondary modal actions as top-right close controls without new hooks. */
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card {
   position: relative;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child {
   position: absolute;
   z-index: 1;
   top: 16px;
@@ -9562,25 +9765,25 @@ body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#prof
   font-size: 0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child::before,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child::before {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child::before,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child::before {
   color: #64748B;
   content: "×";
   font: 400 1.65rem/1 var(--font-ui);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:focus-visible,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover,
-body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:focus-visible {
   border-color: #E2E8F0;
   background: #F8FAFC;
   color: transparent;
 }
 
 @media (max-width: 540px) {
-  body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child,
-  body:is(.role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child {
     top: 12px;
     right: 12px;
   }
@@ -9840,7 +10043,7 @@ body.super-admin-panel #superCreateResult {
 }
 
 /* Compact, flush map popups for operational roles; Super Admin keeps Leaflet defaults. */
-body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-content-wrapper {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-content-wrapper {
   overflow: hidden;
   padding: 0;
   border: 1px solid #E2E8F0;
@@ -9848,23 +10051,23 @@ body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-conte
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-content {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-content {
   margin: 0;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup {
   min-width: 210px;
   max-width: min(260px, calc(100vw - 40px));
   box-sizing: border-box;
   border-radius: 11px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup-header {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup-header {
   gap: 8px;
   padding: 9px 40px 9px 12px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button {
   z-index: 2;
   top: 7px;
   right: 7px;
@@ -9881,34 +10084,34 @@ body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close
   text-decoration: none;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button:hover,
-body:is(.role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button:focus-visible {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button:focus-visible {
   border-color: #FCA5A5;
   background: #FFE4E6;
   color: #B91C1C;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup-body {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup-body {
   padding: 8px 12px 10px;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup-body .popup-row {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup-body .popup-row {
   align-items: flex-start;
   gap: 12px;
   padding: 3px 0;
   line-height: 1.35;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup-body .popup-row > span:last-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup-body .popup-row > span:last-child {
   overflow-wrap: anywhere;
   text-align: right;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup-body > div:last-child {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup-body > div:last-child {
   margin-top: 6px !important;
 }
 
-body:is(.role-admin, .role-electrician, .role-finance) #map .node-popup-body > div:last-child button {
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-popup-body > div:last-child button {
   width: 100%;
   padding: 6px 10px !important;
   box-sizing: border-box;

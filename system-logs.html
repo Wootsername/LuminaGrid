@@ -98,6 +98,20 @@
               </select>
             </div>
 
+            <div class="system-log-filter-field">
+              <label for="logDateFilter">Period</label>
+              <div class="date-filter-group">
+                <select id="logDateFilter" aria-label="Filter system logs by period">
+                  <option value="">All dates</option>
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                  <option value="year">This Year</option>
+                  <option value="date">Specific Date</option>
+                </select>
+                <input id="logSpecificDate" type="date" aria-label="Specific log date" hidden>
+              </div>
+            </div>
+
             <div class="system-log-filter-field system-log-date-field">
               <label for="logDateFrom">Date Range</label>
               <div class="system-log-date-range">

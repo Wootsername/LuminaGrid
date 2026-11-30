@@ -13,10 +13,15 @@ async function renderFaultTable() {
     if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
     const statusFilter = document.getElementById("statusFilter").value;
     const searchQuery = (document.getElementById("faultSearch").value || "").toLowerCase().trim();
+    const dateMode = (document.getElementById("faultDateFilter") && document.getElementById("faultDateFilter").value) || "";
+    const specificDate = (document.getElementById("faultSpecificDate") && document.getElementById("faultSpecificDate").value) || "";
     const reports = await DataService.getFaultReports({ status: statusFilter });
     const streetlights = await DataService.getStreetlights();
     const nodeById = Object.fromEntries(streetlights.map(s => [s.streetlight_id, s]));
     const filteredReports = reports.filter(report => {
+      if (typeof matchesDateFilter === "function" && !matchesDateFilter(report.detected_at, dateMode, specificDate)) {
+        return false;
+      }
       if (!searchQuery) return true;
       const node = nodeById[report.streetlight_id] || {};
       return [report.fault_id, report.fault_type, report.severity, node.node_id, node.pole_number, node.location]
@@ -64,5 +69,12 @@ window.resolveFaultRecord = resolveFaultRecord;
 
 document.getElementById("statusFilter").addEventListener("change", renderFaultTable);
 document.getElementById("faultSearch").addEventListener("input", renderFaultTable);
+if (typeof wireDateFilterControls === "function") {
+  wireDateFilterControls(
+    document.getElementById("faultDateFilter"),
+    document.getElementById("faultSpecificDate"),
+    renderFaultTable
+  );
+}
 
 renderFaultTable();

@@ -98,11 +98,15 @@ if (superLoginForm) {
 
       // Cache session for UI
       const fullName = user.first_name + " " + user.last_name;
+      const initials = typeof formatInitials === "function"
+        ? formatInitials(fullName)
+        : fullName.split(/\s+/).filter(Boolean).slice(0, 3).map(part => part.charAt(0).toUpperCase()).join("");
       sessionStorage.setItem("luminagrid_role", user.role);
       sessionStorage.setItem("luminagrid_name", fullName);
+      sessionStorage.setItem("luminagrid_initials", initials);
       sessionStorage.setItem("luminagrid_user_id", user.user_id);
 
-      window.location.href = "super-admin-dashboard.html";
+      window.location.href = "dashboard.html";
     } catch (err) {
       if (err && err.message === "no-profile") {
         superLoginError.textContent = "No Super Administrator profile is linked to this account.";

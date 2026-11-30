@@ -173,6 +173,26 @@ function _enforceFirebaseSession() {
   });
 }
 
+// Wait for Firebase Auth to finish restoring persisted session before
+// running initial RTDB reads on page load (no-op in non-Firebase/test VMs).
+function waitForFirebaseAuth(timeoutMs = 3000) {
+  if (typeof auth === "undefined" || !auth || auth.currentUser) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (typeof unsubscribe === "function") unsubscribe();
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    const unsubscribe = auth.onAuthStateChanged(() => finish());
+  });
+}
+
 function gateNavByRole(role) {
   renderGlobalNav();
   configureRoleNavigation(role);

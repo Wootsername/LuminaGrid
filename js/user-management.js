@@ -9,26 +9,37 @@ wireLogout();
 gateNavByRole(currentRole);
 
 async function renderUsers() {
-  const users = await DataService.getUsers();
   const body = document.getElementById("userTableBody");
+  try {
+    if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
+    const users = await DataService.getUsers();
 
-  body.innerHTML = users
-    .map(
-      (u) => `
-      <tr>
-        <td><strong>${escapeHtml(u.user_id)}</strong></td>
-        <td>${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</td>
-        <td>${escapeHtml(u.email)}</td>
-        <td><span class="role-badge" style="background:var(--gray-200); color:var(--navy-900);">${roleLabel(u.role)}</span></td>
-        <td>${escapeHtml(u.contact_number || "—")}</td>
-        <td><span class="status-pill ${u.status === 'Deactivated' ? 'offline' : 'ok'}">${escapeHtml(u.status || 'Active')}</span></td>
-        <td>
-          <a href="#" class="link-btn" onclick="editUser(${htmlStringArgument(u.user_id)})">Edit</a>
-          ${u.role === "admin" || u.role === "super" ? "" : ` | <button class="link-btn danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
-        </td>
-      </tr>`
-    )
-    .join("");
+    if (users.length === 0) {
+      body.innerHTML = `<tr><td colspan="7" class="empty-state">No user accounts found.</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = users
+      .map(
+        (u) => `
+        <tr>
+          <td><strong>${escapeHtml(u.user_id)}</strong></td>
+          <td>${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="role-badge" style="background:var(--gray-200); color:var(--navy-900);">${roleLabel(u.role)}</span></td>
+          <td>${escapeHtml(u.contact_number || "—")}</td>
+          <td><span class="status-pill ${u.status === 'Deactivated' ? 'offline' : 'ok'}">${escapeHtml(u.status || 'Active')}</span></td>
+          <td>
+            <a href="#" class="link-btn" onclick="editUser(${htmlStringArgument(u.user_id)})">Edit</a>
+            ${u.role === "admin" || u.role === "super" ? "" : ` | <button class="link-btn danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
+          </td>
+        </tr>`
+      )
+      .join("");
+  } catch (err) {
+    console.error("Failed to load users:", err);
+    if (body) body.innerHTML = `<tr><td colspan="7" class="empty-state">Could not load users (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
+  }
 }
 
 async function deactivate(userId) {

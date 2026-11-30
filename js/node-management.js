@@ -8,24 +8,35 @@ wireLogout();
 gateNavByRole(currentRole);
 
 async function renderNodeTable() {
-  const nodes = await DataService.getStreetlights();
   const tbody = document.getElementById("nodeTableBody");
+  try {
+    if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
+    const nodes = await DataService.getStreetlights();
 
-  tbody.innerHTML = nodes.map(n => {
-    const coordinates = streetlightCoordinates(n);
-    const coords = coordinates ? coordinates.map(value => value.toFixed(5)).join(", ") : "—";
-    return `
-    <tr>
-      <td><strong>${escapeHtml(n.node_id || "LG-0" + n.streetlight_id)}</strong></td>
-      <td>${escapeHtml(n.pole_number)}</td>
-      <td>${escapeHtml(n.location || n.barangay)}</td>
-      <td>${coords}</td>
-      <td>${escapeHtml(n.installation_date || "—")}</td>
-      <td><span class="status-pill ${n.status === 'Active' ? 'ok' : n.status === 'Faulty' ? 'fault' : 'offline'}">${escapeHtml(n.status === 'Active' ? 'OK' : n.status)}</span></td>
+    if (nodes.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No monitoring nodes registered.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = nodes.map(n => {
+      const coordinates = streetlightCoordinates(n);
+      const coords = coordinates ? coordinates.map(value => value.toFixed(5)).join(", ") : "—";
+      return `
+      <tr>
+        <td><strong>${escapeHtml(n.node_id || "LG-0" + n.streetlight_id)}</strong></td>
+        <td>${escapeHtml(n.pole_number)}</td>
+        <td>${escapeHtml(n.location || n.barangay)}</td>
+        <td>${coords}</td>
+        <td>${escapeHtml(n.installation_date || "—")}</td>
+        <td><span class="status-pill ${n.status === 'Active' ? 'ok' : n.status === 'Faulty' ? 'fault' : 'offline'}">${escapeHtml(n.status === 'Active' ? 'OK' : n.status)}</span></td>
 <td><a href="#" class="link-btn" onclick="editNode(${htmlStringArgument(String(n.streetlight_id))})">Edit</a></td>
-    </tr>
-  `;
-  }).join("");
+      </tr>
+    `;
+    }).join("");
+  } catch (err) {
+    console.error("Failed to load monitoring nodes:", err);
+    if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Could not load nodes (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
+  }
 }
 
 // ---------- Register Node form feedback ----------

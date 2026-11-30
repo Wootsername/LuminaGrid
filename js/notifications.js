@@ -112,9 +112,16 @@ function applyFilters() {
 }
 
 async function loadNotifications() {
-  _allRows = await buildRows();
-  updateUnreadBadge(_allRows);
-  applyFilters();
+  try {
+    if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
+    _allRows = await buildRows();
+    updateUnreadBadge(_allRows);
+    applyFilters();
+  } catch (err) {
+    console.error("Failed to load notifications:", err);
+    const tbody = document.getElementById("notificationsList");
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Could not load notifications (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
+  }
 }
 
 async function viewNotification(notificationId) {

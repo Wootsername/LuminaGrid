@@ -454,7 +454,23 @@ const DataService = (() => {
         .equalTo(String(target))
         .once("value");
     } else {
-      snapshot = await db.ref("notification").once("value");
+      try {
+        snapshot = await db.ref("notification").once("value");
+      } catch (err) {
+        let fallbackUserId = null;
+        try {
+          fallbackUserId = sessionStorage.getItem("luminagrid_user_id") || null;
+        } catch (_) {
+          fallbackUserId = null;
+        }
+        if (!fallbackUserId) throw err;
+        target = fallbackUserId;
+        snapshot = await db
+          .ref("notification")
+          .orderByChild("user_id")
+          .equalTo(String(target))
+          .once("value");
+      }
     }
 
     const raw = snapshot.val() || {};

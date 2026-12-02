@@ -8367,6 +8367,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-pag
   border-radius: 16px;
   background: #FFFFFF;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
 }
 
 .notification-shell .notif-toolbar {
@@ -8376,11 +8377,80 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-pag
   padding: 14px 24px;
   background: #FFFFFF;
   border-bottom: 1px solid #F1F5F9;
+  flex-wrap: wrap;
 }
 
 .notification-shell .notif-search-wrap {
-  flex: 1 1 auto;
-  max-width: 480px;
+  flex: 1 1 160px;
+  max-width: 260px;
+}
+
+.notification-shell .notif-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.notification-shell #notifMarkAllBtn {
+  flex: 1 1 180px;
+  min-width: 180px;
+  white-space: nowrap;
+}
+
+.notification-shell .notif-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.notification-shell .notif-pagination button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #334155;
+  font: 600 0.78rem var(--font-ui);
+  cursor: pointer;
+}
+
+.notification-shell .notif-pagination button:hover:not(:disabled):not(.active) {
+  background: #F1F5F9;
+}
+
+.notification-shell .notif-pagination button.active {
+  border-color: var(--navy-900);
+  background: var(--navy-900);
+  color: #FFFFFF;
+}
+
+.notification-shell .notif-pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notification-shell .notif-page-ellipsis {
+  color: #64748B;
+  padding: 0 2px;
+}
+
+.notification-shell .notif-table-scroll {
+  max-height: 540px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.notification-shell .notif-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 .notification-shell .notif-search-wrap input,
@@ -8430,6 +8500,22 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-pag
 
   .notification-shell .notif-search-wrap {
     max-width: none;
+  }
+
+  .notification-shell .notif-toolbar-actions {
+    align-items: stretch;
+    flex-direction: column;
+    flex-basis: auto;
+  }
+
+  .notification-shell #notifMarkAllBtn {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .notification-shell .notif-pagination {
+    justify-content: center;
+    flex-wrap: wrap;
   }
 }
 
@@ -14000,4 +14086,126 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dial
     min-width: 92px;
     padding: 0 14px;
   }
+}
+
+/* Keep the node table fully within its card while reserving space for both actions. */
+.admin-node-layout .admin-table-wrap {
+  overflow: hidden;
+}
+
+.admin-node-layout .admin-table-card .data-table {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-id { width: 8.5%; }
+.admin-node-layout .admin-table-card .data-table col.nodes-col-pole { width: 9%; }
+.admin-node-layout .admin-table-card .data-table col.nodes-col-location { width: 22%; }
+.admin-node-layout .admin-table-card .data-table col.nodes-col-coords { width: 19%; }
+.admin-node-layout .admin-table-card .data-table col.nodes-col-date { width: 15%; }
+.admin-node-layout .admin-table-card .data-table col.nodes-col-status { width: 10.5%; }
+.admin-node-layout .admin-table-card .data-table col.nodes-col-action { width: 16%; }
+
+.admin-node-layout .admin-table-card .data-table thead th,
+body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-table thead th,
+.admin-node-layout .admin-table-card .data-table tbody td,
+body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-table tbody td {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.admin-node-layout .admin-table-card .data-table .node-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.admin-node-layout .admin-table-card .node-actions .link-btn {
+  padding-right: 5px;
+  padding-left: 5px;
+  font-size: 0.76rem;
+}
+
+.notification-shell .notif-pagination .notif-page-jump {
+  box-sizing: border-box;
+  width: 42px;
+  height: 30px;
+  padding: 0 3px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #334155;
+  font: 600 0.76rem var(--font-ui);
+  text-align: center;
+}
+
+.notification-page .notification-summary-card.unread[role="button"] {
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notification-page .notification-summary-card.unread[role="button"]:focus-visible {
+  outline: 3px solid rgba(217, 119, 6, 0.35);
+  outline-offset: 2px;
+}
+
+.notification-page .notification-summary-card.unread.filter-active {
+  border-color: #D97706;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14), var(--shadow-card);
+}
+
+.notification-page .notif-read-state > span {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+}
+
+.notification-page .notif-read-state > span.unread::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #D97706;
+  box-shadow: 0 0 0 3px #FEF3C7;
+  content: "";
+}
+
+.notification-page .notif-read-state > span.read::before {
+  color: #94A3B8;
+  content: "✓";
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.notification-page .notif-alert-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.notification-page .notif-alert-status::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  content: "";
+}
+
+.notification-page .notif-alert-status.resolved {
+  color: #15803D;
+}
+
+.notification-page .notif-alert-status.resolved::before {
+  background: #16A34A;
+}
+
+.notification-page .notif-alert-status.unresolved {
+  color: #B45309;
+}
+
+.notification-page .notif-alert-status.unresolved::before {
+  background: #D97706;
 }

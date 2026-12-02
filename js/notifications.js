@@ -10,6 +10,10 @@ gateNavByRole(currentRole);
 const notifModal = document.getElementById("notifModal");
 
 let _allRows = [];
+let _visibleRows = [];
+let _notificationPage = 1;
+let _unreadOnly = false;
+const NOTIFICATIONS_PER_PAGE = 10;
 
 // Firebase streetlight records do not carry node_id and may use barangay
 // instead of the old mock location field -- fall back gracefully.
@@ -36,7 +40,9 @@ function formatNotifDate(iso) {
 }
 
 async function buildRows() {
-  const notifications = await DataService.getNotifications(); // Fetch all for full feed in demo
+  // Super Admin can inspect the full dispatch feed; other roles receive their
+  // own copies. Read actions are still limited to the signed-in user's copies.
+  const notifications = await DataService.getNotifications();
   const faultReports = await DataService.getFaultReports();
   const streetlights = await DataService.getStreetlights();
 
@@ -51,17 +57,57 @@ async function buildRows() {
   });
 }
 
+function renderPagination(totalRows) {
+  const nav = document.getElementById("notifPagination");
+  if (!nav) return;
+
+  const totalPages = Math.ceil(totalRows / NOTIFICATIONS_PER_PAGE);
+  if (totalPages <= 1) {
+    nav.innerHTML = "";
+    return;
+  }
+  _notificationPage = Math.min(Math.max(1, _notificationPage), totalPages);
+
+  let pageItems;
+  if (totalPages <= 5) {
+    pageItems = Array.from({ length: totalPages }, (_, i) => i + 1);
+  } else if (_notificationPage <= 3) {
+    pageItems = [1, 2, 3, "…", totalPages];
+  } else if (_notificationPage >= totalPages - 2) {
+    pageItems = [1, "…", totalPages - 2, totalPages - 1, totalPages];
+  } else {
+    pageItems = [1, "…", _notificationPage - 1, _notificationPage, _notificationPage + 1, "…", totalPages];
+  }
+
+  const pageButton = (page, label = page) =>
+    `<button type="button" data-notif-page="${page}"${page === _notificationPage ? ' class="active" aria-current="page"' : ""} aria-label="Page ${page}">${label}</button>`;
+
+  nav.innerHTML = [
+    `<button type="button" data-notif-page="${_notificationPage - 1}" aria-label="Previous page"${_notificationPage === 1 ? " disabled" : ""}>‹</button>`,
+    ...pageItems.map((item) => item === "…"
+      ? `<input class="notif-page-jump" data-notif-page-jump type="number" min="1" max="${totalPages}" step="1" placeholder="..." aria-label="Type a page number and press Enter">`
+      : pageButton(item)),
+    `<button type="button" data-notif-page="${_notificationPage + 1}" aria-label="Next page"${_notificationPage === totalPages ? " disabled" : ""}>›</button>`
+  ].join("");
+}
+
 function renderRows(rows) {
   const tbody = document.getElementById("notificationsList");
+  _visibleRows = rows;
 
   if (rows.length === 0) {
+    _notificationPage = 1;
+    renderPagination(0);
     tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No notifications recorded.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = rows.map(({ notification: n, node, resolved }) => `
+  renderPagination(rows.length);
+  const start = (_notificationPage - 1) * NOTIFICATIONS_PER_PAGE;
+  const pageRows = rows.slice(start, start + NOTIFICATIONS_PER_PAGE);
+  tbody.innerHTML = pageRows.map(({ notification: n, node, resolved }) => `
     <tr id="notif-${escapeHtml(n.notification_id)}">
-      <td class="notif-status-icon" data-label="">${resolved ? '<span class="icon-ok" aria-label="Resolved"></span>' : '<span class="icon-warn" aria-label="Unresolved"></span>'}</td>
+      <td class="notif-status-icon notif-read-state" data-label="Read status"><span class="${n.status === "Unread" ? "unread" : "read"}" role="img" aria-label="${n.status === "Unread" ? "Unread" : "Read"}" title="${n.status === "Unread" ? "Unread" : "Read"}"></span></td>
       <td data-label="Date">${formatNotifDate(n.sent_at)}</td>
       <td data-label="Node ID">${escapeHtml(node ? nodeIdOf(node) : '—')}</td>
       <td data-label="Pole ID">${escapeHtml(node ? (node.pole_number || '—') : '—')}</td>
@@ -69,7 +115,7 @@ function renderRows(rows) {
       <td data-label="Action">
         <div class="notif-action-cell">
           <button class="notif-view-btn" onclick="viewNotification(${htmlStringArgument(n.notification_id)})">View</button>
-          <span class="notif-status-btn ${resolved ? 'resolved' : 'unresolved'}">${resolved ? 'Resolved' : 'Unresolved'}</span>
+          <span class="notif-alert-status ${resolved ? 'resolved' : 'unresolved'}">${resolved ? 'Resolved' : 'Unresolved'}</span>
         </div>
       </td>
     </tr>
@@ -92,6 +138,7 @@ function applyFilters() {
   const query = (document.getElementById("notifSearchInput").value || "").toLowerCase().trim();
   const dateFilter = document.getElementById("notifDateFilter").value;
   const specificDate = (document.getElementById("notifSpecificDate") && document.getElementById("notifSpecificDate").value) || "";
+  const alertFilter = document.getElementById("notifAlertFilter").value;
 
   let rows = _allRows;
 
@@ -107,8 +154,59 @@ function applyFilters() {
     rows = rows.filter(({ notification }) => matchesDateFilter(notification.sent_at, dateFilter, specificDate));
   }
 
+  if (_unreadOnly) {
+    rows = rows.filter(({ notification }) => notification.status === "Unread");
+  }
+
+  if (alertFilter === "unresolved") rows = rows.filter(({ resolved }) => !resolved);
+  if (alertFilter === "resolved") rows = rows.filter(({ resolved }) => resolved);
+
+  _notificationPage = 1;
   renderRows(rows);
 }
+
+const unreadFilterCard = document.getElementById("notifUnreadCard");
+function toggleUnreadFilter() {
+  _unreadOnly = !_unreadOnly;
+  unreadFilterCard.setAttribute("aria-pressed", String(_unreadOnly));
+  unreadFilterCard.classList.toggle("filter-active", _unreadOnly);
+  applyFilters();
+}
+unreadFilterCard.addEventListener("click", toggleUnreadFilter);
+unreadFilterCard.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  toggleUnreadFilter();
+});
+
+function goToNotificationPage(nextPage) {
+  const totalPages = Math.ceil(_visibleRows.length / NOTIFICATIONS_PER_PAGE);
+  if (!Number.isInteger(nextPage) || nextPage < 1 || nextPage > totalPages || nextPage === _notificationPage) return;
+  _notificationPage = nextPage;
+  renderRows(_visibleRows);
+  document.getElementById("notifTableScroll").scrollTop = 0;
+}
+
+const notifPagination = document.getElementById("notifPagination");
+notifPagination.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-notif-page]");
+  if (!button || button.disabled) return;
+  goToNotificationPage(Number(button.dataset.notifPage));
+});
+notifPagination.addEventListener("keydown", (event) => {
+  const input = event.target.closest("[data-notif-page-jump]");
+  if (!input || event.key !== "Enter") return;
+  event.preventDefault();
+  const page = Number(input.value);
+  const totalPages = Math.ceil(_visibleRows.length / NOTIFICATIONS_PER_PAGE);
+  if (!input.value || !Number.isInteger(page) || page < 1 || page > totalPages) {
+    input.setCustomValidity(`Enter a page number from 1 to ${totalPages}.`);
+    input.reportValidity();
+    return;
+  }
+  input.setCustomValidity("");
+  goToNotificationPage(page);
+});
 
 async function loadNotifications() {
   try {
@@ -129,6 +227,11 @@ async function viewNotification(notificationId) {
   const { notification: n, fault, node } = row;
 
   document.getElementById("notifModalTitle").textContent = n.notification_type;
+  const accessNote = document.getElementById("notifReadAccessNote");
+  accessNote.hidden = true;
+  const actionMessage = document.getElementById("notifActionMessage");
+  actionMessage.textContent = "";
+  actionMessage.hidden = true;
   // Build the message from live fault + node data so the label always reflects
   // the node's current node_id/pole_number. Resolution notices read "resolved /
   // back online"; Fault Alerts read "Fault detected...". Fall back to the stored
@@ -150,14 +253,31 @@ async function viewNotification(notificationId) {
   `;
 
   const markReadBtn = document.getElementById("notifMarkReadBtn");
-  if (n.status === "Unread") {
+  const currentUserId = sessionStorage.getItem("luminagrid_user_id");
+  const canMarkRead = currentUserId && String(n.user_id) === String(currentUserId);
+  if (n.status === "Unread" && canMarkRead) {
     markReadBtn.style.display = "inline-flex";
+    markReadBtn.textContent = "Mark as read";
+    markReadBtn.disabled = false;
     markReadBtn.onclick = async () => {
-      await markRead(n.notification_id);
-      notifModal.classList.remove("open");
+      markReadBtn.disabled = true;
+      markReadBtn.textContent = "Saving...";
+      try {
+        await markRead(n.notification_id);
+        notifModal.classList.remove("open");
+        if (typeof showLuminaToast === "function") {
+          showLuminaToast("Notification marked as read.", { type: "success", title: "Notification Updated" });
+        }
+      } catch (err) {
+        actionMessage.textContent = "Could not mark this notification as read: " + (err && err.message ? err.message : String(err));
+        actionMessage.hidden = false;
+        markReadBtn.disabled = false;
+        markReadBtn.textContent = "Mark as read";
+      }
     };
   } else {
     markReadBtn.style.display = "none";
+    if (n.status === "Unread") accessNote.hidden = false;
   }
 
   notifModal.classList.add("open");
@@ -165,30 +285,53 @@ async function viewNotification(notificationId) {
 window.viewNotification = viewNotification;
 
 async function markRead(notificationId) {
-  await DataService.markNotificationRead(notificationId);
-  loadNotifications();
+  const result = await DataService.markNotificationRead(notificationId);
+  if (!result) throw new Error("This notification could not be found. Refresh the list and try again.");
+  await loadNotifications();
   // Instantly refresh the sidebar badge count
-  if (typeof _updateNotificationBadge === "function") _updateNotificationBadge();
+  if (typeof _updateNotificationBadge === "function") await _updateNotificationBadge();
 }
 window.markRead = markRead;
 
 async function markAllRead() {
   const btn = document.getElementById("notifMarkAllBtn");
+  const originalLabel = btn ? btn.textContent : "Mark all as read";
   if (btn) btn.disabled = true;
+  if (btn) btn.textContent = "Marking...";
   try {
-    // Marks ONLY the current user's own Unread notifications as Read (never
-    // another user's copies), then refreshes the page feed + sidebar badge.
-    await DataService.markAllNotificationsRead();
+    const updatedCount = await DataService.markAllNotificationsRead();
+    await loadNotifications();
+    if (typeof _updateNotificationBadge === "function") await _updateNotificationBadge();
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast(
+        updatedCount > 0
+          ? `${updatedCount} notification${updatedCount === 1 ? "" : "s"} marked as read.`
+          : "There are no unread notifications to mark as read.",
+        { type: updatedCount > 0 ? "success" : "info", title: updatedCount > 0 ? "Notifications Updated" : "All caught up" }
+      );
+    }
+  } catch (err) {
+    console.error("Failed to mark notifications as read:", err);
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast("Could not mark notifications as read: " + (err && err.message ? err.message : String(err)), {
+        type: "error",
+        title: "Update Failed"
+      });
+    }
   } finally {
     if (btn) btn.disabled = false;
+    if (btn) btn.textContent = originalLabel;
   }
-  loadNotifications();
-  if (typeof _updateNotificationBadge === "function") _updateNotificationBadge();
 }
 window.markAllRead = markAllRead;
 
+if (currentRole === "super") {
+  document.getElementById("notifMarkAllBtn").textContent = "Mark my alerts as read";
+}
+
 document.getElementById("notifModalCloseBtn").addEventListener("click", () => notifModal.classList.remove("open"));
 document.getElementById("notifSearchInput").addEventListener("input", applyFilters);
+document.getElementById("notifAlertFilter").addEventListener("change", applyFilters);
 if (typeof wireDateFilterControls === "function") {
   wireDateFilterControls(
     document.getElementById("notifDateFilter"),

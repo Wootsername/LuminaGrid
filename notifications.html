@@ -7,7 +7,7 @@
   <title>LuminaGrid — Notifications & Alerts</title>
   <meta name="description"
     content="LuminaGrid Notifications & Alerts — Real-time fault notifications and GSM SMS alerts log">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=notif-read-status">
 </head>
 
 <body>
@@ -47,8 +47,7 @@
       <div class="page-header page-header-card">
         <div>
           <h1>Notifications & GSM Alerts</h1>
-          <p class="subtitle">Real-time alert dispatch log for Barangay Guadalupe control center & automated SMS
-            notifications.</p>
+          <p class="subtitle">Real-time alert dispatch log for Barangay Guadalupe control center &amp; automated SMS notifications.</p>
         </div>
       </div>
 
@@ -60,7 +59,7 @@
             <strong id="notifTotalCount">—</strong>
           </div>
         </div>
-        <div class="notification-summary-card unread">
+        <div class="notification-summary-card unread" id="notifUnreadCard" role="button" tabindex="0" aria-pressed="false" aria-label="Toggle unread notifications filter">
           <span class="notification-summary-badge" aria-label="Unread alerts"></span>
           <div class="notification-summary-info">
             <span class="notification-summary-label">Unread Alerts</span>
@@ -94,10 +93,22 @@
             </select>
             <input type="date" id="notifSpecificDate" aria-label="Specific notification date" hidden>
           </div>
-          <button type="button" class="btn btn-secondary" id="notifMarkAllBtn">Mark all as read</button>
+          <div class="notif-date-select">
+            <span>Alert status</span>
+            <select id="notifAlertFilter" aria-label="Filter notifications by alert status">
+              <option value="">All alerts</option>
+              <option value="unresolved">Unresolved</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="notif-toolbar-actions">
+            <button type="button" class="btn btn-secondary" id="notifMarkAllBtn">Mark all as read</button>
+            <nav class="notif-pagination" id="notifPagination" aria-label="Notification pages"></nav>
+          </div>
           <span class="notif-bell-badge" id="notifUnreadBadge" style="display:none;">0 unread</span>
         </div>
 
+        <div class="notif-table-scroll" id="notifTableScroll">
         <table class="notif-table">
           <colgroup>
             <col class="notif-col-icon">
@@ -109,7 +120,7 @@
           </colgroup>
           <thead>
             <tr>
-              <th class="notif-icon-col" aria-label="Status"></th>
+              <th class="notif-icon-col">Read</th>
               <th>Date</th>
               <th>Node ID</th>
               <th>Pole ID</th>
@@ -123,6 +134,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
     </div>
@@ -134,9 +146,11 @@
       <div class="card" style="max-width:440px;">
         <h2 id="notifModalTitle">Notification</h2>
         <div class="sub" id="notifModalBody"></div>
+        <p id="notifReadAccessNote" class="sub" role="status" hidden>This notification belongs to another account. You can view it, but only that account can mark it as read.</p>
+        <p id="notifActionMessage" class="form-error" role="status" hidden></p>
         <div style="display:flex; gap:10px; margin-top:16px;">
           <button type="button" class="btn btn-secondary" id="notifModalCloseBtn">Close</button>
-          <button type="button" class="btn btn-amber" id="notifMarkReadBtn" style="display:none;">Mark read</button>
+          <button type="button" class="btn btn-amber" id="notifMarkReadBtn" style="display:none;">Mark as read</button>
         </div>
       </div>
     </div>
@@ -153,7 +167,7 @@
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/profile.js"></script>
-  <script src="js/notifications.js"></script>
+  <script src="js/notifications.js?v=notif-read-status"></script>
 </body>
 
 </html>

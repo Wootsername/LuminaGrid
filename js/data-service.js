@@ -201,6 +201,18 @@ const DataService = (() => {
     return node;
   }
 
+  // Delete only the registered node record. Telemetry, fault reports, and
+  // monthly energy history are retained so removing a node does not erase its
+  // operational history.
+  async function deleteStreetlight(streetlightId) {
+    const id = String(streetlightId == null ? "" : streetlightId).trim();
+    if (!/^\d+$/.test(id)) {
+      throw new Error("A valid streetlight ID is required to delete a node.");
+    }
+    await db.ref("streetlight/" + id).remove();
+    return id;
+  }
+
   // ---------- Sensor readings ----------
   // Match the trusted worker's UTC-only policy before calling Date.parse:
   // V8 can interpret legacy uptime-* strings as dates far in the future.
@@ -915,7 +927,7 @@ const DataService = (() => {
   }
 
   return {
-    getStreetlights, getStreetlight, upsertStreetlight,
+    getStreetlights, getStreetlight, upsertStreetlight, deleteStreetlight,
     getLatestReading, getLatestReadingEntry, getAllReadings, parseTelemetryTimestamp, timestampAge,
     getFaultReports, resolveFaultReport, isAutomaticFaultType,
     getMaintenanceRecords, addMaintenanceRecord, updateMaintenanceRecord,

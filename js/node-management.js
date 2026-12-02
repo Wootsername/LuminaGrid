@@ -2,10 +2,18 @@
 // LuminaGrid — Node Management
 // ============================================================
 
-const currentRole = requireRole(["super", "admin"]);
+const currentRole = requireRole(["super", "admin", "electrician"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
+
+// Electricians can remove retired node registrations, while registration,
+// settings, editing, and account administration remain administrator actions.
+const electricianReadOnly = currentRole === "electrician";
+if (electricianReadOnly) {
+  document.querySelector(".admin-top-actions")?.setAttribute("hidden", "");
+  document.querySelector(".admin-bottom-actions")?.setAttribute("hidden", "");
+}
 
 async function renderNodeTable() {
   const tbody = document.getElementById("nodeTableBody");
@@ -29,10 +37,17 @@ async function renderNodeTable() {
         <td>${coords}</td>
         <td>${escapeHtml(n.installation_date || "—")}</td>
         <td><span class="status-pill ${n.status === 'Active' ? 'ok' : n.status === 'Faulty' ? 'fault' : 'offline'}">${escapeHtml(n.status === 'Active' ? 'OK' : n.status)}</span></td>
-<td><a href="#" class="link-btn" onclick="editNode(${htmlStringArgument(String(n.streetlight_id))})">Edit</a></td>
+        <td class="node-actions">
+          ${electricianReadOnly ? "" : `<button type="button" class="link-btn" data-node-action="edit" data-streetlight-id="${escapeHtml(String(n.streetlight_id))}">Edit</button>`}
+          ${currentRole === "super" || electricianReadOnly ? `<button type="button" class="link-btn danger" data-node-action="delete" data-streetlight-id="${escapeHtml(String(n.streetlight_id))}">Delete</button>` : ""}
+        </td>
       </tr>
     `;
     }).join("");
+
+    tbody.querySelectorAll("[data-node-action='edit']").forEach((button) => {
+      button.addEventListener("click", () => editNode(button.dataset.streetlightId));
+    });
   } catch (err) {
     console.error("Failed to load monitoring nodes:", err);
     if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Could not load nodes (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
@@ -226,6 +241,36 @@ document.getElementById("configForm").addEventListener("submit", async (e) => {
 });
 
 renderNodeTable();
+
+// Delete only the node registration. Confirm first, block duplicate clicks,
+// and leave its telemetry and historical records intact.
+const deletingNodeIds = new Set();
+document.getElementById("nodeTableBody").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-node-action='delete']");
+  if (!button || deletingNodeIds.has(button.dataset.streetlightId)) return;
+
+  const id = button.dataset.streetlightId;
+  const row = button.closest("tr");
+  const label = row?.querySelector("td strong")?.textContent || `node ${id}`;
+  if (!window.confirm(`Delete ${label}? Its telemetry, faults, and energy history will remain.`)) return;
+
+  deletingNodeIds.add(id);
+  button.disabled = true;
+  try {
+    await DataService.deleteStreetlight(id);
+    showNodeToast(`${label} deleted from registered nodes.`);
+    await renderNodeTable();
+  } catch (err) {
+    console.error("[node-management] node deletion failed:", err);
+    showNodeToast("Could not delete node: " + (err && err.message ? err.message : String(err)), {
+      type: "error",
+      title: "Delete Failed"
+    });
+    button.disabled = false;
+  } finally {
+    deletingNodeIds.delete(id);
+  }
+});
 
 // ---------- Edit Node (onclick -> modal -> update) ----------
 const editNodeModal = document.getElementById("editNodeModal");

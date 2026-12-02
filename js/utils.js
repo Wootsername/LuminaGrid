@@ -58,7 +58,7 @@ const NAV_ITEMS = Object.freeze([
   { label: "Report", path: "energy-analytics.html", roles: ["super", "finance"], icon: "report" },
   { label: "History", path: "fault-records.html", roles: ["super", "electrician"], icon: "history" },
   { label: "Maintenance", path: "maintenance.html", roles: ["super", "electrician"], icon: "maintenance" },
-  { label: "Admin", path: "node-management.html", roles: ["super", "admin"], icon: "admin", activePaths: ["node-management.html", "user-management.html", "system-logs.html"] }
+  { label: "Admin", path: "node-management.html", roles: ["super", "admin", "electrician"], icon: "admin", activePaths: ["node-management.html", "user-management.html", "system-logs.html"] }
 ].map((item) => Object.freeze({
   ...item,
   roles: Object.freeze([...item.roles]),

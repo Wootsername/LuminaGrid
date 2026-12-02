@@ -131,7 +131,7 @@ const $ = (id) => document.getElementById(id);
   }
 
   function wireOpeners() {
-    if (["admin", "electrician", "finance"].includes(sessionStorage.getItem("luminagrid_role"))) {
+    if (["super", "admin", "electrician", "finance"].includes(sessionStorage.getItem("luminagrid_role"))) {
       return;
     }
 

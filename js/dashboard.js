@@ -213,9 +213,17 @@ function renderNodes(views) {
 function renderNodeList(nodes = allNodes) {
   const listEl = document.getElementById("nodeList");
 
-  listEl.innerHTML = nodes.map(node => `
-    <div class="node-card ${selectedNodeId === node.streetlight_id ? 'selected' : ''}" 
-         onclick="showNodeDetail(${htmlStringArgument(node.streetlight_id)})" id="nodeCard-${escapeHtml(node.streetlight_id)}">
+  listEl.innerHTML = nodes.map(node => {
+    const isSelected = selectedNodeId !== null && String(selectedNodeId) === String(node.streetlight_id);
+    const sidArg = htmlStringArgument(node.streetlight_id);
+    return `
+    <div class="node-card ${isSelected ? 'selected' : ''}"
+         role="button"
+         tabindex="0"
+         aria-pressed="${isSelected}"
+         onclick="showNodeDetail(${sidArg})"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showNodeDetail(${sidArg});}"
+         id="nodeCard-${escapeHtml(node.streetlight_id)}">
       <div class="node-card-header">
         <span class="node-status-dot status-dot-${statusPillClass(node.status)}" aria-hidden="true"></span>
         <div class="node-card-info">
@@ -226,7 +234,8 @@ function renderNodeList(nodes = allNodes) {
       </div>
       <div class="node-card-body"></div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 // ---------- Node detail panel ----------

@@ -12,6 +12,7 @@
 </head>
 
 <body>
+  <script>(function(){var r=sessionStorage.getItem("luminagrid_role");if(r==="super"||r==="admin"||r==="electrician"||r==="finance")document.body.classList.add("role-"+r);})();</script>
 
   <div class="app-shell">
 
@@ -21,16 +22,17 @@
         <img src="assets/logo2.png" alt="LuminaGrid">
       </div>
       <div class="nav-links" id="navLinks">
-        <a href="dashboard.html" class="active" data-roles="super,electrician,finance"><span class="nav-icon">📍</span> Dashboard</a>
-        <a href="energy_data.html" data-roles="super,finance"><span class="nav-icon">⚡</span> Energy</a>
-        <a href="notifications.html" data-roles="super,electrician,finance"><span class="nav-icon">🔔</span> Notification</a>
-        <a href="energy-analytics.html" data-roles="super,finance"><span class="nav-icon">📊</span> Report</a>
-        <a href="fault-records.html" data-roles="super,electrician"><span class="nav-icon">📋</span> History</a>
-        <a href="node-management.html" data-roles="super,admin"><span class="nav-icon" aria-hidden="true"></span> Admin</a>
+        <a href="dashboard.html" class="active" data-roles="super,electrician,finance" data-nav-icon="dashboard" aria-current="page"><span class="nav-icon" aria-hidden="true"></span>Dashboard</a>
+        <a href="energy_data.html" data-roles="super,finance" data-nav-icon="energy"><span class="nav-icon" aria-hidden="true"></span>Energy</a>
+        <a href="notifications.html" data-roles="super,electrician" data-nav-icon="notification"><span class="nav-icon" aria-hidden="true"></span>Notification<span class="nav-notif-badge" id="navNotifBadge" aria-label="Unread notifications"></span></a>
+        <a href="energy-analytics.html" data-roles="super,finance" data-nav-icon="report"><span class="nav-icon" aria-hidden="true"></span>Report</a>
+        <a href="fault-records.html" data-roles="super,electrician" data-nav-icon="history"><span class="nav-icon" aria-hidden="true"></span>History</a>
+        <a href="maintenance.html" data-roles="super,electrician" data-nav-icon="maintenance"><span class="nav-icon" aria-hidden="true"></span>Maintenance</a>
+        <a href="node-management.html" data-roles="super,admin" data-nav-icon="admin"><span class="nav-icon" aria-hidden="true"></span>Admin</a>
       </div>
       <div class="user-chip">
         <div class="user-profile">
-          <span class="user-avatar" aria-hidden="true">JDL</span>
+          <span class="user-avatar" aria-hidden="true">—</span>
           <div class="user-profile-copy">
             <span id="userName">—</span>
             <span class="role-badge" id="userRole">—</span>
@@ -119,73 +121,77 @@
               <div class="node-detail-title-row">
                 <h3 id="detailNodeId">—</h3>
                 <p class="node-detail-location" id="detailLocation">—</p>
-                <span class="status-pill" id="detailStatus">—</span>
               </div>
             </div>
-            <button class="close-detail" id="closeDetailBtn">✕</button>
-          </div>
-
-          <div class="sensor-grid">
-            <div class="sensor-item">
-              <div class="sensor-label">Current Draw</div>
-              <div class="sensor-value" id="detailCurrent">—</div>
-              <div class="sensor-unit">A</div>
-            </div>
-            <div class="sensor-item">
-              <div class="sensor-label">Voltage</div>
-              <div class="sensor-value" id="detailVoltage">—</div>
-              <div class="sensor-unit">V</div>
-            </div>
-            <div class="sensor-item">
-              <div class="sensor-label">Power</div>
-              <div class="sensor-value" id="detailEnergy">—</div>
-              <div class="sensor-unit">W</div>
-            </div>
-            <div class="sensor-item sensor-item-ldr">
-              <div class="sensor-label">Digital LDR</div>
-              <div class="sensor-value" id="detailAmbient">—</div>
-              <div class="sensor-unit" id="detailAmbientCode">0 = Daylight · 1 = Night</div>
+            <div class="node-detail-header-right">
+              <span class="status-pill" id="detailStatus">—</span>
+              <button type="button" class="close-detail" id="closeDetailBtn" aria-label="Close node details">✕</button>
             </div>
           </div>
 
-          <table class="node-info-table">
-            <tr>
-              <td>Node ID</td>
-              <td id="detailNodeIdInfo">—</td>
-            </tr>
-            <tr>
-              <td>Pole No.</td>
-              <td id="detailPoleNo">—</td>
-            </tr>
-            <tr>
-              <td>Location</td>
-              <td id="detailLocationInfo">—</td>
-            </tr>
-            <tr>
-              <td>Coordinates</td>
-              <td id="detailCoords">—</td>
-            </tr>
-            <tr>
-              <td>Connection</td>
-              <td id="detailConnection"><span class="status-pill offline">OFFLINE</span></td>
-            </tr>
-            <tr>
-              <td>Light Status</td>
-              <td id="detailLightStatus">—</td>
-            </tr>
-            <tr>
-              <td>Last Update</td>
-              <td id="detailLastUpdate">—</td>
-            </tr>
-            <tr>
-              <td>Last Seen (Heartbeat)</td>
-              <td id="detailLastSeen">—</td>
-            </tr>
-          </table>
+          <div class="node-detail-body">
+            <div class="sensor-grid">
+              <div class="sensor-item">
+                <div class="sensor-label">Current Draw</div>
+                <div class="sensor-value" id="detailCurrent">—</div>
+                <div class="sensor-unit">A</div>
+              </div>
+              <div class="sensor-item">
+                <div class="sensor-label">Voltage</div>
+                <div class="sensor-value" id="detailVoltage">—</div>
+                <div class="sensor-unit">V</div>
+              </div>
+              <div class="sensor-item">
+                <div class="sensor-label">Power</div>
+                <div class="sensor-value" id="detailEnergy">—</div>
+                <div class="sensor-unit">W</div>
+              </div>
+              <div class="sensor-item sensor-item-ldr">
+                <div class="sensor-label">Digital LDR</div>
+                <div class="sensor-value" id="detailAmbient">—</div>
+                <div class="sensor-unit" id="detailAmbientCode">0 = Daylight · 1 = Night</div>
+              </div>
+            </div>
+
+            <table class="node-info-table">
+              <tr>
+                <td>Node ID</td>
+                <td id="detailNodeIdInfo">—</td>
+              </tr>
+              <tr>
+                <td>Pole No.</td>
+                <td id="detailPoleNo">—</td>
+              </tr>
+              <tr>
+                <td>Location</td>
+                <td id="detailLocationInfo">—</td>
+              </tr>
+              <tr>
+                <td>Coordinates</td>
+                <td id="detailCoords">—</td>
+              </tr>
+              <tr>
+                <td>Connection</td>
+                <td id="detailConnection"><span class="status-pill offline">OFFLINE</span></td>
+              </tr>
+              <tr>
+                <td>Light Status</td>
+                <td id="detailLightStatus">—</td>
+              </tr>
+              <tr>
+                <td>Last Update</td>
+                <td id="detailLastUpdate">—</td>
+              </tr>
+              <tr>
+                <td>Last Seen (Heartbeat)</td>
+                <td id="detailLastSeen">—</td>
+              </tr>
+            </table>
+          </div>
 
           <div class="node-detail-actions">
-            <button class="btn-locate" id="locateOnMapBtn">Locate on Map</button>
-            <button class="btn-resolve-fault" id="resolveFaultBtn" style="display:none;">Resolve Fault</button>
+            <button type="button" class="btn-locate" id="locateOnMapBtn">Locate on Map</button>
+            <button type="button" class="btn-resolve-fault" id="resolveFaultBtn" style="display:none;">Resolve Fault</button>
           </div>
         </div>
       </div>

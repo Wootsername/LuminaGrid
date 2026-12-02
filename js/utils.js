@@ -83,6 +83,39 @@ function renderGlobalNav() {
   if (!nav || !role) return;
 
   const currentRoute = currentRouteName();
+  const existingLinks = Array.from(nav.querySelectorAll(":scope > a"));
+  const canReuseExisting =
+    existingLinks.length === NAV_ITEMS.length &&
+    NAV_ITEMS.every((item, idx) => {
+      const link = existingLinks[idx];
+      return link && link.getAttribute("href") === item.path && link.dataset.navIcon === item.icon;
+    });
+
+  if (canReuseExisting) {
+    NAV_ITEMS.forEach((item, idx) => {
+      const link = existingLinks[idx];
+      const visible = item.roles.includes(role);
+      const active = currentRoute === item.path || (item.activePaths || []).includes(currentRoute);
+      link.classList.toggle("active", active);
+      link.dataset.roles = item.roles.join(",");
+      if (active) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+      link.hidden = !visible;
+      link.setAttribute("aria-hidden", String(!visible));
+      if (item.icon === "notification" && !link.querySelector("#navNotifBadge")) {
+        const badge = document.createElement("span");
+        badge.className = "nav-notif-badge";
+        badge.id = "navNotifBadge";
+        badge.setAttribute("aria-label", "Unread notifications");
+        link.appendChild(badge);
+      }
+    });
+    return;
+  }
+
   nav.innerHTML = NAV_ITEMS.map((item) => {
     const visible = item.roles.includes(role);
     const active = currentRoute === item.path || (item.activePaths || []).includes(currentRoute);
@@ -193,7 +226,7 @@ function waitForFirebaseAuth(timeoutMs = 3000) {
   });
 }
 
-function gateNavByRole(role) {
+function applyOperationalNavVisibility(role) {
   renderGlobalNav();
   configureRoleNavigation(role);
   document.querySelectorAll("#navLinks a").forEach((link) => {
@@ -206,6 +239,10 @@ function gateNavByRole(role) {
     link.setAttribute("aria-hidden", String(!visible));
   });
   refreshOperationalNavPill(role);
+}
+
+function gateNavByRole(role) {
+  applyOperationalNavVisibility(role);
   // Kick off real-time notification badge polling
   _startNotificationBadgePolling();
 }
@@ -224,36 +261,36 @@ function configureRoleNavigation(role) {
 
   setupOperationalNavPill(nav);
 
-  const menuToggle = document.createElement("button");
-  menuToggle.type = "button";
-  menuToggle.className = "nav-menu-toggle";
-  menuToggle.setAttribute("aria-controls", nav.id);
-  menuToggle.setAttribute("aria-expanded", "false");
-  menuToggle.innerHTML = '<span class="menu-icon" aria-hidden="true"></span><span>Menu</span>';
-  brand.insertAdjacentElement("afterend", menuToggle);
+  let menuToggle = sidebar.querySelector(".nav-menu-toggle");
+  if (!menuToggle) {
+    menuToggle = document.createElement("button");
+    menuToggle.type = "button";
+    menuToggle.className = "nav-menu-toggle";
+    menuToggle.setAttribute("aria-controls", nav.id);
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.innerHTML = '<span class="menu-icon" aria-hidden="true"></span><span>Menu</span>';
+    brand.insertAdjacentElement("afterend", menuToggle);
 
-  menuToggle.addEventListener("click", () => {
-    const isOpen = sidebar.classList.toggle("nav-open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-    requestAnimationFrame(() => refreshOperationalNavPill(role));
-  });
-  sidebar.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && sidebar.classList.contains("nav-open")) {
-      sidebar.classList.remove("nav-open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.focus();
-    }
-  });
-  nav.addEventListener("click", (event) => {
-    const link = event.target.closest("a");
-    if (link && nav.contains(link)) {
-      if (nav._operationalNavPill) {
-        nav._operationalNavPill.move(link, link.classList.contains("active") ? "active" : "hover");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = sidebar.classList.toggle("nav-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      requestAnimationFrame(() => refreshOperationalNavPill(role));
+    });
+    sidebar.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && sidebar.classList.contains("nav-open")) {
+        sidebar.classList.remove("nav-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.focus();
       }
-      sidebar.classList.remove("nav-open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    }
-  });
+    });
+    nav.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (link && nav.contains(link)) {
+        sidebar.classList.remove("nav-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
 
   if (userProfile) {
     userProfile.setAttribute("role", "button");
@@ -274,6 +311,46 @@ function configureRoleNavigation(role) {
   }
 }
 
+const NAV_PILL_HANDOFF_KEY = "luminagrid_nav_pill_from";
+
+function readNavPillHandoff() {
+  try {
+    const raw = sessionStorage.getItem(NAV_PILL_HANDOFF_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.dx !== "number" || typeof data.w !== "number") return null;
+    if (Date.now() - (Number(data.ts) || 0) > 3500) {
+      sessionStorage.removeItem(NAV_PILL_HANDOFF_KEY);
+      return null;
+    }
+    return data;
+  } catch (_) {
+    return null;
+  }
+}
+
+function clearNavPillHandoff() {
+  try { sessionStorage.removeItem(NAV_PILL_HANDOFF_KEY); } catch (_) { /* ignore */ }
+}
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function triggerFallbackPageEntrance() {
+  if (prefersReducedMotion()) return;
+  const target = document.querySelector(".app-shell > .app-content") ||
+    document.querySelector(".app-shell > .page-wrap");
+  if (!target || target.dataset.pageEnterPlayed === "1") return;
+  target.dataset.pageEnterPlayed = "1";
+  target.classList.add("page-content-enter");
+  target.addEventListener("animationend", () => {
+    target.classList.remove("page-content-enter");
+  }, { once: true });
+}
+
 function setupOperationalNavPill(nav) {
   if (!nav || nav._operationalNavPill) return;
 
@@ -284,79 +361,267 @@ function setupOperationalNavPill(nav) {
 
   const activeLink = () =>
     nav.querySelector("a.active:not([hidden])") || nav.querySelector("a:not([hidden])");
-  let pendingClickFrame = 0;
-  const cancelPendingClickMove = () => {
-    if (!pendingClickFrame) return;
-    cancelAnimationFrame(pendingClickFrame);
-    pendingClickFrame = 0;
+
+  const measureLink = (link) => {
+    if (!link || link.hidden || !nav.contains(link) || !nav.getClientRects().length) return null;
+    const navBounds = nav.getBoundingClientRect();
+    const linkBounds = link.getBoundingClientRect();
+    if (!linkBounds.width || !linkBounds.height) return null;
+    return {
+      x: Math.round(linkBounds.left - navBounds.left + nav.scrollLeft),
+      y: Math.round(linkBounds.top - navBounds.top + nav.scrollTop),
+      w: Math.round(linkBounds.width),
+      h: Math.round(linkBounds.height)
+    };
   };
-  const move = (link, state) => {
-    if (!link || link.hidden || !nav.contains(link)) return;
-    if (!nav.getClientRects().length) {
-      indicator.style.opacity = "0";
+
+  const applyRect = (rect) => {
+    indicator.style.setProperty("--pill-x", rect.x + "px");
+    indicator.style.setProperty("--pill-y", rect.y + "px");
+    indicator.style.setProperty("--pill-w", rect.w + "px");
+    indicator.style.setProperty("--pill-h", rect.h + "px");
+  };
+
+  let pillTargetLink = null;
+  const setPillTarget = (link) => {
+    if (pillTargetLink && pillTargetLink !== link) {
+      pillTargetLink.classList.remove("is-pill-target");
+    }
+    pillTargetLink = link || null;
+    if (pillTargetLink) pillTargetLink.classList.add("is-pill-target");
+  };
+
+  let glideTimer = 0;
+  let isGlidingFromNav = false;
+  let navigatingLink = null;
+  let cameFromNavHandoff = false;
+
+  const stopGlidingState = () => {
+    if (glideTimer) {
+      clearTimeout(glideTimer);
+      glideTimer = 0;
+    }
+    isGlidingFromNav = false;
+    nav.classList.remove("nav-pill-gliding");
+  };
+
+  const saveHandoffForLink = (destLink) => {
+    if (!destLink || !indicator.classList.contains("is-positioned")) return;
+    const indBounds = indicator.getBoundingClientRect();
+    const destBounds = destLink.getBoundingClientRect();
+    if (!indBounds.width || !destBounds.width) return;
+    try {
+      sessionStorage.setItem(NAV_PILL_HANDOFF_KEY, JSON.stringify({
+        dx: Math.round(indBounds.left - destBounds.left),
+        dy: Math.round(indBounds.top - destBounds.top),
+        w: Math.round(indBounds.width),
+        h: Math.round(indBounds.height),
+        targetHref: destLink.getAttribute("href") || "",
+        ts: Date.now()
+      }));
+    } catch (_) { /* ignore storage errors */ }
+  };
+
+  const move = (link, options = {}) => {
+    const rect = measureLink(link);
+    if (!rect) {
+      if (!nav.getClientRects().length) indicator.style.opacity = "0";
       return;
     }
 
-    const initializePosition = !indicator.classList.contains("is-positioned");
-    if (initializePosition) indicator.classList.add("is-initializing");
+    setPillTarget(link);
 
-    const navBounds = nav.getBoundingClientRect();
-    const linkBounds = link.getBoundingClientRect();
-    indicator.style.setProperty("--pill-x", Math.round(linkBounds.left - navBounds.left + nav.scrollLeft) + "px");
-    indicator.style.setProperty("--pill-y", Math.round(linkBounds.top - navBounds.top + nav.scrollTop) + "px");
-    indicator.style.setProperty("--pill-scale-x", (linkBounds.width / 100).toFixed(4));
-    indicator.style.setProperty("--pill-scale-y", (linkBounds.height / 40).toFixed(4));
-    indicator.classList.toggle("is-hover", state === "hover");
-    nav.classList.toggle("nav-pill-hovering", state === "hover" && !link.classList.contains("active"));
+    const firstPaint = !indicator.classList.contains("is-positioned");
+    const instant = options.instant === true || (firstPaint && !options.fromRect);
+
+    if (firstPaint && options.fromRect && !prefersReducedMotion()) {
+      indicator.classList.add("is-initializing");
+      applyRect(options.fromRect);
+      indicator.style.opacity = "1";
+      indicator.classList.add("is-positioned");
+      nav.classList.add("nav-pill-ready", "nav-pill-gliding");
+      indicator.offsetWidth;
+
+      isGlidingFromNav = true;
+      requestAnimationFrame(() => {
+        const freshTargetRect = measureLink(link) || rect;
+        indicator.classList.remove("is-initializing");
+        applyRect(freshTargetRect);
+        glideTimer = setTimeout(() => {
+          nav.classList.remove("nav-pill-gliding");
+          glideTimer = setTimeout(() => {
+            isGlidingFromNav = false;
+            glideTimer = 0;
+            const settledRect = measureLink(navigatingLink || activeLink());
+            if (settledRect && !nav.matches(":hover")) applyRect(settledRect);
+          }, 210);
+        }, 95);
+      });
+      return;
+    }
+
+    if (instant) indicator.classList.add("is-initializing");
+    applyRect(rect);
     indicator.style.opacity = "1";
+    nav.classList.add("nav-pill-ready");
 
-    if (initializePosition) {
+    if (instant) {
       indicator.classList.add("is-positioned");
       indicator.offsetWidth;
       requestAnimationFrame(() => indicator.classList.remove("is-initializing"));
     }
   };
-  const restoreActive = () => {
-    cancelPendingClickMove();
-    move(activeLink(), "active");
+
+  const restoreActive = (options = {}) => {
+    const target = navigatingLink || activeLink();
+    if (!target) return;
+
+    if (!indicator.classList.contains("is-positioned")) {
+      const handoff = readNavPillHandoff();
+      const targetHref = target.getAttribute("href") || "";
+      const targetRect = measureLink(target);
+      if (handoff && targetRect && handoff.targetHref === targetHref) {
+        cameFromNavHandoff = true;
+        clearNavPillHandoff();
+        const needsGlide =
+          Math.abs(handoff.dx) > 2 ||
+          Math.abs(handoff.dy) > 2 ||
+          Math.abs(handoff.w - targetRect.w) > 2;
+        if (needsGlide) {
+          move(target, {
+            fromRect: {
+              x: targetRect.x + handoff.dx,
+              y: targetRect.y + handoff.dy,
+              w: handoff.w,
+              h: handoff.h
+            }
+          });
+        } else {
+          move(target, { instant: true });
+        }
+        if (!("onpagereveal" in window)) {
+          triggerFallbackPageEntrance();
+        }
+        return;
+      }
+      clearNavPillHandoff();
+      move(target, { instant: true });
+      return;
+    }
+
+    if (isGlidingFromNav && !options.instant) {
+      const rect = measureLink(target);
+      if (rect) applyRect(rect);
+      return;
+    }
+
+    move(target, options);
   };
 
   nav.addEventListener("pointerover", (event) => {
-    cancelPendingClickMove();
+    if (navigatingLink) return;
     const link = event.target.closest("a");
-    if (link && nav.contains(link)) {
-      move(link, link.classList.contains("active") ? "active" : "hover");
+    if (link && nav.contains(link) && !link.hidden) {
+      stopGlidingState();
+      move(link);
     }
   });
+
+  nav.addEventListener("pointerdown", (event) => {
+    const link = event.target.closest("a");
+    if (!link || !nav.contains(link)) return;
+    indicator.classList.add("is-pressed");
+  });
+
+  const clearPressed = () => indicator.classList.remove("is-pressed");
+  window.addEventListener("pointerup", clearPressed);
+  window.addEventListener("pointercancel", clearPressed);
+
   nav.addEventListener("click", (event) => {
     const link = event.target.closest("a");
     if (!link || !nav.contains(link)) return;
-    cancelPendingClickMove();
-    pendingClickFrame = requestAnimationFrame(() => {
-      pendingClickFrame = 0;
-      move(link, link.classList.contains("active") ? "active" : "hover");
-    });
+    clearPressed();
+    const isModified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+    if (event.defaultPrevented || isModified || link.classList.contains("active")) return;
+
+    // Record exact live pill offset relative to destination link before moving
+    saveHandoffForLink(link);
+    navigatingLink = link;
+    const currentActive = activeLink();
+    if (currentActive) currentActive.classList.remove("active");
+    link.classList.add("active");
+    stopGlidingState();
+    move(link);
   });
-  nav.addEventListener("pointerleave", restoreActive);
-  nav.addEventListener("focusin", (event) => {
-    cancelPendingClickMove();
-    const link = event.target.closest("a");
-    if (link && nav.contains(link)) {
-      move(link, link.classList.contains("active") ? "active" : "hover");
+
+  // Update handoff right before document swap so mid-flight glides continue seamlessly
+  window.addEventListener("pagehide", () => {
+    if (navigatingLink) saveHandoffForLink(navigatingLink);
+  });
+
+  window.addEventListener("pagereveal", (event) => {
+    if (!event.viewTransition && cameFromNavHandoff) {
+      triggerFallbackPageEntrance();
     }
   });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      navigatingLink = null;
+      stopGlidingState();
+      clearPressed();
+      restoreActive({ instant: true });
+    }
+  });
+
+  nav.addEventListener("pointerleave", () => {
+    clearPressed();
+    if (!navigatingLink) restoreActive();
+  });
+
+  nav.addEventListener("focusin", (event) => {
+    if (navigatingLink) return;
+    const link = event.target.closest("a");
+    if (link && nav.contains(link) && !link.hidden) {
+      stopGlidingState();
+      move(link);
+    }
+  });
+
   nav.addEventListener("focusout", (event) => {
-    cancelPendingClickMove();
+    if (navigatingLink) return;
     const nextLink = event.relatedTarget && event.relatedTarget.closest
       ? event.relatedTarget.closest("a")
       : null;
-    if (nextLink && nav.contains(nextLink)) {
-      move(nextLink, nextLink.classList.contains("active") ? "active" : "hover");
+    if (nextLink && nav.contains(nextLink) && !nextLink.hidden) {
+      move(nextLink);
     } else {
       restoreActive();
     }
   });
-  window.addEventListener("resize", () => requestAnimationFrame(restoreActive));
+
+  window.addEventListener("resize", () => requestAnimationFrame(() => restoreActive({ instant: true })));
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => {
+      if (!indicator.classList.contains("is-positioned")) return;
+      const target = navigatingLink || (nav.matches(":hover") && pillTargetLink) || activeLink();
+      const rect = measureLink(target);
+      if (!rect) return;
+      if (isGlidingFromNav) {
+        applyRect(rect);
+      } else {
+        move(target, { instant: true });
+      }
+    });
+    ro.observe(nav);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (indicator.classList.contains("is-positioned") && !isGlidingFromNav && !nav.matches(":hover")) {
+        restoreActive({ instant: true });
+      }
+    });
+  }
 
   nav._operationalNavPill = { move, restoreActive };
 }
@@ -477,3 +742,16 @@ function wireDateFilterControls(selectEl, dateInputEl, onChange) {
     dateInputEl.addEventListener("change", onChange);
   }
 }
+
+// Synchronously pre-paint the operational navbar, user chip, and sliding pill
+// before first paint so multi-page navigation never flashes placeholder dashes
+// or jumps layout.
+(function bootstrapOperationalNavEarly() {
+  if (typeof document === "undefined" || typeof sessionStorage === "undefined") return;
+  if (typeof document.querySelector !== "function" || typeof document.querySelectorAll !== "function") return;
+  const role = sessionStorage.getItem("luminagrid_role");
+  if (!["super", "admin", "electrician", "finance"].includes(role)) return;
+  if (!document.getElementById("navLinks")) return;
+  paintUserChip();
+  applyOperationalNavVisibility(role);
+})();

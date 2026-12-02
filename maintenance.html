@@ -11,6 +11,7 @@
 </head>
 
 <body>
+  <script>(function(){var r=sessionStorage.getItem("luminagrid_role");if(r==="super"||r==="admin"||r==="electrician"||r==="finance")document.body.classList.add("role-"+r);})();</script>
 
   <div class="app-shell">
 
@@ -20,16 +21,17 @@
         <img src="assets/logo2.png" alt="LuminaGrid">
       </div>
       <div class="nav-links" id="navLinks">
-        <a href="dashboard.html" data-roles="super,electrician,finance"><span class="nav-icon">📍</span> Dashboard</a>
-        <a href="energy_data.html" data-roles="super,finance"><span class="nav-icon">⚡</span> Energy</a>
-        <a href="notifications.html" data-roles="super,electrician,finance"><span class="nav-icon">🔔</span> Notification</a>
-        <a href="energy-analytics.html" data-roles="super,finance"><span class="nav-icon">📊</span> Report</a>
-        <a href="fault-records.html" data-roles="super,electrician"><span class="nav-icon">📋</span> History</a>
-        <a href="node-management.html" data-roles="super,admin"><span class="nav-icon" aria-hidden="true"></span> Admin</a>
+        <a href="dashboard.html" data-roles="super,electrician,finance" data-nav-icon="dashboard"><span class="nav-icon" aria-hidden="true"></span>Dashboard</a>
+        <a href="energy_data.html" data-roles="super,finance" data-nav-icon="energy"><span class="nav-icon" aria-hidden="true"></span>Energy</a>
+        <a href="notifications.html" data-roles="super,electrician" data-nav-icon="notification"><span class="nav-icon" aria-hidden="true"></span>Notification<span class="nav-notif-badge" id="navNotifBadge" aria-label="Unread notifications"></span></a>
+        <a href="energy-analytics.html" data-roles="super,finance" data-nav-icon="report"><span class="nav-icon" aria-hidden="true"></span>Report</a>
+        <a href="fault-records.html" data-roles="super,electrician" data-nav-icon="history"><span class="nav-icon" aria-hidden="true"></span>History</a>
+        <a href="maintenance.html" class="active" data-roles="super,electrician" data-nav-icon="maintenance" aria-current="page"><span class="nav-icon" aria-hidden="true"></span>Maintenance</a>
+        <a href="node-management.html" data-roles="super,admin" data-nav-icon="admin"><span class="nav-icon" aria-hidden="true"></span>Admin</a>
       </div>
       <div class="user-chip">
         <div class="user-profile">
-          <span class="user-avatar" aria-hidden="true">JDL</span>
+          <span class="user-avatar" aria-hidden="true">—</span>
           <div class="user-profile-copy">
             <span id="userName">—</span>
             <span class="role-badge" id="userRole">—</span>
@@ -41,7 +43,7 @@
 
     <div class="page-wrap maintenance-page">
 
-      <div class="page-header">
+      <div class="page-header page-header-card">
         <div>
           <h1>Maintenance Management</h1>
           <p class="subtitle">Log maintenance activities, acknowledge assigned fault alerts, and update repair statuses.

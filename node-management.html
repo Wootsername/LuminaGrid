@@ -60,24 +60,35 @@
         <div class="admin-card-header">
           <h3>Registered Monitoring Nodes</h3>
         </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Node ID</th>
-              <th>Pole No.</th>
-              <th>Location</th>
-              <th>Coordinates</th>
-              <th>Installation Date</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="nodeTableBody">
-            <tr>
-              <td colspan="7" class="empty-state">Loading nodes...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="admin-table-wrap">
+          <table class="data-table">
+            <colgroup>
+              <col class="nodes-col-id">
+              <col class="nodes-col-pole">
+              <col class="nodes-col-location">
+              <col class="nodes-col-coords">
+              <col class="nodes-col-date">
+              <col class="nodes-col-status">
+              <col class="nodes-col-action">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Node ID</th>
+                <th>Pole No.</th>
+                <th>Location</th>
+                <th>Coordinates</th>
+                <th>Installation Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="nodeTableBody">
+              <tr>
+                <td colspan="7" class="empty-state">Loading nodes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="admin-bottom-actions">

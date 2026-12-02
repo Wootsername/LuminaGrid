@@ -52,32 +52,45 @@
         <a href="node-management.html" class="admin-back-link">← Back to Admin</a>
       </div>
 
-      <!-- Create User Action Button -->
-      <div class="flex justify-end mb-4 admin-users-actions">
-        <button class="btn btn-amber" id="addUserBtn" style="width:auto; padding:8px 18px;">+ Create User
-          Account</button>
-      </div>
-
       <!-- User Table Card -->
       <div class="card admin-users-table">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>User ID</th>
-              <th>Name</th>
-              <th>Email / Username</th>
-              <th>Assigned Role</th>
-              <th>Contact</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="userTableBody">
-            <tr>
-              <td colspan="7" class="empty-state">Loading users...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="admin-users-toolbar">
+          <div class="admin-users-toolbar-heading">
+            <h2>User Accounts</h2>
+            <span class="admin-users-count" id="userAccountsCount" aria-live="polite">Loading...</span>
+          </div>
+          <button type="button" class="btn btn-amber admin-create-user-btn" id="addUserBtn">+ Create User Account</button>
+        </div>
+
+        <div class="admin-users-table-wrap">
+          <table class="data-table">
+            <colgroup>
+              <col class="users-col-id">
+              <col class="users-col-name">
+              <col class="users-col-email">
+              <col class="users-col-role">
+              <col class="users-col-contact">
+              <col class="users-col-status">
+              <col class="users-col-action">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email / Username</th>
+                <th>Assigned Role</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr>
+                <td colspan="7" class="empty-state">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 

@@ -60,93 +60,73 @@
         <div class="reports-grid">
 
           <!-- Column 1: Bar Chart -->
-          <div class="report-card reports-chart-card"
-            style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="report-card reports-chart-card">
             <div class="reports-card-header">
               <h3>MONTHLY COMPARISON<br>ENERGY CONSUMPTION</h3>
             </div>
             <div class="reports-card-body">
-              <div class="reports-chart-wrap" style="position:relative; height:240px; width:100%;">
+              <div class="reports-chart-wrap">
                 <canvas id="energyChart"></canvas>
               </div>
             </div>
           </div>
 
           <!-- Column 2: Fault Summary -->
-          <div class="report-card reports-fault-card" style="display:flex; flex-direction:column;">
+          <div class="report-card reports-fault-card">
             <div class="reports-card-header">
               <h3>FAULT SUMMARY</h3>
             </div>
-            <div class="reports-card-body reports-fault-list"
-              style="display:flex; flex-direction:column; gap:16px; justify-content:center; flex:1;">
+            <div class="reports-card-body reports-fault-list">
               <div class="fault-summary-item total">
                 <div class="fault-summary-icon" aria-label="Total faults"></div>
                 <span>Total Faults</span>
-                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.3rem;"
-                  id="sumTotalFaults">25</span>
+                <span class="fault-summary-value" id="sumTotalFaults">25</span>
               </div>
 
               <div class="fault-summary-item resolved">
                 <div class="fault-summary-icon" aria-label="Resolved faults"></div>
                 <span>Resolved</span>
-                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.3rem;"
-                  id="sumResolvedFaults">20</span>
+                <span class="fault-summary-value" id="sumResolvedFaults">20</span>
               </div>
 
               <div class="fault-summary-item pending">
                 <div class="fault-summary-icon" aria-label="Pending faults"></div>
                 <span>Pending</span>
-                <span style="margin-left:auto; font-family:var(--font-mono); font-size:1.3rem;"
-                  id="sumPendingFaults">20</span>
+                <span class="fault-summary-value" id="sumPendingFaults">20</span>
               </div>
             </div>
           </div>
 
           <!-- Column 3: Stat Cards -->
-          <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
-            <div class="report-card reports-metric-card"
-              style="padding:18px; display:flex; flex-direction:column; justify-content:center;">
-              <div
-                style="font-size:0.75rem; color:var(--gray-400); text-align:center; font-weight:500; margin-bottom:8px;">
-                Total Consumption</div>
-              <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-                <div class="energy-stat-icon metric-consumption"
-                  style="background:#FFF3E0; color:#F97316; width:44px; height:44px;">⚡</div>
-                <div>
-                  <span style="font-family:var(--font-mono); font-size:1.6rem; font-weight:800; color:var(--navy-900);"
-                    id="statTotalKwh">—</span>
-                  <span style="font-size:0.8rem; color:var(--gray-500); font-weight:500;">kWh</span>
+          <div class="reports-metrics-col">
+            <div class="report-card reports-metric-card">
+              <div class="reports-metric-title">Total Consumption</div>
+              <div class="reports-metric-row">
+                <div class="energy-stat-icon metric-consumption" aria-hidden="true">⚡</div>
+                <div class="reports-metric-value-group">
+                  <span class="reports-metric-value" id="statTotalKwh">—</span>
+                  <span class="reports-metric-unit">kWh</span>
                 </div>
               </div>
             </div>
 
-            <div class="report-card reports-metric-card"
-              style="padding:18px; display:flex; flex-direction:column; justify-content:center;">
-              <div
-                style="font-size:0.75rem; color:var(--gray-400); text-align:center; font-weight:500; margin-bottom:8px;">
-                Monthly Cost</div>
-              <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-                <div class="energy-stat-icon metric-cost"
-                  style="background:#E8F5E9; color:#2E7D32; width:44px; height:44px; font-weight:700;">₱</div>
-                <div>
-                  <span style="font-family:var(--font-mono); font-size:1.6rem; font-weight:800; color:var(--navy-900);"
-                    id="statMonthlyCost">—</span>
+            <div class="report-card reports-metric-card">
+              <div class="reports-metric-title">Monthly Cost</div>
+              <div class="reports-metric-row">
+                <div class="energy-stat-icon metric-cost" aria-hidden="true">₱</div>
+                <div class="reports-metric-value-group">
+                  <span class="reports-metric-value" id="statMonthlyCost">—</span>
                 </div>
               </div>
             </div>
 
-            <div class="report-card reports-metric-card"
-              style="padding:18px; display:flex; flex-direction:column; justify-content:center;">
-              <div
-                style="font-size:0.75rem; color:var(--gray-400); text-align:center; font-weight:500; margin-bottom:8px;">
-                Average/Reporting Node</div>
-              <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-                <div class="energy-stat-icon metric-average"
-                  style="background:#FFF8E1; color:#F5A623; width:44px; height:44px;">💡</div>
-                <div>
-                  <span style="font-family:var(--font-mono); font-size:1.6rem; font-weight:800; color:var(--navy-900);"
-                    id="statAvgNode">—</span>
-                  <span style="font-size:0.8rem; color:var(--gray-500); font-weight:500;">kWh</span>
+            <div class="report-card reports-metric-card">
+              <div class="reports-metric-title">Average/Reporting Node</div>
+              <div class="reports-metric-row">
+                <div class="energy-stat-icon metric-average" aria-hidden="true">💡</div>
+                <div class="reports-metric-value-group">
+                  <span class="reports-metric-value" id="statAvgNode">—</span>
+                  <span class="reports-metric-unit">kWh</span>
                 </div>
               </div>
             </div>
@@ -155,7 +135,7 @@
         </div>
 
         <!-- Report Records Table -->
-        <div class="card" style="margin-top:20px;">
+        <div class="card reports-records-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
             <h3 style="margin:0;">Operational &amp; Energy Report Records</h3>
             <div class="date-filter-group">
@@ -227,7 +207,7 @@
       <div class="export-dialog-header">
         <h2 id="exportTitle">Filter &amp; Export Report</h2>
         <button class="modal-close" id="closeExportModal" type="button"
-          aria-label="Close export dialog">&times;</button>
+          aria-label="Close export dialog"><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
 
       <div class="export-dialog-body">

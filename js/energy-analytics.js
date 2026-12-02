@@ -201,6 +201,16 @@ async function buildReportRows({ faults, monthly, ratePerKwh, streetlights }) {
   _allReportRows = rows;
 }
 
+function reportCategoryClass(row) {
+  const key = String((row && (row.category || row.categoryLabel)) || "").trim().toLowerCase();
+  if (key === "energy") return "category-energy";
+  if (key === "telemetry") return "category-telemetry";
+  if (key === "faults" || key === "fault") return "category-faults";
+  if (key === "maintenance") return "category-maintenance";
+  if (key === "notification" || key === "notifications") return "category-notification";
+  return "category-default";
+}
+
 function renderReportTable() {
   const tbody = document.getElementById("reportTableBody");
   const summaryEl = document.getElementById("reportPaginationSummary");
@@ -234,7 +244,7 @@ function renderReportTable() {
     tbody.innerHTML = pageRows.map((row) => `
       <tr>
         <td style="font-family:var(--font-mono); font-size:0.82rem;">${escapeHtml(row.dateLabel)}</td>
-        <td><span class="role-badge" style="background:var(--gray-200); color:var(--navy-900);">${escapeHtml(row.categoryLabel)}</span></td>
+        <td><span class="report-category-pill ${reportCategoryClass(row)}">${escapeHtml(row.categoryLabel)}</span></td>
         <td><strong>${escapeHtml(row.ref)}</strong></td>
         <td>${escapeHtml(row.details)}</td>
         <td style="font-family:var(--font-mono); font-size:0.84rem;">${escapeHtml(row.metric)}</td>

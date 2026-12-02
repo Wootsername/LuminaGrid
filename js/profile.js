@@ -22,7 +22,7 @@
       <div class="card" style="max-width:460px; width:100%;">
         <div class="profile-modal-header">
           <h2 id="profileModalTitle">My Profile</h2>
-          <button class="modal-close" id="profileModalClose" type="button" aria-label="Close profile">&times;</button>
+          <button class="modal-close" id="profileModalClose" type="button" aria-label="Close profile"><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
 
         <div class="profile-modal-avatar-wrap">
@@ -54,9 +54,9 @@
 
           <div class="profile-message" id="profileMessage" aria-live="polite"></div>
 
-          <div style="display:flex; gap:10px; margin-top:16px;">
-            <button type="button" class="btn btn-secondary" id="profileCancelBtn">Cancel</button>
+          <div class="profile-modal-actions">
             <button type="submit" class="btn btn-amber" id="profileSaveBtn">Save Changes</button>
+            <button type="button" class="btn btn-secondary" id="profileCancelBtn">Cancel</button>
           </div>
         </form>
       </div>
@@ -197,7 +197,10 @@ const $ = (id) => document.getElementById(id);
         $("profileModalAvatar").textContent = formatInitials(fullName);
 
         setMessage("Profile updated successfully.", "success");
-        setTimeout(closeProfile, 900);
+        if (typeof showLuminaToast === "function") {
+          showLuminaToast("Your profile details have been updated.", { type: "success", title: "Profile Saved" });
+        }
+        setTimeout(closeProfile, 500);
       } catch (err) {
         setMessage("Could not save your profile. Please try again.", "error");
       } finally {

@@ -354,44 +354,109 @@ function triggerFallbackPageEntrance() {
 function setupOperationalNavPill(nav) {
   if (!nav || nav._operationalNavPill) return;
 
+  const hoverIndicator = document.createElement("span");
+  hoverIndicator.className = "nav-hover-indicator";
+  hoverIndicator.setAttribute("aria-hidden", "true");
+
   const indicator = document.createElement("span");
   indicator.className = "nav-pill-indicator";
   indicator.setAttribute("aria-hidden", "true");
+
   nav.insertBefore(indicator, nav.firstChild);
+  nav.insertBefore(hoverIndicator, indicator);
 
   const activeLink = () =>
     nav.querySelector("a.active:not([hidden])") || nav.querySelector("a:not([hidden])");
+
+  const UNDERLINE_HEIGHT = 3;
+  const UNDERLINE_GAP = 7;
 
   const measureLink = (link) => {
     if (!link || link.hidden || !nav.contains(link) || !nav.getClientRects().length) return null;
     const navBounds = nav.getBoundingClientRect();
     const linkBounds = link.getBoundingClientRect();
     if (!linkBounds.width || !linkBounds.height) return null;
+
+    const cs = typeof getComputedStyle === "function" ? getComputedStyle(link) : null;
+    const padLeft = cs ? parseFloat(cs.paddingLeft) || 0 : 0;
+    const padRight = cs ? parseFloat(cs.paddingRight) || 0 : 0;
+
+    let contentLeft = linkBounds.left + padLeft;
+    let contentRight = linkBounds.right - padRight;
+    let contentBottom = 0;
+
+    const icon = link.querySelector(".nav-icon");
+    if (icon) {
+      const iconBounds = icon.getBoundingClientRect();
+      if (iconBounds.width && iconBounds.height) {
+        contentLeft = iconBounds.left;
+        contentBottom = Math.max(contentBottom, iconBounds.bottom);
+      }
+    }
+
+    // Measure actual text label bounds (excluding absolute badges) so underline matches icon + text width
+    if (typeof document.createRange === "function") {
+      let textLeft = Infinity;
+      let textRight = -Infinity;
+      for (const node of link.childNodes) {
+        if (node.nodeType === 3 && node.textContent && node.textContent.trim()) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const textBounds = range.getBoundingClientRect();
+          if (textBounds.width > 0 && textBounds.height > 0) {
+            textLeft = Math.min(textLeft, textBounds.left);
+            textRight = Math.max(textRight, textBounds.right);
+            contentBottom = Math.max(contentBottom, textBounds.bottom);
+          }
+        }
+      }
+      if (textRight > -Infinity) {
+        if (!icon) contentLeft = textLeft;
+        contentRight = textRight;
+      }
+    }
+
+    const width = Math.max(20, contentRight - contentLeft);
+    const maxY = linkBounds.bottom - navBounds.top + nav.scrollTop - UNDERLINE_HEIGHT;
+    const idealY = contentBottom > 0
+      ? (contentBottom - navBounds.top + nav.scrollTop + UNDERLINE_GAP)
+      : maxY;
+
     return {
-      x: Math.round(linkBounds.left - navBounds.left + nav.scrollLeft),
-      y: Math.round(linkBounds.top - navBounds.top + nav.scrollTop),
-      w: Math.round(linkBounds.width),
-      h: Math.round(linkBounds.height)
+      x: Math.round(contentLeft - navBounds.left + nav.scrollLeft),
+      y: Math.round(Math.min(idealY, maxY)),
+      w: Math.round(width),
+      h: UNDERLINE_HEIGHT
     };
   };
 
-  const applyRect = (rect) => {
-    indicator.style.setProperty("--pill-x", rect.x + "px");
-    indicator.style.setProperty("--pill-y", rect.y + "px");
-    indicator.style.setProperty("--pill-w", rect.w + "px");
-    indicator.style.setProperty("--pill-h", rect.h + "px");
+  const UNDERLINE_BASE_WIDTH = 100;
+  const applyRect = (el, prefix, rect) => {
+    const scaleX = Math.max(0.12, rect.w / UNDERLINE_BASE_WIDTH);
+    el.style.setProperty(`--${prefix}-x`, rect.x + "px");
+    el.style.setProperty(`--${prefix}-y`, rect.y + "px");
+    el.style.setProperty(`--${prefix}-w`, rect.w + "px");
+    el.style.setProperty(`--${prefix}-sx`, scaleX.toFixed(4));
+    el.style.setProperty(`--${prefix}-h`, rect.h + "px");
   };
 
-  let pillTargetLink = null;
-  const setPillTarget = (link) => {
-    if (pillTargetLink && pillTargetLink !== link) {
-      pillTargetLink.classList.remove("is-pill-target");
+  let hoverTargetLink = null;
+  const setHoverTarget = (link) => {
+    if (hoverTargetLink && hoverTargetLink !== link) {
+      hoverTargetLink.classList.remove("is-hover-target");
     }
-    pillTargetLink = link || null;
-    if (pillTargetLink) pillTargetLink.classList.add("is-pill-target");
+    hoverTargetLink = link || null;
+    if (hoverTargetLink) hoverTargetLink.classList.add("is-hover-target");
   };
+
+  const supportsCrossDocVT = () =>
+    typeof window !== "undefined" &&
+    "onpagereveal" in window &&
+    "onpageswap" in window &&
+    !prefersReducedMotion();
 
   let glideTimer = 0;
+  let clickSlideTimer = 0;
   let isGlidingFromNav = false;
   let navigatingLink = null;
   let cameFromNavHandoff = false;
@@ -401,6 +466,10 @@ function setupOperationalNavPill(nav) {
       clearTimeout(glideTimer);
       glideTimer = 0;
     }
+    if (clickSlideTimer) {
+      clearTimeout(clickSlideTimer);
+      clickSlideTimer = 0;
+    }
     isGlidingFromNav = false;
     nav.classList.remove("nav-pill-gliding");
   };
@@ -408,60 +477,71 @@ function setupOperationalNavPill(nav) {
   const saveHandoffForLink = (destLink) => {
     if (!destLink || !indicator.classList.contains("is-positioned")) return;
     const indBounds = indicator.getBoundingClientRect();
-    const destBounds = destLink.getBoundingClientRect();
-    if (!indBounds.width || !destBounds.width) return;
+    const navBounds = nav.getBoundingClientRect();
+    const destRect = measureLink(destLink);
+    if (!indBounds.width || !destRect || !destRect.w) return;
+    const indX = indBounds.left - navBounds.left + nav.scrollLeft;
+    const indY = indBounds.top - navBounds.top + nav.scrollTop;
     try {
       sessionStorage.setItem(NAV_PILL_HANDOFF_KEY, JSON.stringify({
-        dx: Math.round(indBounds.left - destBounds.left),
-        dy: Math.round(indBounds.top - destBounds.top),
+        dx: Math.round(indX - destRect.x),
+        dy: Math.round(indY - destRect.y),
         w: Math.round(indBounds.width),
-        h: Math.round(indBounds.height),
+        h: Math.round(indBounds.height) || UNDERLINE_HEIGHT,
         targetHref: destLink.getAttribute("href") || "",
         ts: Date.now()
       }));
     } catch (_) { /* ignore storage errors */ }
   };
 
-  const move = (link, options = {}) => {
+  const startFallbackActiveGlide = (target, fromRect) => {
+    const rect = measureLink(target);
+    if (!rect) return;
+    indicator.classList.add("is-initializing");
+    applyRect(indicator, "pill", fromRect);
+    indicator.style.opacity = "1";
+    indicator.classList.add("is-positioned");
+    nav.classList.add("nav-pill-ready", "nav-pill-gliding");
+    indicator.offsetWidth;
+
+    isGlidingFromNav = true;
+    requestAnimationFrame(() => {
+      const freshTargetRect = measureLink(target) || rect;
+      indicator.classList.remove("is-initializing");
+      applyRect(indicator, "pill", freshTargetRect);
+      glideTimer = setTimeout(() => {
+        nav.classList.remove("nav-pill-gliding");
+        glideTimer = setTimeout(() => {
+          isGlidingFromNav = false;
+          glideTimer = 0;
+          const settledRect = measureLink(navigatingLink || activeLink());
+          if (settledRect) applyRect(indicator, "pill", settledRect);
+        }, 360);
+      }, 120);
+    });
+  };
+
+  const moveActive = (link, options = {}) => {
     const rect = measureLink(link);
     if (!rect) {
       if (!nav.getClientRects().length) indicator.style.opacity = "0";
       return;
     }
 
-    setPillTarget(link);
-
     const firstPaint = !indicator.classList.contains("is-positioned");
     const instant = options.instant === true || (firstPaint && !options.fromRect);
 
     if (firstPaint && options.fromRect && !prefersReducedMotion()) {
-      indicator.classList.add("is-initializing");
-      applyRect(options.fromRect);
-      indicator.style.opacity = "1";
-      indicator.classList.add("is-positioned");
-      nav.classList.add("nav-pill-ready", "nav-pill-gliding");
-      indicator.offsetWidth;
-
-      isGlidingFromNav = true;
-      requestAnimationFrame(() => {
-        const freshTargetRect = measureLink(link) || rect;
-        indicator.classList.remove("is-initializing");
-        applyRect(freshTargetRect);
-        glideTimer = setTimeout(() => {
-          nav.classList.remove("nav-pill-gliding");
-          glideTimer = setTimeout(() => {
-            isGlidingFromNav = false;
-            glideTimer = 0;
-            const settledRect = measureLink(navigatingLink || activeLink());
-            if (settledRect && !nav.matches(":hover")) applyRect(settledRect);
-          }, 210);
-        }, 95);
-      });
+      startFallbackActiveGlide(link, options.fromRect);
       return;
     }
 
-    if (instant) indicator.classList.add("is-initializing");
-    applyRect(rect);
+    if (instant) {
+      indicator.classList.add("is-initializing");
+    } else {
+      indicator.classList.remove("is-initializing");
+    }
+    applyRect(indicator, "pill", rect);
     indicator.style.opacity = "1";
     nav.classList.add("nav-pill-ready");
 
@@ -472,68 +552,159 @@ function setupOperationalNavPill(nav) {
     }
   };
 
+  let hoverSnapRaf = 0;
+  let hoverLeaveTimer = 0;
+  const cancelHoverTimers = () => {
+    if (hoverSnapRaf) {
+      cancelAnimationFrame(hoverSnapRaf);
+      hoverSnapRaf = 0;
+    }
+    if (hoverLeaveTimer) {
+      clearTimeout(hoverLeaveTimer);
+      hoverLeaveTimer = 0;
+    }
+  };
+
+  const isHoverCurrentlyOpaque = () => {
+    if (hoverIndicator.classList.contains("is-visible")) return true;
+    if (typeof getComputedStyle === "function") {
+      return parseFloat(getComputedStyle(hoverIndicator).opacity) >= 0.05;
+    }
+    return false;
+  };
+
+  const showHover = (link) => {
+    const rect = measureLink(link);
+    if (!rect) {
+      hideHover();
+      return;
+    }
+    cancelHoverTimers();
+    setHoverTarget(link);
+    const wasAnchoredInNav = hoverIndicator.dataset.anchored === "1";
+    hoverIndicator.dataset.anchored = "1";
+    const shouldSnap = !wasAnchoredInNav && !isHoverCurrentlyOpaque();
+    if (shouldSnap) {
+      hoverIndicator.classList.add("is-initializing");
+      applyRect(hoverIndicator, "hover", rect);
+      hoverIndicator.offsetWidth;
+      hoverSnapRaf = requestAnimationFrame(() => {
+        hoverSnapRaf = 0;
+        if (hoverTargetLink !== link) return;
+        hoverIndicator.classList.remove("is-initializing");
+        hoverIndicator.classList.add("is-visible");
+      });
+      return;
+    }
+    hoverIndicator.classList.remove("is-initializing");
+    applyRect(hoverIndicator, "hover", rect);
+    hoverIndicator.classList.add("is-visible");
+  };
+
+  const hideHover = (anchorLink, immediate = false) => {
+    cancelHoverTimers();
+    setHoverTarget(null);
+    if (anchorLink) {
+      const anchorRect = measureLink(anchorLink);
+      if (anchorRect) {
+        hoverIndicator.dataset.anchored = "1";
+        hoverIndicator.classList.remove("is-initializing");
+        applyRect(hoverIndicator, "hover", anchorRect);
+      }
+      hoverIndicator.classList.remove("is-visible", "is-pressed");
+      return;
+    }
+    const performHide = () => {
+      hoverLeaveTimer = 0;
+      hoverIndicator.dataset.anchored = "0";
+      hoverIndicator.classList.remove("is-visible", "is-pressed");
+    };
+    if (immediate) {
+      performHide();
+    } else {
+      hoverLeaveTimer = setTimeout(performHide, 65);
+    }
+  };
+
+  const applySavedHandoffIfNeeded = (target) => {
+    const handoff = readNavPillHandoff();
+    const targetHref = target.getAttribute("href") || "";
+    const targetRect = measureLink(target);
+    if (handoff && targetRect && handoff.targetHref === targetHref) {
+      cameFromNavHandoff = true;
+      clearNavPillHandoff();
+      const needsGlide =
+        Math.abs(handoff.dx) > 2 ||
+        Math.abs(handoff.dy) > 2 ||
+        Math.abs(handoff.w - targetRect.w) > 2;
+      if (needsGlide && !prefersReducedMotion()) {
+        startFallbackActiveGlide(target, {
+          x: targetRect.x + handoff.dx,
+          y: targetRect.y + handoff.dy,
+          w: handoff.w,
+          h: handoff.h
+        });
+        return true;
+      }
+    }
+    clearNavPillHandoff();
+    return false;
+  };
+
   const restoreActive = (options = {}) => {
     const target = navigatingLink || activeLink();
     if (!target) return;
 
     if (!indicator.classList.contains("is-positioned")) {
-      const handoff = readNavPillHandoff();
-      const targetHref = target.getAttribute("href") || "";
-      const targetRect = measureLink(target);
-      if (handoff && targetRect && handoff.targetHref === targetHref) {
-        cameFromNavHandoff = true;
-        clearNavPillHandoff();
-        const needsGlide =
-          Math.abs(handoff.dx) > 2 ||
-          Math.abs(handoff.dy) > 2 ||
-          Math.abs(handoff.w - targetRect.w) > 2;
-        if (needsGlide) {
-          move(target, {
-            fromRect: {
-              x: targetRect.x + handoff.dx,
-              y: targetRect.y + handoff.dy,
-              w: handoff.w,
-              h: handoff.h
-            }
-          });
-        } else {
-          move(target, { instant: true });
-        }
-        if (!("onpagereveal" in window)) {
-          triggerFallbackPageEntrance();
-        }
+      // When native Cross-Document View Transitions are supported, place the
+      // indicator directly at the destination link so ::view-transition-new
+      // captures it cleanly; pagereveal falls back to CSS handoff if VT didn't run.
+      if (supportsCrossDocVT()) {
+        moveActive(target, { instant: true });
         return;
       }
-      clearNavPillHandoff();
-      move(target, { instant: true });
+      if (applySavedHandoffIfNeeded(target)) {
+        triggerFallbackPageEntrance();
+        return;
+      }
+      moveActive(target, { instant: true });
       return;
     }
 
     if (isGlidingFromNav && !options.instant) {
       const rect = measureLink(target);
-      if (rect) applyRect(rect);
+      if (rect) applyRect(indicator, "pill", rect);
       return;
     }
 
-    move(target, options);
+    moveActive(target, options);
   };
 
   nav.addEventListener("pointerover", (event) => {
     if (navigatingLink) return;
     const link = event.target.closest("a");
-    if (link && nav.contains(link) && !link.hidden) {
-      stopGlidingState();
-      move(link);
+    if (!link || !nav.contains(link) || link.hidden) return;
+    if (link.classList.contains("active")) {
+      hideHover(link);
+    } else {
+      showHover(link);
     }
   });
 
   nav.addEventListener("pointerdown", (event) => {
     const link = event.target.closest("a");
     if (!link || !nav.contains(link)) return;
-    indicator.classList.add("is-pressed");
+    if (link.classList.contains("active")) {
+      indicator.classList.add("is-pressed");
+    } else {
+      hoverIndicator.classList.add("is-pressed");
+    }
   });
 
-  const clearPressed = () => indicator.classList.remove("is-pressed");
+  const clearPressed = () => {
+    indicator.classList.remove("is-pressed");
+    hoverIndicator.classList.remove("is-pressed");
+  };
   window.addEventListener("pointerup", clearPressed);
   window.addEventListener("pointercancel", clearPressed);
 
@@ -544,23 +715,58 @@ function setupOperationalNavPill(nav) {
     const isModified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
     if (event.defaultPrevented || isModified || link.classList.contains("active")) return;
 
-    // Record exact live pill offset relative to destination link before moving
+    // Record exact live active-underline offset relative to destination link before sliding
     saveHandoffForLink(link);
     navigatingLink = link;
-    const currentActive = activeLink();
-    if (currentActive) currentActive.classList.remove("active");
-    link.classList.add("active");
+    hideHover(null, true);
     stopGlidingState();
-    move(link);
+
+    const activateLinkNow = () => {
+      clickSlideTimer = 0;
+      const currentActive = activeLink();
+      if (currentActive && currentActive !== link) {
+        currentActive.classList.remove("active");
+        currentActive.removeAttribute("aria-current");
+      }
+      link.classList.add("active");
+      link.setAttribute("aria-current", "page");
+      moveActive(link);
+    };
+
+    if (supportsCrossDocVT()) {
+      // Let native Cross-Document View Transition capture the old active underline
+      // cleanly without double-sliding; fall back to CSS slide if navigation is slow/prevented.
+      clickSlideTimer = setTimeout(activateLinkNow, 80);
+    } else {
+      activateLinkNow();
+    }
   });
 
-  // Update handoff right before document swap so mid-flight glides continue seamlessly
+  // Coordinate cleanly with native Cross-Document View Transitions
+  window.addEventListener("pageswap", (event) => {
+    if (clickSlideTimer) {
+      clearTimeout(clickSlideTimer);
+      clickSlideTimer = 0;
+    }
+    if (navigatingLink && !event.viewTransition) {
+      saveHandoffForLink(navigatingLink);
+    }
+  });
+
+  // Update handoff right before document swap for non-VT browsers
   window.addEventListener("pagehide", () => {
     if (navigatingLink) saveHandoffForLink(navigatingLink);
   });
 
   window.addEventListener("pagereveal", (event) => {
-    if (!event.viewTransition && cameFromNavHandoff) {
+    if (event.viewTransition) {
+      clearNavPillHandoff();
+      return;
+    }
+    const target = navigatingLink || activeLink();
+    if (target && applySavedHandoffIfNeeded(target)) {
+      triggerFallbackPageEntrance();
+    } else if (cameFromNavHandoff) {
       triggerFallbackPageEntrance();
     }
   });
@@ -570,21 +776,24 @@ function setupOperationalNavPill(nav) {
       navigatingLink = null;
       stopGlidingState();
       clearPressed();
+      hideHover(null, true);
       restoreActive({ instant: true });
     }
   });
 
   nav.addEventListener("pointerleave", () => {
     clearPressed();
-    if (!navigatingLink) restoreActive();
+    if (!navigatingLink) hideHover();
   });
 
   nav.addEventListener("focusin", (event) => {
     if (navigatingLink) return;
     const link = event.target.closest("a");
-    if (link && nav.contains(link) && !link.hidden) {
-      stopGlidingState();
-      move(link);
+    if (!link || !nav.contains(link) || link.hidden) return;
+    if (link.classList.contains("active")) {
+      hideHover(link);
+    } else {
+      showHover(link);
     }
   });
 
@@ -593,10 +802,10 @@ function setupOperationalNavPill(nav) {
     const nextLink = event.relatedTarget && event.relatedTarget.closest
       ? event.relatedTarget.closest("a")
       : null;
-    if (nextLink && nav.contains(nextLink) && !nextLink.hidden) {
-      move(nextLink);
+    if (nextLink && nav.contains(nextLink) && !nextLink.hidden && !nextLink.classList.contains("active")) {
+      showHover(nextLink);
     } else {
-      restoreActive();
+      hideHover();
     }
   });
 
@@ -604,26 +813,30 @@ function setupOperationalNavPill(nav) {
   if (typeof ResizeObserver === "function") {
     const ro = new ResizeObserver(() => {
       if (!indicator.classList.contains("is-positioned")) return;
-      const target = navigatingLink || (nav.matches(":hover") && pillTargetLink) || activeLink();
+      const target = navigatingLink || activeLink();
       const rect = measureLink(target);
       if (!rect) return;
       if (isGlidingFromNav) {
-        applyRect(rect);
+        applyRect(indicator, "pill", rect);
       } else {
-        move(target, { instant: true });
+        moveActive(target, { instant: true });
+      }
+      if (hoverTargetLink && hoverIndicator.classList.contains("is-visible")) {
+        const hoverRect = measureLink(hoverTargetLink);
+        if (hoverRect) applyRect(hoverIndicator, "hover", hoverRect);
       }
     });
     ro.observe(nav);
   }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
-      if (indicator.classList.contains("is-positioned") && !isGlidingFromNav && !nav.matches(":hover")) {
+      if (indicator.classList.contains("is-positioned") && !isGlidingFromNav) {
         restoreActive({ instant: true });
       }
     });
   }
 
-  nav._operationalNavPill = { move, restoreActive };
+  nav._operationalNavPill = { move: moveActive, restoreActive };
 }
 
 function refreshOperationalNavPill(role) {
@@ -742,6 +955,121 @@ function wireDateFilterControls(selectEl, dateInputEl, onChange) {
     dateInputEl.addEventListener("change", onChange);
   }
 }
+
+// ---- Global Top-Right Toast Notification System ----
+const LUMINA_TOAST_ICONS = {
+  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12.2 2 2 4.2-4.4"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>',
+  neutral: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+};
+
+const LUMINA_TOAST_TITLES = {
+  success: "Success",
+  info: "Information",
+  warning: "Warning",
+  error: "Error",
+  neutral: "Notification"
+};
+
+const LUMINA_TOAST_DURATIONS = {
+  success: 4800,
+  info: 4800,
+  neutral: 4800,
+  warning: 6000,
+  error: 8000
+};
+
+function getLuminaToastStack() {
+  let stack = document.getElementById("luminaToastStack");
+  if (!stack) {
+    stack = document.createElement("div");
+    stack.id = "luminaToastStack";
+    stack.className = "lumina-toast-stack";
+    stack.setAttribute("aria-label", "System notifications");
+    document.body.appendChild(stack);
+  }
+  return stack;
+}
+
+function showLuminaToast(message, options = {}) {
+  if (typeof document === "undefined" || !document.body) return null;
+  const opts = typeof options === "string" ? { type: options } : (options || {});
+  const rawType = opts.type === "default" ? "neutral" : opts.type;
+  const type = ["success", "info", "warning", "error", "neutral"].includes(rawType) ? rawType : "success";
+  const title = opts.title || LUMINA_TOAST_TITLES[type];
+  const duration = Number.isFinite(opts.duration) ? opts.duration : LUMINA_TOAST_DURATIONS[type];
+
+  const stack = getLuminaToastStack();
+  // Cap visible stack to 4 notifications to prevent visual clutter
+  while (stack.children.length >= 4) {
+    stack.firstElementChild.remove();
+  }
+
+  const toast = document.createElement("div");
+  toast.className = `lumina-toast is-${type}`;
+  toast.setAttribute("role", type === "error" ? "alert" : "status");
+  toast.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
+  toast.setAttribute("aria-atomic", "true");
+
+  toast.innerHTML = `
+    <span class="lumina-toast-icon">${LUMINA_TOAST_ICONS[type]}</span>
+    <div class="lumina-toast-content">
+      <div class="lumina-toast-title">${escapeHtml(title)}</div>
+      <div class="lumina-toast-message">${escapeHtml(message)}</div>
+    </div>
+    <button type="button" class="lumina-toast-close" aria-label="Dismiss notification"><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  `;
+
+  let remaining = duration;
+  let startedAt = 0;
+  let timerId = 0;
+  let dismissed = false;
+
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    clearTimeout(timerId);
+    if (prefersReducedMotion()) {
+      toast.remove();
+      return;
+    }
+    toast.classList.add("is-leaving");
+    const finish = () => toast.remove();
+    toast.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 240);
+  };
+
+  const startTimer = () => {
+    if (dismissed || remaining <= 0) return;
+    clearTimeout(timerId);
+    startedAt = Date.now();
+    timerId = setTimeout(dismiss, remaining);
+  };
+
+  const pauseTimer = () => {
+    if (!timerId) return;
+    clearTimeout(timerId);
+    timerId = 0;
+    remaining = Math.max(800, remaining - (Date.now() - startedAt));
+  };
+
+  const closeBtn = toast.querySelector(".lumina-toast-close");
+  if (closeBtn) closeBtn.addEventListener("click", dismiss);
+
+  toast.addEventListener("mouseenter", pauseTimer);
+  toast.addEventListener("mouseleave", startTimer);
+  toast.addEventListener("focusin", pauseTimer);
+  toast.addEventListener("focusout", (event) => {
+    if (!toast.contains(event.relatedTarget)) startTimer();
+  });
+
+  stack.appendChild(toast);
+  startTimer();
+  return toast;
+}
+if (typeof window !== "undefined") window.showLuminaToast = showLuminaToast;
 
 // Synchronously pre-paint the operational navbar, user chip, and sliding pill
 // before first paint so multi-page navigation never flashes placeholder dashes

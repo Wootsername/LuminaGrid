@@ -47,15 +47,25 @@ function setNodeFormError(message) {
   el.hidden = !message;
 }
 
-// Success toast appended to the page (kept out of the modal so it survives
-// the modal closing). Styled by .lumina-toast in css/style.css.
-function showNodeToast(message) {
+// Top-right toast notification via shared LuminaGrid toast system.
+function showNodeToast(message, options = {}) {
+  if (typeof showLuminaToast === "function") {
+    const opts = typeof options === "string" ? { type: options } : { ...options };
+    if (!opts.title) {
+      const lower = String(message || "").toLowerCase();
+      if (lower.includes("registered")) opts.title = "Node Registered";
+      else if (lower.includes("setting") || lower.includes("threshold")) opts.title = "Settings Saved";
+      else if (lower.includes("details") || lower.includes("saved") || lower.includes("updated")) opts.title = "Node Updated";
+    }
+    return showLuminaToast(message, opts);
+  }
   const toast = document.createElement("div");
   toast.className = "lumina-toast";
   toast.setAttribute("role", "status");
   toast.textContent = message;
   document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 4000);
+  setTimeout(() => toast.remove(), 4800);
+  return toast;
 }
 
 // Modal handling: Register Node
@@ -236,7 +246,7 @@ function closeEditNodeModal() {
 async function editNode(streetlightId) {
   const node = await DataService.getStreetlight(streetlightId);
   if (!node) {
-    alert("Could not load node details.");
+    showNodeToast("Could not load node details.", { type: "error", title: "Load Failed" });
     return;
   }
   editingNodeId = String(node.streetlight_id);
@@ -259,19 +269,25 @@ document.getElementById("editNodeForm").addEventListener("submit", async (e) => 
   errBox.textContent = "";
   if (!editingNodeId) return;
 
+  const updatedNodeId = document.getElementById("editNodeId").value.trim();
+  const updatedPole = document.getElementById("editPoleNumber").value.trim();
   try {
     await DataService.upsertStreetlight({
       streetlight_id: editingNodeId,
-      node_id: document.getElementById("editNodeId").value.trim(),
-      pole_number: document.getElementById("editPoleNumber").value.trim(),
+      node_id: updatedNodeId,
+      pole_number: updatedPole,
       location: document.getElementById("editLocation").value.trim(),
       latitude: document.getElementById("editLatitude").value.trim(),
       longitude: document.getElementById("editLongitude").value.trim(),
       status: document.getElementById("editStatus").value
     });
+    const label = updatedNodeId || updatedPole || editingNodeId;
     closeEditNodeModal();
+    showNodeToast(`Node ${label} details saved successfully.`, { title: "Node Details Saved" });
     renderNodeTable();
   } catch (err) {
-    errBox.textContent = err && err.message ? err.message : "Could not update the node. Please try again.";
+    const msg = err && err.message ? err.message : "Could not update the node. Please try again.";
+    errBox.textContent = msg;
+    showNodeToast(msg, { type: "error", title: "Update Failed" });
   }
 });

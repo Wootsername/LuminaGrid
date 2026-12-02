@@ -55,9 +55,27 @@
   --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-ease: cubic-bezier(0.45, 0, 0.25, 1);
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Page layout spacing tokens (Notifications reference) ---- */
+  --page-max-width: 1480px;
+  --page-padding-y: 24px;
+  --page-padding-x: clamp(16px, 2.4vw, 36px);
+  --page-header-padding-y: 16px;
+  --page-header-padding-x: 22px;
+  --page-section-gap: 18px;
+  --page-card-gap: 16px;
+
+  /* ---- Close (X) button interaction tokens ---- */
+  --close-btn-bg: #F0F2F5;
+  --close-btn-color: #667085;
+  --close-btn-hover-bg: #F5E2E2;
+  --close-btn-hover-color: #B83B3B;
+  --close-btn-active-bg: #E8C5C5;
+  --close-btn-active-color: #A32222;
 }
 
 /* ---- Reset ---- */
@@ -7730,6 +7748,20 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-res
   min-width: 680px;
 }
 
+.maintenance-history .data-table thead th,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-history .data-table thead th {
+  padding: 14px 14px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #E3D9A8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 body.role-electrician .maintenance-history .data-table th:nth-child(4) {
   white-space: nowrap;
 }
@@ -7755,6 +7787,7 @@ body.role-electrician .maintenance-history .data-table th:nth-child(4) {
 .admin-users-layout,
 .admin-logs-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 18px;
 }
@@ -7943,11 +7976,36 @@ body.role-electrician .maintenance-history .data-table th:nth-child(4) {
   overflow-x: auto;
   border: 1px solid #E2E8F0;
   border-radius: 12px;
+  background: var(--white);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+
+.history-page .history-table-card .history-toolbar {
+  padding: 18px 20px;
+  background: var(--white);
+  border-bottom: 1px solid #E2E8F0;
 }
 
 .history-page .history-table-card .data-table {
   min-width: 760px;
+}
+
+.history-page .history-table-card .data-table thead th,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-page .history-table-card .data-table thead th {
+  padding: 14px 16px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #e3d9a8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.history-page .history-table-card .data-table tbody td,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-page .history-table-card .data-table tbody td {
+  padding: 14px 16px;
+  vertical-align: middle;
 }
 
 .notification-page .notification-summary-grid {
@@ -8276,18 +8334,19 @@ body.role-electrician .maintenance-history .data-table th:nth-child(4) {
 
 .lumina-toast {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 2000;
-  background: var(--navy-900, #0F1E3D);
-  color: #fff;
-  border-left: 4px solid var(--green, #22C55E);
-  padding: 12px 18px;
-  border-radius: 10px;
-  font-size: 0.88rem;
+  top: 84px;
+  right: 20px;
+  z-index: 3000;
+  background: #ECFDF5;
+  color: #14532D;
+  border: 1px solid #A7F3D0;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
   font-family: var(--font-ui, sans-serif);
-  box-shadow: 0 8px 24px rgba(15, 30, 61, 0.28);
-  animation: lumina-toast-in 0.25s ease;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  animation: luminaToastSlideIn 280ms var(--ease-out) both;
 }
 
 @keyframes lumina-toast-in {
@@ -9099,19 +9158,311 @@ body:is(.role-super, .role-admin) :is(.admin-logs-header, .admin-users-header) >
   transform: translateY(0) scale(0.985);
 }
 
-/* System log filters and event badges. */
-body.role-super .admin-logs-table ,
+/* Account & Role Management integrated toolbar, semantic role pills, and table */
+body:is(.role-super, .role-admin) .admin-users-table,
+.admin-users-layout > .admin-users-table {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
 
+.admin-users-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #E2E8F0;
+  background: var(--white);
+}
+
+.admin-users-toolbar-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-users-toolbar-heading h2 {
+  margin: 0;
+  color: var(--navy-900);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.admin-users-count {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-create-user-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 38px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.admin-users-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-users-table .data-table {
+  width: 100%;
+  min-width: 1180px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.admin-users-table .data-table col.users-col-id {
+  width: 8%;
+}
+
+.admin-users-table .data-table col.users-col-name {
+  width: 13%;
+}
+
+.admin-users-table .data-table col.users-col-email {
+  width: 22.5%;
+}
+
+.admin-users-table .data-table col.users-col-role {
+  width: 20%;
+}
+
+.admin-users-table .data-table col.users-col-contact {
+  width: 12%;
+}
+
+.admin-users-table .data-table col.users-col-status {
+  width: 10%;
+}
+
+.admin-users-table .data-table col.users-col-action {
+  width: 14.5%;
+}
+
+.admin-users-table .data-table thead th,
+body:is(.role-super, .role-admin) .admin-users-table .data-table thead th {
+  padding: 14px 20px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #E3D9A8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-users-table .data-table tbody td,
+body:is(.role-super, .role-admin) .admin-users-table .data-table tbody td {
+  padding: 15px 20px;
+  border-bottom: 1px solid #EEF2F6;
+  color: #1E293B;
+  font-size: 0.87rem;
+  line-height: 1.45;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-users-table .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-users-table .data-table tbody tr:hover td {
+  background: #FAFBFD;
+}
+
+.admin-users-table .users-id-cell {
+  color: var(--navy-900);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.admin-users-table .users-name-cell {
+  color: #0F172A;
+  font-weight: 500;
+}
+
+.admin-users-table .users-email-cell {
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.admin-users-table .users-contact-cell {
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-users-table .users-role-cell,
+.admin-users-table .users-status-cell,
+.admin-users-table .users-action-cell {
+  white-space: nowrap;
+}
+
+/* Assigned Role semantic pills */
+.user-role-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.user-role-pill.role-super {
+  border-color: #DDD6FE;
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.user-role-pill.role-admin {
+  border-color: #BFDBFE;
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.user-role-pill.role-electrician {
+  border-color: #FED7AA;
+  background: #FFEDD5;
+  color: #9A3412;
+}
+
+.user-role-pill.role-finance {
+  border-color: #99F6E4;
+  background: #CCFBF1;
+  color: #115E59;
+}
+
+.user-role-pill.role-default {
+  border-color: #CBD5E1;
+  background: #F1F5F9;
+  color: #475569;
+}
+
+/* Account row action buttons */
+.user-action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.user-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: 600 0.78rem/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.user-action-edit {
+  min-width: 56px;
+  border-color: #CBD5E1;
+  background: var(--white);
+  color: var(--navy-900);
+}
+
+.user-action-edit:hover,
+.user-action-edit:focus-visible {
+  border-color: #94A3B8;
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+.user-action-edit:active {
+  background: #E2E8F0;
+  transform: scale(0.98);
+}
+
+.user-action-danger {
+  border-color: #FECACA;
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.user-action-danger:hover,
+.user-action-danger:focus-visible {
+  border-color: #FCA5A5;
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.user-action-danger:active {
+  background: #FECACA;
+  transform: scale(0.98);
+}
+
+@media (max-width: 640px) {
+  .admin-users-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .admin-create-user-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* System log filters, semantic event badges, and audit table. */
+body.role-super .admin-logs-table,
 body.role-admin .admin-logs-table {
   padding: 0;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+
+.admin-logs-table-wrap {
+  width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
 }
 
 .system-log-filter-card {
-  padding: 18px 20px 14px;
+  padding: 16px 20px 14px;
   border-bottom: 1px solid #E2E8F0;
-  background: #FFFFFF;
+  background: var(--white);
 }
 
 .system-log-filter-header,
@@ -9133,9 +9484,10 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-heading h2 {
   margin: 0;
-  color: #0F172A;
-  font-size: 1rem;
+  color: var(--navy-900);
+  font-size: 0.98rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .system-log-filter-icon,
@@ -9157,18 +9509,19 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-icon {
   position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #EFF6FF;
-  color: #1D4ED8;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #F3DFAB;
+  border-radius: 8px;
+  background: var(--amber-light);
+  color: var(--navy-900);
   mask: none;
   -webkit-mask: none;
 }
 
 .system-log-filter-icon::before {
   position: absolute;
-  inset: 8px;
+  inset: 7px;
   background: currentColor;
   content: "";
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 5h16M7 12h10m-7 7h4'/%3E%3C/svg%3E");
@@ -9183,20 +9536,27 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-count {
   flex: 0 0 auto;
-  padding: 4px 8px;
+  padding: 3px 9px;
   border: 1px solid #E2E8F0;
   border-radius: 999px;
   background: #F8FAFC;
   color: #475569;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.system-log-filter-count.has-active {
+  border-color: #F3D999;
+  background: #FFFBEB;
+  color: #92400E;
 }
 
 .system-log-filter-actions {
   flex: 0 0 auto;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
 }
 
 .system-log-clear-all,
@@ -9206,10 +9566,11 @@ body.role-admin .admin-logs-table {
   justify-content: center;
   gap: 7px;
   min-height: 38px;
-  padding: 8px 13px;
+  height: 38px;
+  padding: 8px 15px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font: 600 0.8rem var(--font-ui);
+  font: 600 0.82rem/1 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -9221,51 +9582,57 @@ body.role-admin .admin-logs-table {
 }
 
 .system-log-clear-all {
-  border-color: #E2E8F0;
-  background: #FFFFFF;
-  color: #475569;
+  border-color: #CBD5E1;
+  background: var(--white);
+  color: #334155;
 }
 
 .system-log-clear-all:hover,
 .system-log-clear-all:focus-visible {
-  border-color: #CBD5E1;
-  background: #F8FAFC;
+  border-color: #94A3B8;
+  background: #F1F5F9;
   color: #0F172A;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   transform: translateY(-1px);
 }
 
 .system-log-clear-all:active {
-  background: #F1F5F9;
+  background: #E2E8F0;
   box-shadow: none;
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.985);
 }
 
 .system-log-apply {
-  border-color: #1D4ED8;
-  background: #1D4ED8;
-  color: #FFFFFF;
+  min-width: 96px;
+  padding: 8px 17px;
+  border-color: var(--amber);
+  background-color: var(--amber);
+  color: var(--navy-900);
+  box-shadow: 0 1px 2px rgba(27, 42, 74, 0.08);
 }
 
-.system-log-apply:hover,
+.system-log-apply:hover:not(:disabled),
 .system-log-apply:focus-visible {
-  border-color: #1E40AF;
-  background: #1E40AF;
-  color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(30, 64, 175, 0.22);
+  border-color: #E59819;
+  background-color: #E59819;
+  color: var(--navy-900);
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.28);
   transform: translateY(-1px);
 }
 
-.system-log-apply:active {
-  background: #1E3A8A;
-  box-shadow: none;
-  transform: translateY(0) scale(0.98);
+.system-log-apply:active:not(:disabled) {
+  border-color: #D48812;
+  background-color: #D48812;
+  color: var(--navy-900);
+  box-shadow: 0 1px 3px rgba(245, 166, 35, 0.2);
+  transform: translateY(0) scale(0.985);
 }
 
 .system-log-apply-icon {
   display: none;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+  color: var(--navy-900);
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
 }
@@ -9276,22 +9643,42 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-grid {
   display: grid;
-  grid-template-columns: minmax(240px, 1.7fr) minmax(170px, 1fr) minmax(145px, 0.8fr) minmax(270px, 1.4fr);
-  gap: 14px;
-  margin-top: 18px;
+  grid-template-columns: minmax(240px, 1.55fr) minmax(165px, 1fr) minmax(130px, 0.78fr) minmax(145px, 0.85fr) minmax(290px, 1.48fr);
+  align-items: end;
+  gap: 12px 14px;
+  margin-top: 14px;
 }
 
 .system-log-filter-field {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .system-log-filter-field > label {
-  color: #334155;
-  font-size: 0.74rem;
-  font-weight: 650;
+  overflow: hidden;
+  color: #64748B;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.system-log-filter-field .date-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.system-log-filter-field .date-filter-group select,
+.system-log-filter-field .date-filter-group input[type="date"] {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .system-log-search-control,
@@ -9304,17 +9691,19 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-field input,
 .system-log-filter-field select {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  height: 40px;
   min-height: 40px;
-  padding: 8px 11px;
+  padding: 8px 12px;
   border: 1px solid #CBD5E1;
   border-radius: 8px;
   outline: 0;
-  background: #FFFFFF;
-  color: #0F172A;
-  font: 400 0.8rem var(--font-ui);
-  transition: border-color var(--transition), box-shadow var(--transition);
+  background: var(--white);
+  color: var(--gray-900);
+  font: 400 0.83rem var(--font-ui);
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
 }
 
 .system-log-filter-field input::placeholder {
@@ -9324,8 +9713,8 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-field input:focus,
 .system-log-filter-field select:focus {
-  border-color: #3B82F6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.14);
 }
 
 .system-log-filter-field select {
@@ -9333,7 +9722,7 @@ body.role-admin .admin-logs-table {
 }
 
 .system-log-search-control input {
-  padding-left: 37px;
+  padding-left: 36px;
   padding-right: 36px;
 }
 
@@ -9354,25 +9743,24 @@ body.role-admin .admin-logs-table {
 
 .system-log-search-clear {
   position: absolute;
-  right: 7px;
+  right: 6px;
   display: inline-flex;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
   border: 0;
   border-radius: 6px;
-  background: transparent;
-  color: #64748B;
-  font-size: 1.2rem;
+  background: var(--close-btn-bg);
+  color: var(--close-btn-color);
   line-height: 1;
   cursor: pointer;
 }
 
 .system-log-search-clear:hover,
 .system-log-search-clear:focus-visible {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: var(--close-btn-hover-bg);
+  color: var(--close-btn-hover-color);
 }
 
 .system-log-search-clear[hidden] {
@@ -9382,60 +9770,55 @@ body.role-admin .admin-logs-table {
 .system-log-date-range {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 7px;
-}
-
-.system-log-date-range input:first-of-type {
-  padding-left: 34px;
+  align-items: center;
+  gap: 8px;
 }
 
 .system-log-date-separator {
   color: #64748B;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  user-select: none;
 }
 
+/* Native date inputs already render aligned picker icons; keep both inputs symmetrical. */
 .system-log-calendar-icon {
-  position: absolute;
-  z-index: 1;
-  left: 11px;
-  width: 15px;
-  height: 15px;
-  color: #64748B;
-  pointer-events: none;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
+  display: none;
 }
 
 .system-log-date-range input {
-  padding-right: 7px;
-  font-size: 0.74rem;
+  padding: 8px 10px;
+  font-size: 0.78rem;
 }
 
 .system-log-active-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  min-height: 30px;
+  gap: 8px;
+  min-height: 24px;
   margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #F1F5F9;
 }
 
 .system-log-no-filters {
   color: #64748B;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
 }
 
 .system-log-filter-chip {
   display: inline-flex;
   min-height: 28px;
   align-items: center;
-  gap: 7px;
-  padding: 4px 9px;
-  border: 1px solid #BFDBFE;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #F3D999;
   border-radius: 999px;
-  background: #EFF6FF;
-  color: #1E40AF;
-  font: 500 0.73rem var(--font-ui);
+  background: #FFFBEB;
+  color: #7C4A03;
+  font: 500 0.74rem var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition);
@@ -9443,9 +9826,9 @@ body.role-admin .admin-logs-table {
 
 .system-log-filter-chip:hover,
 .system-log-filter-chip:focus-visible {
-  border-color: #93C5FD;
-  background: #DBEAFE;
-  color: #1E3A8A;
+  border-color: var(--amber);
+  background: #FEF3C7;
+  color: var(--navy-900);
 }
 
 .system-log-chip-remove {
@@ -9462,41 +9845,56 @@ body.role-admin .admin-logs-table {
   white-space: nowrap;
 }
 
+/* Reusable semantic Event Type pills */
 .system-log-event-badge {
   display: inline-flex;
   align-items: center;
-  min-height: 25px;
-  padding: 4px 9px;
+  justify-content: center;
+  min-height: 26px;
+  padding: 4px 11px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
+.system-log-event-badge.maintenance {
+  border-color: #FED7AA;
+  background: #FFEDD5;
+  color: #9A3412;
+}
+
 .system-log-event-badge.resolved {
-  border-color: #FDE68A;
-  background: #FEF3C7;
-  color: #92400E;
+  border-color: #BBF7D0;
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.system-log-event-badge.detected {
+  border-color: #FECACA;
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.system-log-event-badge.notification {
+  border-color: #DDD6FE;
+  background: #EDE9FE;
+  color: #5B21B6;
 }
 
 .system-log-event-badge.dispatch {
   border-color: #BAE6FD;
   background: #E0F2FE;
-  color: #0369A1;
-}
-
-.system-log-event-badge.detected {
-  border-color: #FECDD3;
-  background: #FFE4E6;
-  color: #BE123C;
+  color: #075985;
 }
 
 .system-log-event-badge.warning {
-  border-color: #DDD6FE;
-  background: #F3E8FF;
-  color: #6D28D9;
+  border-color: #FDE68A;
+  background: #FEF3C7;
+  color: #92400E;
 }
 
 .system-log-event-badge.neutral {
@@ -9505,12 +9903,96 @@ body.role-admin .admin-logs-table {
   color: #475569;
 }
 
+/* Audit table layout & Notifications/History light-yellow header consistency */
 .admin-logs-table .data-table {
-  min-width: 680px;
+  width: 100%;
+  min-width: 720px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.admin-logs-table .data-table col.syslogs-col-time {
+  width: 215px;
+}
+
+.admin-logs-table .data-table col.syslogs-col-type {
+  width: 220px;
+}
+
+.admin-logs-table .data-table col.syslogs-col-detail {
+  width: auto;
+}
+
+.admin-logs-table .data-table thead th,
+body:is(.role-super, .role-admin) .admin-logs-table .data-table thead th {
+  padding: 14px 20px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #E3D9A8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-logs-table .data-table tbody td,
+body:is(.role-super, .role-admin) .admin-logs-table .data-table tbody td {
+  padding: 14px 20px;
+  border-bottom: 1px solid #EEF2F6;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.admin-logs-table .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-logs-table .data-table tbody tr:hover td {
+  background: #FAFBFD;
+}
+
+.admin-logs-table .data-table tbody td.syslogs-time-cell {
+  color: #475569;
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+  white-space: nowrap;
+}
+
+.admin-logs-table .data-table tbody td.syslogs-type-cell {
+  white-space: nowrap;
+}
+
+.admin-logs-table .data-table tbody td.syslogs-detail-cell {
+  color: #1E293B;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .admin-logs-table .data-table tbody tr[hidden] {
   display: none;
+}
+
+@media (max-width: 1179px) {
+  .system-log-filter-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .system-log-search-field {
+    grid-column: span 3;
+  }
+
+  .system-log-date-field {
+    grid-column: span 3;
+    order: 2;
+  }
+
+  .system-log-filter-field:not(.system-log-search-field):not(.system-log-date-field) {
+    grid-column: span 2;
+    order: 3;
+  }
 }
 
 @media (max-width: 768px) {
@@ -9520,30 +10002,36 @@ body.role-admin .admin-logs-table {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .system-log-filter-card {
-    padding: 16px 14px 12px;
+    padding: 16px 16px 12px;
   }
 
   .system-log-filter-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 681px) and (max-width: 1000px) {
-  .system-log-filter-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .system-log-search-field,
   .system-log-date-field {
+    grid-column: 1 / -1;
+    order: 0;
+  }
+
+  .system-log-filter-field:not(.system-log-search-field):not(.system-log-date-field) {
+    grid-column: span 1;
+    order: 0;
+  }
+
+  .system-log-filter-field:nth-child(4) {
     grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .system-log-filter-header {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
   }
 
   .system-log-filter-actions {
@@ -9555,23 +10043,32 @@ body.role-admin .admin-logs-table {
     flex: 1 1 0;
   }
 
+  .system-log-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .system-log-filter-field:not(.system-log-search-field):not(.system-log-date-field) {
+    grid-column: 1 / -1;
+  }
+
   .system-log-date-range {
-    gap: 5px;
+    gap: 6px;
   }
 
   .system-log-date-separator {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
   }
 }
 
 /* Scope: operational body role classes only; Super Admin retains its existing shared layout. */
-/* Operational role page rhythm: consistent surface spacing without changing page hooks. */
+/* Operational role page rhythm: unified spacing tokens matching Notifications reference. */
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-content-grid,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .dashboard-page,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-node-layout,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-users-layout,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .admin-logs-layout {
-  gap: 20px;
+  row-gap: var(--page-section-gap);
+  column-gap: var(--page-card-gap);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-content-grid > .card,
@@ -9864,9 +10361,27 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm
   box-shadow: none;
 }
 
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > div:last-child {
-  justify-content: flex-end;
-  margin-top: 18px !important;
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileForm > div:last-child,
+#profileModal .profile-modal-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 10px !important;
+  margin: 20px 0 0 !important;
+  padding-top: 16px;
+  border-top: 1px solid #E2E8F0;
+}
+
+#profileModal .profile-modal-actions > .btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-sizing: border-box;
 }
 
 @media (max-width: 960px) {
@@ -10216,18 +10731,18 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .us
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a {
   position: relative;
   flex: 0 0 auto;
-  z-index: 2;
-  border: 1px solid transparent;
-  border-radius: 999px;
+  z-index: 3;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
   color: rgba(241, 245, 249, 0.84);
   font-weight: 600;
+  text-shadow: 0 0 0 rgba(245, 166, 35, 0);
   white-space: nowrap;
   transition:
-    color 220ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    transform 150ms var(--ease-out);
+    color 280ms var(--nav-ease),
+    text-shadow 300ms var(--nav-ease),
+    opacity 240ms var(--nav-ease);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a .nav-icon,
@@ -10235,11 +10750,13 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active) .nav-icon {
   background-color: currentColor;
   color: currentColor;
+  filter: drop-shadow(0 0 0 rgba(245, 166, 35, 0));
   transform: none;
   transition:
-    background-color 220ms var(--ease-out),
-    color 220ms var(--ease-out),
-    opacity 180ms var(--ease-out);
+    background-color 280ms var(--nav-ease),
+    color 280ms var(--nav-ease),
+    filter 300ms var(--nav-ease),
+    opacity 240ms var(--nav-ease);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:hover .nav-icon,
@@ -10249,31 +10766,63 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
   transform: none;
 }
 
-/* Shared sliding yellow/gold pill for both hover and active states */
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator {
+/* Pure GPU-composited sliding underline indicators (translate3d + scaleX — zero layout reflow) */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator {
   position: absolute;
   z-index: 1;
   top: 0;
   left: 0;
-  width: var(--pill-w, 100px);
-  height: var(--pill-h, 40px);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--amber);
-  box-shadow: 0 2px 8px rgba(245, 166, 35, 0.24);
+  width: 100px;
+  height: var(--hover-h, 3px);
+  border: 0;
+  border-radius: 2px;
+  background: rgba(245, 166, 35, 0.88);
+  box-shadow: 0 0 8px rgba(245, 166, 35, 0.36);
   box-sizing: border-box;
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
-  transform-origin: center center;
-  will-change: transform, width;
+  transform: translate3d(var(--hover-x, 0px), var(--hover-y, 0px), 0) scaleX(var(--hover-sx, 0.72));
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
   transition:
-    transform 290ms var(--ease-out),
-    width 290ms var(--ease-out),
-    height 290ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out),
-    opacity 160ms var(--ease-out);
+    transform 420ms var(--nav-ease),
+    opacity 240ms var(--nav-ease);
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator.is-initializing {
+  transition: none !important;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator.is-visible {
+  opacity: 1;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator.is-pressed {
+  background: var(--amber);
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.48);
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: var(--pill-h, 3px);
+  border: 0;
+  border-radius: 2px;
+  background: var(--amber);
+  box-shadow: 0 0 9px rgba(245, 166, 35, 0.46);
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0) scaleX(var(--pill-sx, 0.72));
+  transform-origin: 0 50%;
+  view-transition-name: lumina-nav-active-underline;
+  will-change: transform, opacity;
+  transition:
+    transform 460ms var(--nav-ease),
+    opacity 240ms var(--nav-ease);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-initializing {
@@ -10281,60 +10830,89 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-pressed {
-  background: #E09418;
-  box-shadow: 0 1px 4px rgba(245, 166, 35, 0.2);
+  background: #E59819;
+  box-shadow: 0 0 6px rgba(245, 166, 35, 0.36);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a::before {
   display: none;
 }
 
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:hover,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
-  background: transparent;
-  color: #FFFFFF;
+/* Hovered/focused inactive nav links illuminate with brand yellow/gold text, icon, and subtle glow */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active).is-hover-target {
+  background: transparent !important;
+  color: var(--amber) !important;
+  text-shadow: 0 0 10px rgba(245, 166, 35, 0.34);
   transform: none;
   text-decoration: none;
 }
 
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):hover .nav-icon,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):focus-visible .nav-icon,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active).is-hover-target .nav-icon {
+  background-color: var(--amber) !important;
+  color: var(--amber) !important;
+  filter: drop-shadow(0 0 5px rgba(245, 166, 35, 0.42));
+}
+
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
-  outline: 2px solid rgba(245, 166, 35, 0.78);
+  outline: 2px solid rgba(245, 166, 35, 0.72);
   outline-offset: 2px;
 }
 
-/* Pre-JS active state matches the indicator seamlessly so first paint never flashes. */
+/* Pre-JS active state shows clean underline seamlessly so first paint never flashes a pill */
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links:not(.nav-pill-ready) a.active {
+  background: transparent !important;
+  color: var(--amber) !important;
+  text-shadow: 0 0 12px rgba(245, 166, 35, 0.38);
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links:not(.nav-pill-ready) a.active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
   background: var(--amber);
-  color: var(--navy-900);
+  box-shadow: 0 0 9px rgba(245, 166, 35, 0.46);
+  pointer-events: none;
 }
 
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active {
-  background: transparent;
-  color: rgba(241, 245, 249, 0.88);
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-ready a.active::after {
+  content: none;
+  display: none;
+}
+
+/* Persistent active nav item: transparent background, glowing yellow/gold text & icon */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active:hover,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active:focus-visible {
+  background: transparent !important;
+  color: var(--amber) !important;
+  text-shadow: 0 0 12px rgba(245, 166, 35, 0.38);
   font-weight: 600;
+  transform: none;
+  text-decoration: none;
 }
 
-/* Whichever nav item currently holds the yellow pill gets crisp dark-navy text. */
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.is-pill-target,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.is-pill-target:hover,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.is-pill-target:focus-visible {
-  background: transparent;
-  color: var(--navy-900);
-  font-weight: 600;
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active .nav-icon,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active:hover .nav-icon,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active:focus-visible .nav-icon {
+  background-color: var(--amber) !important;
+  color: var(--amber) !important;
+  filter: drop-shadow(0 0 5px rgba(245, 166, 35, 0.46));
 }
 
-/* Subtle active indicator on current page while the yellow pill is temporarily previewing another item. */
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-ready a.active:not(.is-pill-target) {
-  color: #FCD34D;
-}
-
-/* Keep destination text readable on dark navy while the pill glides in across pages. */
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-gliding a.is-pill-target {
-  color: rgba(241, 245, 249, 0.92);
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-gliding a.active {
+  color: var(--amber) !important;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:active {
-  transform: scale(0.98);
+  transform: none;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile,
@@ -10478,67 +11056,100 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .nav-menu-to
   }
 }
 
-/* Render existing secondary modal actions as top-right close controls without new hooks. */
+/* Render existing secondary modal actions as standardized upper-right close (X) controls. */
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card {
   position: relative;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child {
-  position: absolute;
-  z-index: 1;
+  position: absolute !important;
+  z-index: 2;
   top: 16px;
   right: 16px;
-  display: grid;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   min-width: 36px;
   height: 36px;
   min-height: 36px;
-  place-items: center;
+  margin: 0;
   padding: 0;
-  border: 1px solid transparent;
+  border: 0 !important;
   border-radius: 8px;
-  background: transparent;
-  color: transparent;
-  font-size: 0;
-  box-shadow: none;
-  transition:
-    background-color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
+  background-color: var(--close-btn-bg) !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+  transition: background-color 200ms ease-in-out;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child::before,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child::before {
-  color: #64748B;
-  content: "×";
-  font: 400 1.65rem/1 var(--font-ui);
-  transition: color var(--duration-base) var(--ease-standard);
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  background-color: var(--close-btn-color);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") no-repeat center / contain;
+  pointer-events: none;
+  transition: background-color 200ms ease-in-out;
+}
+
+/* Exclude these X close controls from global button glass shine */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child::after,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child::after {
+  content: none !important;
+  display: none !important;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:focus-visible,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:focus-visible {
-  border-color: #E2E8F0;
-  background: #F8FAFC;
-  color: transparent;
-  box-shadow: none;
-  transform: none;
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover {
+  background-color: var(--close-btn-hover-bg) !important;
+  color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover::before,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:focus-visible::before,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover::before,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:focus-visible::before {
-  color: #0F172A;
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover::before {
+  background-color: var(--close-btn-hover-color) !important;
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:active,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:active {
-  background: #F1F5F9;
-  color: transparent;
-  transform: scale(0.95);
+  background-color: var(--close-btn-active-bg) !important;
+  color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:active::before,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:active::before {
+  background-color: var(--close-btn-active-color) !important;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:focus-visible,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:focus-visible {
+  outline: 2px solid rgba(184, 59, 59, 0.58);
+  outline-offset: 2px;
+  color: transparent !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child::before,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child::before {
+    transition: none !important;
+  }
 }
 
 @media (max-width: 540px) {
@@ -11044,59 +11655,10 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
 
 #nodeDetailView #closeDetailBtn.close-detail {
   flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  min-height: 26px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.92) !important;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    transform 120ms var(--ease-out);
-}
-
-#nodeDetailView #closeDetailBtn.close-detail:hover {
-  background: rgba(239, 68, 68, 0.24);
-  border-color: rgba(248, 113, 113, 0.55);
-  color: #FEE2E2 !important;
-}
-
-#nodeDetailView.status-faulty #closeDetailBtn.close-detail:hover {
-  background: rgba(127, 29, 29, 0.55);
-  border-color: rgba(254, 202, 202, 0.58);
-  color: #FFFFFF !important;
-}
-
-#nodeDetailView #closeDetailBtn.close-detail:active {
-  background: rgba(220, 38, 38, 0.38);
-  border-color: rgba(252, 165, 165, 0.65);
-  color: #FFFFFF !important;
-  transform: scale(0.93);
-}
-
-#nodeDetailView.status-faulty #closeDetailBtn.close-detail:active {
-  background: rgba(99, 20, 20, 0.72);
-  border-color: rgba(254, 202, 202, 0.7);
-  color: #FFFFFF !important;
-  transform: scale(0.93);
-}
-
-#nodeDetailView #closeDetailBtn.close-detail:focus-visible {
-  outline: 2px solid #F1C40F;
-  outline-offset: 2px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
 }
 
 /* 2. Scrollable Content Area (Sensors + Info Table) */
@@ -11341,8 +11903,8 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
   background: #0F172A !important;
   color: #FFFFFF !important;
   transition:
-    background-color 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
+    background-color 210ms var(--ease-out),
+    border-color 210ms var(--ease-out),
     box-shadow 220ms var(--ease-out),
     transform 160ms var(--ease-out);
 }
@@ -11358,54 +11920,11 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
   opacity: 1;
 }
 
-#nodeDetailView > .node-detail-actions > .btn-locate::after {
-  content: "";
-  display: block;
-  position: absolute;
-  top: -35%;
-  bottom: -35%;
-  left: -65%;
-  width: 48%;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(
-    108deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.06) 28%,
-    rgba(255, 255, 255, 0.24) 50%,
-    rgba(255, 255, 255, 0.06) 72%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transform: translate3d(0, 0, 0) skewX(-22deg);
-  opacity: 0;
-}
-
-@keyframes locateGlassShine {
-  0% {
-    opacity: 0;
-    transform: translate3d(0%, 0, 0) skewX(-22deg);
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 0.92;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(420%, 0, 0) skewX(-22deg);
-  }
-}
-
 #nodeDetailView > .node-detail-actions > .btn-locate:hover:not(:disabled) {
-  background: #17253D !important;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+  background: #1C2C46 !important;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.2);
   transform: translateY(-1px);
   filter: none;
-}
-
-#nodeDetailView > .node-detail-actions > .btn-locate:hover:not(:disabled)::after {
-  animation: locateGlassShine 520ms var(--ease-out) 1 forwards;
 }
 
 #nodeDetailView > .node-detail-actions > .btn-locate:active:not(:disabled) {
@@ -11520,31 +12039,42 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
 }
 
 /* ============================================================
-   SUPER ADMINISTRATOR LOGIN — Back Navigation
+   SUPER ADMINISTRATOR LOGIN — Page-Level Top-Right Back Navigation
    ============================================================ */
 .auth-back-nav {
+  position: fixed;
+  top: 28px;
+  right: 28px;
+  z-index: 40;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  margin: 0 0 12px;
+  margin: 0;
+}
+
+.auth-back-btn,
+.auth-back-btn:hover,
+.auth-back-btn:active,
+.auth-back-btn:focus-visible {
+  text-decoration: none !important;
 }
 
 .auth-back-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  min-height: 36px;
+  min-height: 38px;
   margin: 0;
-  padding: 6px 12px 6px 10px;
-  border: 1px solid transparent;
+  padding: 7px 14px 7px 11px;
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-xs);
-  background: transparent;
-  color: #475569;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy-900);
   font-family: var(--font-ui);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  line-height: 1.25;
-  text-decoration: none;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--duration-base) var(--ease-standard),
@@ -11555,6 +12085,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
 }
 
 .auth-back-btn .auth-back-icon {
+  display: block;
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
@@ -11565,11 +12096,11 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
 
 .auth-back-btn:hover {
   background: rgba(245, 166, 35, 0.16);
-  border-color: rgba(245, 166, 35, 0.42);
+  border-color: rgba(245, 166, 35, 0.44);
   color: var(--navy-900);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 4px 12px rgba(245, 166, 35, 0.16);
+    0 3px 10px rgba(245, 166, 35, 0.14);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -11583,7 +12114,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
   background: rgba(245, 166, 35, 0.24);
   border-color: rgba(245, 166, 35, 0.56);
   color: var(--navy-900);
-  box-shadow: inset 0 1px 2px rgba(196, 132, 28, 0.16);
+  box-shadow: inset 0 1px 2px rgba(196, 132, 28, 0.14);
   transform: translateY(1px);
 }
 
@@ -11596,17 +12127,28 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
   outline: 2px solid var(--amber);
   outline-offset: 2px;
   background: rgba(245, 166, 35, 0.12);
-  border-color: rgba(245, 166, 35, 0.35);
+  border-color: rgba(245, 166, 35, 0.38);
   color: var(--navy-900);
 }
 
 @media (max-width: 860px) {
   .auth-back-nav {
-    margin-bottom: 10px;
+    top: 20px;
+    right: 20px;
   }
 
   .auth-back-btn {
     min-height: 40px;
+  }
+
+  body:has(> .auth-back-nav) .auth-form-wrap {
+    padding-top: 76px;
+  }
+}
+
+@media (max-height: 680px) {
+  body:has(> .auth-back-nav) .auth-form-wrap {
+    padding-top: 76px;
   }
 }
 
@@ -11744,17 +12286,33 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell >
   animation: none;
 }
 
+::view-transition-group(lumina-nav-active-underline) {
+  z-index: 25;
+  animation-duration: 460ms;
+  animation-timing-function: var(--nav-ease);
+}
+
+::view-transition-old(lumina-nav-active-underline) {
+  display: none;
+}
+
+::view-transition-new(lumina-nav-active-underline) {
+  animation: none;
+  width: 100%;
+  height: 100%;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 140ms;
+  animation-duration: 160ms;
 }
 
 ::view-transition-old(lumina-page-content) {
-  animation: 140ms var(--ease-out) both luminaPageFadeOut;
+  animation: 150ms var(--nav-ease) both luminaPageFadeOut;
 }
 
 ::view-transition-new(lumina-page-content) {
-  animation: 210ms var(--ease-out) both luminaPageFadeIn;
+  animation: 240ms var(--nav-ease) both luminaPageFadeIn;
 }
 
 /* Fallback subtle content entrance for browsers without cross-document View Transitions */
@@ -11772,8 +12330,1674 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell >
   }
 
   body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator,
   body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a,
   body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a .nav-icon {
     transition: none !important;
+  }
+}
+
+/* ============================================================
+   GLOBAL BUTTON HOVER TONES & THIN SLANTED GLASS REFLECTION
+   ============================================================ */
+@keyframes luminaThinGlassReflection {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(-50% - 28px), 0, 0) skewX(-24deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(50% + 28px), 0, 0) skewX(-24deg);
+  }
+}
+
+/* Shared thin, sharp slanted reflection layer across all primary/secondary action buttons */
+:is(
+  .btn,
+  #configBtn,
+  #addNodeBtn,
+  #exportBtn,
+  .admin-action-btn,
+  .admin-quick-link,
+  .admin-back-link,
+  .btn-locate,
+  .btn-resolve-fault,
+  .fault-banner .btn-view,
+  .fault-banner .btn-resolve,
+  .notif-view-btn,
+  .history-clear-btn,
+  .history-resolve-btn,
+  .export-download,
+  .export-cancel,
+  .system-log-apply,
+  .system-log-clear-all,
+  .logout-btn
+) {
+  --glass-sheen-edge: rgba(255, 255, 255, 0.25);
+  --glass-sheen-core: rgba(255, 255, 255, 0.66);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+:is(
+  .btn,
+  #configBtn,
+  #addNodeBtn,
+  #exportBtn,
+  .admin-action-btn,
+  .admin-quick-link,
+  .admin-back-link,
+  .btn-locate,
+  .btn-resolve-fault,
+  .fault-banner .btn-view,
+  .fault-banner .btn-resolve,
+  .notif-view-btn,
+  .history-clear-btn,
+  .history-resolve-btn,
+  .export-download,
+  .export-cancel,
+  .system-log-apply,
+  .system-log-clear-all,
+  .logout-btn
+)::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  /* Crisp 10px glass streak with a sharp 2px bright specular core (zero blur) */
+  background: linear-gradient(
+    90deg,
+    transparent calc(50% - 5px),
+    var(--glass-sheen-edge) calc(50% - 5px),
+    var(--glass-sheen-edge) calc(50% - 1px),
+    var(--glass-sheen-core) calc(50% - 1px),
+    var(--glass-sheen-core) calc(50% + 1px),
+    var(--glass-sheen-edge) calc(50% + 1px),
+    var(--glass-sheen-edge) calc(50% + 5px),
+    transparent calc(50% + 5px)
+  );
+  transform: translate3d(calc(-50% - 28px), 0, 0) skewX(-24deg);
+  will-change: transform, opacity;
+}
+
+:is(
+  .btn,
+  #configBtn,
+  #addNodeBtn,
+  #exportBtn,
+  .admin-action-btn,
+  .admin-quick-link,
+  .admin-back-link,
+  .btn-locate,
+  .btn-resolve-fault,
+  .fault-banner .btn-view,
+  .fault-banner .btn-resolve,
+  .notif-view-btn,
+  .history-clear-btn,
+  .history-resolve-btn,
+  .export-download,
+  .export-cancel,
+  .system-log-apply,
+  .system-log-clear-all,
+  .logout-btn
+):hover:not(:disabled)::after {
+  animation: luminaThinGlassReflection 540ms var(--ease-out) 1 forwards;
+}
+
+/* 1. Dark buttons -> subtly lighter shade on hover */
+.btn:not(.btn-amber):not(.btn-secondary):not(.btn-danger):hover:not(:disabled),
+.export-download:hover:not(:disabled),
+body:is(.role-super, .role-admin) :is(.admin-logs-header, .admin-users-header) > .admin-back-link:hover {
+  background-color: #273D66;
+  border-color: #273D66;
+}
+
+/* 2. Amber / gold buttons -> tonal warmth + crisp luminous reflection */
+.btn-amber,
+.system-log-apply,
+#addNodeBtn,
+#exportBtn,
+#nodeDetailView > .node-detail-actions > .btn-resolve-fault,
+.fault-banner .btn-resolve {
+  --glass-sheen-edge: rgba(255, 255, 255, 0.30);
+  --glass-sheen-core: rgba(255, 255, 255, 0.72);
+}
+
+.btn-amber:hover:not(:disabled),
+.system-log-apply:hover:not(:disabled) {
+  background-color: #E59819;
+  border-color: #E59819;
+  color: var(--navy-900);
+}
+
+#nodeDetailView > .node-detail-actions > .btn-resolve-fault:hover:not(:disabled) {
+  background: #E4B609 !important;
+}
+
+/* 3. Gray & light-colored buttons -> slightly darker shade so reflection pops cleanly */
+.btn-secondary,
+#configBtn,
+.admin-quick-link,
+.notif-view-btn,
+.history-clear-btn,
+.export-cancel,
+.system-log-clear-all {
+  --glass-sheen-edge: rgba(255, 255, 255, 0.32);
+  --glass-sheen-core: rgba(255, 255, 255, 0.78);
+}
+
+.admin-quick-link:hover,
+.admin-quick-link:focus-visible {
+  background-color: #FEF3C7;
+  border-color: var(--amber);
+  color: var(--navy-900);
+}
+
+.btn-secondary:hover:not(:disabled),
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .btn-secondary:hover:not(:disabled) {
+  background-color: #E2E8F0;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+
+.notif-view-btn:hover:not(:disabled) {
+  background-color: #CBD5E1;
+  border-color: #94A3B8;
+  color: var(--navy-900);
+}
+
+.history-clear-btn:hover:not(:disabled),
+.export-cancel:hover:not(:disabled),
+.system-log-clear-all:hover:not(:disabled) {
+  background-color: #E2E8F0;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+
+/* 4. Danger / red & resolve colored buttons -> subtle tonal shift */
+.btn-danger:hover:not(:disabled) {
+  background-color: #DC2626;
+}
+
+.history-resolve-btn:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+/* 5. Outline / dark-surface logout button -> subtle tint + subtle crisp reflection */
+.logout-btn {
+  --glass-sheen-edge: rgba(255, 255, 255, 0.22);
+  --glass-sheen-core: rgba(255, 255, 255, 0.6);
+}
+
+/* Modal upper-right X close buttons use standardized neutral/red states (not gray button hover) */
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .btn,
+    #configBtn,
+    #addNodeBtn,
+    #exportBtn,
+    .admin-action-btn,
+    .admin-quick-link,
+    .admin-back-link,
+    .btn-locate,
+    .btn-resolve-fault,
+    .fault-banner .btn-view,
+    .fault-banner .btn-resolve,
+    .notif-view-btn,
+    .history-clear-btn,
+    .history-resolve-btn,
+    .export-download,
+    .export-cancel,
+    .system-log-apply,
+    .system-log-clear-all,
+    .logout-btn
+  ):hover:not(:disabled)::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* ============================================================
+   GLOBAL CLOSE (X) BUTTON STANDARDIZATION & TOAST NOTIFICATIONS
+   States: Default (#F0F2F5 / #667085) -> Hover (#F5E2E2 / #B83B3B)
+           -> Pressed (#E8C5C5 / #A32222), zero movement or scaling
+   ============================================================ */
+:is(
+  .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+  #nodeDetailView #closeDetailBtn.close-detail,
+  #nodeDetailView.status-active #closeDetailBtn.close-detail,
+  #nodeDetailView.status-faulty #closeDetailBtn.close-detail,
+  #nodeDetailView.status-offline #closeDetailBtn.close-detail,
+  .lumina-toast-close,
+  .system-log-search-clear,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 8px;
+  background-color: var(--close-btn-bg) !important;
+  color: var(--close-btn-color) !important;
+  line-height: 1;
+  box-sizing: border-box;
+  box-shadow: none !important;
+  cursor: pointer;
+  transform: none;
+  transition:
+    background-color 200ms ease-in-out,
+    color 200ms ease-in-out;
+}
+
+/* Exclude all close buttons from global glass shine animations */
+:is(
+  .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+  #nodeDetailView #closeDetailBtn.close-detail,
+  .lumina-toast-close,
+  .system-log-search-clear,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+)::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Standard modal close button proportions (36 x 36px, 16 x 16px icon) */
+:is(
+  .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close
+) {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* Compact component contexts (Node Detail panel & Toast notifications: 32 x 32px) */
+#nodeDetailView #closeDetailBtn.close-detail,
+.lumina-toast-close {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* Inline input & map popup compact contexts (28 x 28px) */
+.system-log-search-clear,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+.close-x-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.system-log-search-clear .close-x-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Standardized upper-right placement on Leaflet map popups (10px inset) */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button {
+  position: absolute;
+  top: 10px !important;
+  right: 10px !important;
+  font-size: 0;
+  line-height: 0;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Standardized Hover State (#F5E2E2 bg, #B83B3B icon, zero shift) */
+:is(
+  .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+  #nodeDetailView #closeDetailBtn.close-detail,
+  #nodeDetailView.status-active #closeDetailBtn.close-detail,
+  #nodeDetailView.status-faulty #closeDetailBtn.close-detail,
+  #nodeDetailView.status-offline #closeDetailBtn.close-detail,
+  .lumina-toast-close,
+  .system-log-search-clear,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+):hover {
+  background-color: var(--close-btn-hover-bg) !important;
+  color: var(--close-btn-hover-color) !important;
+  transform: none !important;
+}
+
+/* Standardized Pressed State (#E8C5C5 bg, #A32222 icon, zero scaling or shift) */
+:is(
+  .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+  #nodeDetailView #closeDetailBtn.close-detail,
+  #nodeDetailView.status-active #closeDetailBtn.close-detail,
+  #nodeDetailView.status-faulty #closeDetailBtn.close-detail,
+  #nodeDetailView.status-offline #closeDetailBtn.close-detail,
+  .lumina-toast-close,
+  .system-log-search-clear,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+):active {
+  background-color: var(--close-btn-active-bg) !important;
+  color: var(--close-btn-active-color) !important;
+  transform: none !important;
+}
+
+/* Keep hidden search-clear button hidden even when shared inline-flex rule applies */
+.system-log-search-clear[hidden] {
+  display: none !important;
+}
+
+:is(
+  .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .profile-modal-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+  #nodeDetailView #closeDetailBtn.close-detail,
+  .lumina-toast-close,
+  .system-log-search-clear,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+):focus-visible {
+  outline: 2px solid rgba(184, 59, 59, 0.58);
+  outline-offset: 2px;
+}
+
+/* Upper-right floating toast stack — soft tinted semantic design system */
+.lumina-toast-stack {
+  position: fixed;
+  top: 84px;
+  right: 20px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  width: min(392px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.lumina-toast-stack .lumina-toast {
+  --toast-bg: #ECFDF5;
+  --toast-border: #A7F3D0;
+  --toast-icon-bg: #D1FAE5;
+  --toast-icon-color: #16A34A;
+  --toast-title-color: #14532D;
+  --toast-message-color: #166534;
+  --toast-close-color: #4D7C5F;
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 52px 13px 14px;
+  border: 1px solid var(--toast-border);
+  border-radius: 14px;
+  background: var(--toast-bg);
+  color: var(--toast-title-color);
+  font-family: var(--font-ui, sans-serif);
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  pointer-events: auto;
+  animation: luminaToastSlideIn 280ms var(--ease-out) both;
+}
+
+.lumina-toast-stack .lumina-toast.is-success {
+  --toast-bg: #ECFDF5;
+  --toast-border: #A7F3D0;
+  --toast-icon-bg: #D1FAE5;
+  --toast-icon-color: #16A34A;
+  --toast-title-color: #14532D;
+  --toast-message-color: #166534;
+  --toast-close-color: #4D7C5F;
+}
+
+.lumina-toast-stack .lumina-toast.is-info {
+  --toast-bg: #EFF6FF;
+  --toast-border: #BFDBFE;
+  --toast-icon-bg: #DBEAFE;
+  --toast-icon-color: #2563EB;
+  --toast-title-color: #1E3A8A;
+  --toast-message-color: #1E40AF;
+  --toast-close-color: #4E6BA8;
+}
+
+.lumina-toast-stack .lumina-toast.is-warning {
+  --toast-bg: #FFFBEB;
+  --toast-border: #FDE68A;
+  --toast-icon-bg: #FEF3C7;
+  --toast-icon-color: #D97706;
+  --toast-title-color: #78350F;
+  --toast-message-color: #92400E;
+  --toast-close-color: #9A6B2F;
+}
+
+.lumina-toast-stack .lumina-toast.is-error {
+  --toast-bg: #FEF2F2;
+  --toast-border: #FECACA;
+  --toast-icon-bg: #FEE2E2;
+  --toast-icon-color: #DC2626;
+  --toast-title-color: #7F1D1D;
+  --toast-message-color: #991B1B;
+  --toast-close-color: #9F4A4A;
+}
+
+.lumina-toast-stack .lumina-toast.is-neutral {
+  --toast-bg: #F8FAFC;
+  --toast-border: #E2E8F0;
+  --toast-icon-bg: #E2E8F0;
+  --toast-icon-color: #475569;
+  --toast-title-color: #0F172A;
+  --toast-message-color: #475569;
+  --toast-close-color: #64748B;
+}
+
+.lumina-toast-stack .lumina-toast.is-leaving {
+  animation: luminaToastSlideOut 200ms var(--ease-standard) forwards;
+}
+
+.lumina-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--toast-icon-bg);
+  color: var(--toast-icon-color);
+  flex: 0 0 36px;
+}
+
+.lumina-toast-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.lumina-toast-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+}
+
+.lumina-toast-title {
+  margin: 0;
+  color: var(--toast-title-color);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.lumina-toast-message {
+  margin: 0;
+  color: var(--toast-message-color);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.lumina-toast-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+@keyframes luminaToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes luminaToastSlideOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0) scale(0.98);
+  }
+}
+
+@media (max-width: 640px) {
+  .lumina-toast-stack {
+    top: 76px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumina-toast-stack .lumina-toast,
+  .lumina-toast-stack .lumina-toast.is-leaving {
+    animation: none !important;
+  }
+
+  :is(
+    .modal-close,
+    .system-log-search-clear,
+    .lumina-toast-close,
+    body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+  ) {
+    transition: none !important;
+  }
+
+  :is(
+    .modal-close,
+    .system-log-search-clear,
+    .lumina-toast-close,
+    body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .leaflet-popup-close-button
+  ):active {
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+   GLOBAL PAGE HEADER & CONTENT SPACING CONSISTENCY
+   Reference standard: Notifications & GSM Alerts page
+   ============================================================ */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-wrap {
+  max-width: var(--page-max-width);
+  padding: var(--page-padding-y) var(--page-padding-x);
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header.page-header-card {
+  margin: 0 0 var(--page-section-gap);
+  padding: var(--page-header-padding-y) var(--page-header-padding-x);
+}
+
+/* Grid-based page layouts rely solely on grid row-gap (no doubled header margin-bottom). */
+:is(.energy-page, .admin-node-layout, .admin-users-layout, .admin-logs-layout),
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) :is(.energy-page, .admin-node-layout, .admin-users-layout, .admin-logs-layout) {
+  row-gap: var(--page-section-gap);
+  column-gap: var(--page-card-gap);
+}
+
+:is(.energy-page, .admin-node-layout, .admin-users-layout, .admin-logs-layout) > .page-header.page-header-card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) :is(.energy-page, .admin-node-layout, .admin-users-layout, .admin-logs-layout) > .page-header.page-header-card {
+  margin: 0;
+}
+
+/* Energy page: eliminate inherited .kpi-row vertical/mobile padding and normalize card spacing. */
+.energy-page > .energy-kpi-row,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-page > .energy-kpi-row {
+  padding: 0;
+  margin: 0;
+  gap: var(--page-card-gap);
+}
+
+.energy-page .energy-kpi-row .kpi-card {
+  min-height: 0;
+  justify-content: center;
+  padding: 18px 20px;
+}
+
+.energy-page > .energy-section-card {
+  margin: 0;
+}
+
+/* Energy Detailed Breakdown table — match Notifications/History/Reports light-yellow header */
+.energy-page .energy-breakdown-card .energy-card-header {
+  padding: 16px 20px;
+}
+
+.energy-page .energy-breakdown-card .energy-card-body.energy-table-wrap {
+  padding: 0;
+  min-height: 0;
+}
+
+.energy-page .energy-breakdown-card .data-table {
+  width: 100%;
+  min-width: 660px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.energy-page .energy-breakdown-card .data-table col.energy-col-node {
+  width: 12%;
+}
+
+.energy-page .energy-breakdown-card .data-table col.energy-col-location {
+  width: 27%;
+}
+
+.energy-page .energy-breakdown-card .data-table col.energy-col-status {
+  width: 15%;
+}
+
+.energy-page .energy-breakdown-card .data-table col.energy-col-power {
+  width: 15%;
+}
+
+.energy-page .energy-breakdown-card .data-table col.energy-col-energy {
+  width: 15.5%;
+}
+
+.energy-page .energy-breakdown-card .data-table col.energy-col-cost {
+  width: 15.5%;
+}
+
+.energy-page .energy-breakdown-card .data-table thead th,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-page .energy-breakdown-card .data-table thead th {
+  padding: 14px 12px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #E3D9A8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.energy-page .energy-breakdown-card .data-table tbody td,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-page .energy-breakdown-card .data-table tbody td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #EEF2F6;
+  vertical-align: middle;
+}
+
+.energy-page .energy-breakdown-card .data-table thead th:first-child,
+.energy-page .energy-breakdown-card .data-table tbody td:first-child {
+  padding-left: 20px;
+}
+
+.energy-page .energy-breakdown-card .data-table thead th:last-child,
+.energy-page .energy-breakdown-card .data-table tbody td:last-child {
+  padding-right: 20px;
+}
+
+.energy-page .energy-breakdown-card .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.energy-page .energy-breakdown-card .data-table tbody tr:hover td {
+  background: #FAFBFD;
+}
+
+/* Admin pages: ensure uniform section rhythm and right-aligned action bar without utility-margin drift. */
+.admin-node-layout > .admin-table-card,
+.admin-node-layout > .admin-bottom-actions,
+.admin-users-layout > .admin-users-actions,
+.admin-users-layout > .admin-users-table,
+.admin-logs-layout > .admin-logs-table {
+  margin: 0;
+}
+
+/* Registered Monitoring Nodes table — match Notifications/History/Reports light-yellow header */
+.admin-node-layout > .admin-table-card,
+body:is(.role-super, .role-admin) .admin-node-layout > .admin-table-card {
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+
+.admin-node-layout .admin-card-header h3 {
+  margin: 0;
+}
+
+.admin-node-layout .admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-node-layout .admin-table-card .data-table {
+  width: 100%;
+  min-width: 960px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-id {
+  width: 10%;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-pole {
+  width: 10%;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-location {
+  width: 26.5%;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-coords {
+  width: 18.5%;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-date {
+  width: 16%;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-status {
+  width: 10.5%;
+}
+
+.admin-node-layout .admin-table-card .data-table col.nodes-col-action {
+  width: 8.5%;
+}
+
+.admin-node-layout .admin-table-card .data-table thead th,
+body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-table thead th {
+  padding: 14px 20px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #E3D9A8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-node-layout .admin-table-card .data-table tbody td,
+body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-table tbody td {
+  padding: 14px 20px;
+  border-bottom: 1px solid #EEF2F6;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(1),
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(2),
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(4),
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(5),
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(6),
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(7) {
+  white-space: nowrap;
+}
+
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(4),
+.admin-node-layout .admin-table-card .data-table tbody td:nth-child(5) {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-node-layout .admin-table-card .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-node-layout .admin-table-card .data-table tbody tr:hover td {
+  background: #FAFBFD;
+}
+
+.admin-users-layout > .admin-users-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Reports page: match Notifications 18px section rhythm and 16px card gutter. */
+.reports-page .reports-grid {
+  gap: var(--page-card-gap);
+  margin-bottom: var(--page-section-gap);
+}
+
+.reports-page > .reports-records-card,
+.reports-page > .card {
+  margin-top: 0;
+  margin-bottom: var(--page-section-gap);
+}
+
+.reports-page .reports-pagination {
+  margin-top: 0;
+}
+
+/* Notifications & Maintenance shared token alignment. */
+.notification-page .notification-summary-grid {
+  gap: var(--page-card-gap);
+  margin-bottom: var(--page-section-gap);
+}
+
+.maintenance-content-grid {
+  row-gap: var(--page-section-gap);
+  column-gap: var(--page-card-gap);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-header-padding-y: 14px;
+    --page-header-padding-x: 16px;
+  }
+
+  .energy-page > .energy-kpi-row,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .energy-page > .energy-kpi-row {
+    padding: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --page-padding-y: 18px;
+    --page-padding-x: 14px;
+    --page-card-gap: 12px;
+  }
+}
+
+/* ============================================================
+   REPORTS PAGE — CARD LAYOUT, CONTRAST & SPACING REFINEMENT
+   ============================================================ */
+.reports-page .reports-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(240px, 0.88fr);
+  align-items: stretch;
+  gap: var(--page-card-gap);
+  margin: 0 0 var(--page-section-gap);
+}
+
+.reports-page .report-card {
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+
+.reports-page .reports-chart-card,
+.reports-page .reports-fault-card {
+  display: flex !important;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.reports-page .reports-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 12px 20px;
+  background: var(--navy-900);
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.reports-page .reports-card-header h3 {
+  margin: 0;
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  line-height: 1.35;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Column 1: Monthly Comparison Chart */
+.reports-page .reports-chart-card .reports-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 18px 20px;
+}
+
+.reports-page .reports-chart-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 244px;
+  height: 260px !important;
+}
+
+/* Column 2: Fault Summary balanced vertical distribution */
+.reports-page .reports-fault-card .reports-card-body,
+.reports-page .reports-fault-card .reports-fault-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  justify-content: space-between;
+  gap: 14px !important;
+  padding: 20px;
+}
+
+.reports-page .reports-fault-card .fault-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 68px;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.reports-page .reports-fault-card .fault-summary-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  opacity: 1;
+  color: currentColor;
+  background-color: currentColor;
+  -webkit-mask-size: 22px;
+  mask-size: 22px;
+  font-size: 0;
+}
+
+.reports-page .reports-fault-card .fault-summary-value {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Column 3: Energy KPI Cards */
+.reports-page .reports-metrics-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-card-gap);
+  margin: 0;
+  min-width: 0;
+}
+
+.reports-page .reports-metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 98px;
+  margin: 0;
+  padding: 16px 20px !important;
+}
+
+.reports-page .reports-metric-card > .reports-metric-title,
+.reports-page .reports-metric-card > div:first-child {
+  margin: 0;
+  color: var(--navy-900) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.reports-page .reports-metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.reports-page .reports-metric-card .energy-stat-icon {
+  width: 36px !important;
+  height: 36px !important;
+  flex-shrink: 0;
+  opacity: 1;
+  color: var(--amber) !important;
+  background-color: var(--amber) !important;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 28px;
+  mask-size: 28px;
+  font-size: 0;
+}
+
+.reports-page .reports-metric-value-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.reports-page .reports-metric-card .reports-metric-value,
+.reports-page .reports-metric-card #statTotalKwh,
+.reports-page .reports-metric-card #statMonthlyCost,
+.reports-page .reports-metric-card #statAvgNode {
+  font-family: var(--font-mono);
+  font-size: 1.7rem !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.reports-page .reports-metric-card .reports-metric-unit {
+  font-size: 0.85rem !important;
+  font-weight: 500;
+  color: var(--gray-500);
+}
+
+/* Report Records table — match Notifications, History & Account Management light-yellow header */
+.reports-page .reports-records-card,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .reports-page .reports-records-card {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+
+.reports-page .reports-records-card > div:first-child {
+  padding: 16px 20px;
+  margin-bottom: 0 !important;
+  border-bottom: 1px solid #E2E8F0;
+  background: var(--white);
+}
+
+.reports-page .reports-records-card > div:first-child h3 {
+  color: var(--navy-900);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.reports-page .reports-records-card .data-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.reports-page .reports-records-card .data-table thead th,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .reports-page .reports-records-card .data-table thead th {
+  padding: 14px 20px;
+  background: var(--amber-light);
+  color: var(--navy-900);
+  border-bottom: 1px solid #E3D9A8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.reports-page .reports-records-card .data-table tbody td,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .reports-page .reports-records-card .data-table tbody td {
+  padding: 14px 20px;
+  border-bottom: 1px solid #EEF2F6;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.reports-page .reports-records-card .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.reports-page .reports-records-card .data-table tbody tr:hover td {
+  background: #FAFBFD;
+}
+
+/* Report Records category pills — semantic color coding matching System Logs & Account Management */
+.report-category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.report-category-pill.category-energy {
+  border-color: #FDE68A;
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.report-category-pill.category-telemetry {
+  border-color: #BFDBFE;
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.report-category-pill.category-faults {
+  border-color: #FECACA;
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.report-category-pill.category-maintenance {
+  border-color: #FED7AA;
+  background: #FFEDD5;
+  color: #9A3412;
+}
+
+.report-category-pill.category-notification {
+  border-color: #DDD6FE;
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.report-category-pill.category-default {
+  border-color: #CBD5E1;
+  background: #F1F5F9;
+  color: #475569;
+}
+
+@media (max-width: 1100px) {
+  .reports-page .reports-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reports-page .reports-chart-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .reports-page .reports-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reports-page .reports-chart-card {
+    grid-column: auto;
+  }
+
+  .reports-page .reports-card-header {
+    min-height: 52px;
+    padding: 12px 16px;
+  }
+
+  .reports-page .reports-chart-wrap {
+    min-height: 220px;
+    height: 230px !important;
+  }
+
+  .reports-page .reports-fault-card .reports-card-body,
+  .reports-page .reports-fault-card .reports-fault-list {
+    padding: 16px;
+    gap: 12px !important;
+  }
+}
+
+/* ============================================================
+   FILTER & EXPORT REPORT MODAL — PREMIUM ENTERPRISE REFINEMENT
+   ============================================================ */
+.export-modal {
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.48);
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card.export-dialog,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog,
+.export-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(100vw - 24px), 488px) !important;
+  max-width: min(calc(100vw - 24px), 488px) !important;
+  max-height: min(calc(100dvh - 32px), 680px);
+  padding: 0 !important;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Header with centered title and close button anchored at true upper-right corner (16px inset) */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header,
+.export-dialog-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 22px 64px 18px;
+  border-bottom: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header h2,
+.export-dialog-header h2 {
+  margin: 0;
+  color: var(--navy-900);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+.export-dialog-header .modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  transform: none;
+}
+
+/* My Profile modal: sticky edge-to-edge header with matching 16px upper-right close placement */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal > .card,
+#profileModal > .card {
+  position: relative;
+  padding: 0 !important;
+  overflow-y: auto;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal .profile-modal-header,
+#profileModal .profile-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+  padding: 22px 64px 18px;
+  border-bottom: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal .profile-modal-header h2,
+#profileModal .profile-modal-header h2 {
+  margin: 0;
+  color: var(--navy-900);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal .profile-modal-header .modal-close,
+#profileModal .profile-modal-header .modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  transform: none;
+}
+
+#profileModal .profile-modal-avatar-wrap {
+  margin: 18px 24px 16px;
+}
+
+#profileModal .profile-modal-msg {
+  margin: 0 24px 12px;
+}
+
+#profileModal #profileForm {
+  padding: 0 24px 24px;
+}
+
+/* Balanced scrollable body (no fixed-height bottom padding hack) */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-body,
+.export-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+
+.export-dialog .filter-step,
+.export-dialog .modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .export-dialog .modal-field > span,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .export-dialog .filter-step > span,
+.export-dialog .filter-step > span,
+.export-dialog .modal-field > span {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #475569;
+  line-height: 1.2;
+}
+
+/* Refined Filter by Data Type select */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .export-dialog .modal-field select,
+.export-dialog .modal-field select {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 38px 0 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center / 15px;
+  color: #0F172A;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.export-dialog .modal-field select:hover {
+  border-color: #94A3B8;
+  background-color: #F8FAFC;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop .export-dialog .modal-field select:focus-visible,
+.export-dialog .modal-field select:focus-visible {
+  border-color: var(--navy-700);
+  box-shadow: 0 0 0 3px rgba(27, 42, 74, 0.12);
+  outline: none;
+}
+
+/* Polished segmented control for Daily / Monthly / Yearly View */
+.export-dialog .segmented-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  background: #F1F5F9;
+}
+
+.export-dialog .segmented-option {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.export-dialog .segmented-option:hover:not(.selected) {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--navy-900);
+}
+
+.export-dialog .segmented-option.selected {
+  border-color: var(--navy-900);
+  background: var(--navy-900);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(27, 42, 74, 0.2);
+}
+
+.export-dialog .segmented-option:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Polished Export Option Cards with clear selection indicator */
+.export-dialog .export-format-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.export-dialog .export-format-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 46px 12px 14px;
+  border: 1px solid #E2E8F0;
+  border-radius: 11px;
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.export-dialog .export-format-card::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.export-dialog .export-format-card:hover:not(.selected) {
+  border-color: #94A3B8;
+  background: #F8FAFC;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.export-dialog .export-format-card:hover:not(.selected)::after {
+  border-color: #94A3B8;
+}
+
+.export-dialog .export-format-card.selected {
+  border-color: var(--navy-900);
+  background: #F8FAFC;
+  box-shadow: 0 0 0 1px var(--navy-900), 0 4px 12px rgba(27, 42, 74, 0.08);
+}
+
+.export-dialog .export-format-card.selected::after {
+  border-color: var(--navy-900);
+  background: var(--navy-900) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E") no-repeat center / 12px;
+}
+
+.export-dialog .export-format-card:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.export-dialog .export-format-card > span:not(.format-icon) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.export-dialog .export-format-card strong {
+  color: #0F172A;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.export-dialog .export-format-card small {
+  margin: 0;
+  color: #64748B;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.export-dialog .format-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.export-dialog .docx-icon {
+  font-size: 1.05rem;
+}
+
+/* In-flow balanced footer with clear primary / secondary hierarchy */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card.export-dialog > .export-dialog-footer,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer,
+.export-dialog-footer {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px !important;
+  flex-shrink: 0;
+  margin: 0 !important;
+  padding: 14px 24px 16px;
+  background: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer .export-cancel,
+.export-dialog-footer .export-cancel {
+  min-width: 108px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #CBD5E1;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer .export-download,
+.export-dialog-footer .export-download {
+  flex: 1 1 auto;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 540px) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header,
+  .export-dialog-header,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal .profile-modal-header,
+  #profileModal .profile-modal-header {
+    margin: 0;
+    padding: 18px 56px 14px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-header .modal-close,
+  .export-dialog-header .modal-close,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) #profileModal .profile-modal-header .modal-close,
+  #profileModal .profile-modal-header .modal-close {
+    top: 12px;
+    right: 12px;
+  }
+
+  #profileModal .profile-modal-avatar-wrap {
+    margin: 14px 18px 14px;
+  }
+
+  #profileModal .profile-modal-msg {
+    margin: 0 18px 10px;
+  }
+
+  #profileModal #profileForm {
+    padding: 0 18px 18px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-body,
+  .export-dialog-body {
+    gap: 16px;
+    padding: 16px 18px;
+  }
+
+  .export-dialog .segmented-option {
+    font-size: 0.78rem;
+    padding: 6px 6px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card.export-dialog > .export-dialog-footer,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer,
+  .export-dialog-footer {
+    padding: 12px 18px 14px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dialog-footer .export-cancel,
+  .export-dialog-footer .export-cancel {
+    min-width: 92px;
+    padding: 0 14px;
   }
 }

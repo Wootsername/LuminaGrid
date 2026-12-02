@@ -75,7 +75,7 @@
               <div class="system-log-search-control">
                 <span class="system-log-search-icon" aria-hidden="true"></span>
                 <input id="logSearch" type="search" autocomplete="off" placeholder="Node, fault ID, timestamp, or message">
-                <button type="button" id="clearLogSearch" class="system-log-search-clear" aria-label="Clear search" hidden>×</button>
+                <button type="button" id="clearLogSearch" class="system-log-search-clear" aria-label="Clear search" hidden><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
               </div>
             </div>
 
@@ -83,10 +83,10 @@
               <label for="logEventType">Event Type</label>
               <select id="logEventType">
                 <option value="all" data-log-filter="all">All Logs</option>
-                <option value="Fault Resolved" data-log-filter="resolved">Fault Resolved</option>
-                <option value="GSM Alert Dispatch" data-log-filter="dispatch">GSM Alert Dispatch</option>
                 <option value="Fault Detected" data-log-filter="detected">Fault Detected</option>
-                <option value="System Warning" data-log-filter="warning">System Warning</option>
+                <option value="Fault Resolved" data-log-filter="resolved">Fault Resolved</option>
+                <option value="Database Notification" data-log-filter="notification">Database Notification</option>
+                <option value="Maintenance Activity" data-log-filter="maintenance">Maintenance Activity</option>
               </select>
             </div>
 
@@ -130,20 +130,27 @@
           </div>
         </section>
 
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Timestamp</th>
-              <th>Event Type</th>
-              <th>Details & Message</th>
-            </tr>
-          </thead>
-          <tbody id="logTableBody">
-            <tr>
-              <td colspan="3" class="empty-state">Loading system logs...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="admin-logs-table-wrap">
+          <table class="data-table">
+            <colgroup>
+              <col class="syslogs-col-time">
+              <col class="syslogs-col-type">
+              <col class="syslogs-col-detail">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Event Type</th>
+                <th>Details &amp; Message</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody">
+              <tr>
+                <td colspan="3" class="empty-state">Loading system logs...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 

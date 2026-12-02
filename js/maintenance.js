@@ -103,14 +103,19 @@ let _savingMaint = false;
 let _savingEditMaint = false;
 let _quickAckBusy = false;
 
-function showMaintToast(message) {
+function showMaintToast(message, options = {}) {
+  if (typeof showLuminaToast === "function") {
+    const opts = typeof options === "string" ? { type: options } : { ...options };
+    if (!opts.title) opts.title = "Maintenance";
+    return showLuminaToast(message, opts);
+  }
   if (typeof document.createElement !== "function" || !document.body) return;
   const toast = document.createElement("div");
   toast.className = "lumina-toast";
   toast.setAttribute("role", "status");
   toast.textContent = message;
   document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 4000);
+  setTimeout(() => toast.remove(), 4800);
 }
 
 function setMaintError(elId, message) {

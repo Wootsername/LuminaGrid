@@ -33,9 +33,14 @@ function fmt(n, dp = 2) {
 }
 
 async function loadEnergyData() {
-  const streetlights = await DataService.getStreetlights();
-  const monthly = await DataService.getMonthlyEnergy();
-  const config = await DataService.getSystemConfig();
+  const breakdownBody = document.getElementById("breakdownBody");
+  try {
+    if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
+    const [streetlights, monthly, config] = await Promise.all([
+      DataService.getStreetlights(),
+      DataService.getMonthlyEnergy(),
+      DataService.getSystemConfig()
+    ]);
   const ratePerKwh =
     typeof config.energy_rate_per_kwh === "number"
       ? config.energy_rate_per_kwh
@@ -60,9 +65,20 @@ async function loadEnergyData() {
   const nodeBreakdowns = [];
   const reportingNodes = []; // nodes that actually produced telemetry
 
-  for (const node of streetlights) {
-    const sid = String(node.streetlight_id);
-    const reading = await DataService.getLatestReading(sid);
+  const readingEntries = await Promise.all(
+    streetlights.map(async (node) => {
+      const sid = String(node.streetlight_id);
+      try {
+        const reading = await DataService.getLatestReading(sid);
+        return { node, sid, reading };
+      } catch (err) {
+        console.warn("Could not read latest telemetry for node", sid, err);
+        return { node, sid, reading: null };
+      }
+    })
+  );
+
+  for (const { node, sid, reading } of readingEntries) {
     const hasTelemetry = !!reading;
 
     // ---- Active Lights: fresh telemetry AND light_status ON ----
@@ -75,8 +91,15 @@ async function loadEnergyData() {
         : 0;
 
     // ---- ENERGY (kWh): monthly accumulated from backend aggregate ----
-    const nodeAgg = monthNodes[sid] || {};
-    const nodeKwh = typeof nodeAgg.total_kwh === "number" ? nodeAgg.total_kwh : 0;
+    const nodeAgg = monthNodes[sid];
+    const nodeKwh =
+      typeof nodeAgg === "number"
+        ? nodeAgg
+        : (nodeAgg && typeof nodeAgg.total_kwh === "number")
+          ? nodeAgg.total_kwh
+          : (nodeAgg && typeof nodeAgg.kwh === "number")
+            ? nodeAgg.kwh
+            : 0;
 
     if (hasTelemetry || nodeKwh > 0) reportingNodes.push(sid);
 
@@ -108,7 +131,7 @@ async function loadEnergyData() {
       powerKw,
       energyKwh: nodeKwh,
       cost: nodeCost,
-      timestamp: (latest && latest.timestamp) || node.last_seen || null
+      timestamp: (reading && reading.timestamp) || node.last_seen || null
     });
   }
 
@@ -166,7 +189,6 @@ async function loadEnergyData() {
   }
 
   // ---- Detailed Breakdown table ----
-  const breakdownBody = document.getElementById("breakdownBody");
   if (breakdownBody) {
     const dateMode = (document.getElementById("energyDateFilter") && document.getElementById("energyDateFilter").value) || "";
     const specificDate = (document.getElementById("energySpecificDate") && document.getElementById("energySpecificDate").value) || "";
@@ -186,6 +208,12 @@ async function loadEnergyData() {
           <td style="font-family:var(--font-mono); font-weight:600; color:var(--green);">₱ ${fmt(n.cost, 2)}</td>
         </tr>
       `).join("");
+    }
+  }
+  } catch (err) {
+    console.error("Failed to load energy data:", err);
+    if (breakdownBody) {
+      breakdownBody.innerHTML = `<tr><td colspan="6" class="empty-state">Could not load energy data (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
     }
   }
 }

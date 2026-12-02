@@ -163,7 +163,7 @@
     <div class="modal-backdrop" id="editNodeModal">
       <div class="card" style="max-width:420px;">
         <h2>Edit Monitoring Node</h2>
-        <p class="sub">Update the node's details and status.</p>
+        <p class="sub">Update the node's metadata. Operational status is managed automatically by the fault worker.</p>
         <div class="error-box" id="editNodeError"></div>
         <form id="editNodeForm">
           <div class="field"><label>Node ID</label><input type="text" id="editNodeId" required class="no-icon"></div>
@@ -171,7 +171,7 @@
           <div class="field"><label>Location Description</label><input type="text" id="editLocation" required class="no-icon"></div>
           <div class="field"><label>Latitude</label><input type="text" id="editLatitude" required class="no-icon"></div>
           <div class="field"><label>Longitude</label><input type="text" id="editLongitude" required class="no-icon"></div>
-          <div class="field"><label>Status</label><select id="editStatus" required class="no-icon">
+          <div class="field"><label>Status (Worker-Owned)</label><select id="editStatus" disabled class="no-icon">
             <option value="Active">Active</option>
             <option value="Faulty">Faulty</option>
             <option value="Offline">Offline</option>

@@ -1,40 +1,8 @@
 // ============================================================
 // LuminaGrid — Super Administrator
-// Two-step entry:
-//   1) Developer passphrase (extra security gate)
-//   2) Firebase Authentication (email/password) + role check
+// Server-side authorization via Firebase Authentication +
+// /authz/{uid} + Firebase Security Rules (role === "super").
 // ============================================================
-
-// Prototype developer passphrase. Change this before deployment.
-const SUPER_ADMIN_PASSPHRASE = "LuminaGridSuper2026!";
-
-// ---------- Step 1: Passphrase gate ----------
-const passphraseForm = document.getElementById("passphraseForm");
-const passphraseError = document.getElementById("passphraseError");
-const stepPassphrase = document.getElementById("stepPassphrase");
-const stepLogin = document.getElementById("stepLogin");
-
-if (passphraseForm) {
-  passphraseForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    passphraseError.textContent = "";
-    passphraseError.style.display = "none";
-
-    const pass = document.getElementById("superPassphrase").value;
-    if (!pass) return;
-
-    if (pass === SUPER_ADMIN_PASSPHRASE) {
-      stepPassphrase.style.display = "none";
-      stepLogin.style.display = "block";
-      document.getElementById("superEmail").focus();
-    } else {
-      passphraseError.textContent = "Incorrect passphrase. Please try again.";
-      passphraseError.style.display = "block";
-      document.getElementById("superPassphrase").value = "";
-      document.getElementById("superPassphrase").focus();
-    }
-  });
-}
 
 // Password visibility toggle for super admin login
 const superToggle = document.getElementById("superTogglePassword");
@@ -47,7 +15,7 @@ if (superToggle) {
   });
 }
 
-// ---------- Step 2: Firebase Authentication ----------
+// ---------- Firebase Authentication ----------
 const superLoginForm = document.getElementById("superLoginForm");
 const superLoginError = document.getElementById("superLoginError");
 const superLoginBtn = document.getElementById("superLoginBtn");

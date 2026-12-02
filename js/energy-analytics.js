@@ -125,19 +125,25 @@ async function loadReportData() {
 async function buildReportRows({ faults, monthly, ratePerKwh, streetlights }) {
   const nodeById = Object.fromEntries((streetlights || []).map((s) => [String(s.streetlight_id), s]));
   const rows = [];
+  const yearlyTotals = {};
 
   Object.entries(monthly || {}).forEach(([key, rec]) => {
     if (!rec || typeof rec.total_kwh !== "number" || !rec.nodes) return;
     const monthIso = `${key}-01T00:00:00+08:00`;
     const kwh = Number(rec.total_kwh || 0);
     const estCost = kwh * ratePerKwh;
+    const year = key.slice(0, 4);
+    yearlyTotals[year] = (yearlyTotals[year] || 0) + kwh;
+
     rows.push({
       category: "energy",
       categoryLabel: "Energy",
-      timestamp: rec.updated_at || monthIso,
-      dateLabel: monthLabel(key) + " " + key.slice(0, 4),
+      granularity: "monthly",
+      periodKey: key,
+      timestamp: monthIso,
+      dateLabel: monthLabel(key) + " " + year,
       ref: `${Object.keys(rec.nodes).length} reporting nodes`,
-      details: `Monthly aggregate consumption`,
+      details: "Monthly aggregate consumption",
       metric: `${kwh.toFixed(2)} kWh (₱ ${estCost.toFixed(2)})`
     });
     Object.entries(rec.nodes).forEach(([sid, nodeRec]) => {
@@ -147,12 +153,46 @@ async function buildReportRows({ faults, monthly, ratePerKwh, streetlights }) {
       rows.push({
         category: "energy",
         categoryLabel: "Energy",
-        timestamp: (nodeRec && nodeRec.updated_at) || rec.updated_at || monthIso,
-        dateLabel: monthLabel(key) + " " + key.slice(0, 4),
+        granularity: "monthly",
+        periodKey: key,
+        timestamp: monthIso,
+        dateLabel: monthLabel(key) + " " + year,
         ref: nodeLabel,
         details: node.location || node.barangay || "Monthly node energy",
         metric: `${nKwh.toFixed(3)} kWh (₱ ${(nKwh * ratePerKwh).toFixed(2)})`
       });
+    });
+
+    if (rec.today && typeof rec.today === "object") {
+      Object.entries(rec.today).forEach(([dayKey, dayKwh]) => {
+        if (typeof dayKwh !== "number") return;
+        const dayIso = `${dayKey}T00:00:00+08:00`;
+        rows.push({
+          category: "energy",
+          categoryLabel: "Energy",
+          granularity: "daily",
+          periodKey: dayKey,
+          timestamp: dayIso,
+          dateLabel: dayKey,
+          ref: "All reporting nodes",
+          details: "Daily aggregate consumption",
+          metric: `${dayKwh.toFixed(3)} kWh (₱ ${(dayKwh * ratePerKwh).toFixed(2)})`
+        });
+      });
+    }
+  });
+
+  Object.entries(yearlyTotals).forEach(([year, yearKwh]) => {
+    rows.push({
+      category: "energy",
+      categoryLabel: "Energy",
+      granularity: "yearly",
+      periodKey: year,
+      timestamp: `${year}-01-01T00:00:00+08:00`,
+      dateLabel: year,
+      ref: "Annual aggregate",
+      details: "Yearly aggregate consumption",
+      metric: `${yearKwh.toFixed(2)} kWh (₱ ${(yearKwh * ratePerKwh).toFixed(2)})`
     });
   });
 
@@ -314,15 +354,30 @@ document.querySelectorAll(".export-format-card").forEach((card) => {
 });
 
 function filterReportRows(category, timeframe, dateMode, specificDate) {
+  const todayManila = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  const monthManila = todayManila.slice(0, 7);
+  const yearManila = todayManila.slice(0, 4);
+
   return _allReportRows.filter((row) => {
     if (category && category !== "all" && row.category !== category) return false;
-    if (timeframe) {
+
+    if (row.category === "energy" && row.granularity) {
+      if (timeframe) {
+        if (row.granularity !== timeframe) return false;
+        if (timeframe === "daily" && row.periodKey !== todayManila) return false;
+        if (timeframe === "monthly" && row.periodKey !== monthManila) return false;
+        if (timeframe === "yearly" && row.periodKey !== yearManila) return false;
+      } else if (row.granularity === "yearly") {
+        // Avoid mixing annual rollups into the un-scoped monthly/daily table view.
+        return false;
+      }
+    } else if (timeframe) {
       const tfMode = timeframe === "daily" ? "date" : timeframe === "monthly" ? "month" : timeframe === "yearly" ? "year" : "";
-      const todayManila = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
       if (tfMode && typeof matchesDateFilter === "function" && !matchesDateFilter(row.timestamp, tfMode, todayManila)) {
         return false;
       }
     }
+
     if (dateMode && typeof matchesDateFilter === "function" && !matchesDateFilter(row.timestamp, dateMode, specificDate)) {
       return false;
     }
@@ -335,11 +390,41 @@ function csvCell(value) {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+function normalizePdfText(value) {
+  return String(value ?? "")
+    .replace(/₱\s*/g, "PHP ")
+    .replace(/[—–]/g, "-")
+    .replace(/·/g, "-")
+    .replace(/[^\x20-\x7E]/g, " ");
+}
+
+function wrapPdfLine(text, maxChars = 95) {
+  const clean = normalizePdfText(text);
+  if (clean.length <= maxChars) return [clean];
+  const out = [];
+  let rest = clean;
+  while (rest.length > maxChars) {
+    let cut = rest.lastIndexOf(" ", maxChars);
+    if (cut < Math.floor(maxChars * 0.4)) cut = maxChars;
+    out.push(rest.slice(0, cut).trimEnd());
+    rest = "  " + rest.slice(cut).trimStart();
+  }
+  if (rest.trim()) out.push(rest);
+  return out;
+}
+
 function buildValidPdfBlob(title, subtitle, rows) {
-  const escPdf = (s) => String(s ?? "").replace(/[^\x20-\x7E]/g, " ").replace(/([()\\])/g, "\\$1");
-  const lines = [title, subtitle, "", "Date / Period | Category | Node / Ref | Details | Metric / Status", "-".repeat(90)];
+  const escPdf = (s) => normalizePdfText(s).replace(/([()\\])/g, "\\$1");
+  const lines = [
+    ...wrapPdfLine(title),
+    ...wrapPdfLine(subtitle),
+    "",
+    "Date / Period | Category | Node / Ref | Details | Metric / Status",
+    "-".repeat(90)
+  ];
   rows.forEach((r) => {
-    lines.push(`${r.dateLabel} | ${r.categoryLabel} | ${r.ref} | ${r.details} | ${r.metric}`.slice(0, 105));
+    const fullLine = `${r.dateLabel} | ${r.categoryLabel} | ${r.ref} | ${r.details} | ${r.metric}`;
+    lines.push(...wrapPdfLine(fullLine, 95));
   });
 
   const linesPerPage = 44;

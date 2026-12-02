@@ -140,7 +140,7 @@ function requireRole(allowedRoles) {
     window.location.href = "index.html";
     return null;
   }
-  _enforceFirebaseSession();
+  _enforceFirebaseSession(allowedRoles);
   if (allowedRoles && !allowedRoles.includes(role)) {
     alert("Your role (" + roleLabel(role) + ") doesn't have access to this page.");
     // Redirect to a page the user can access: admin -> user management,
@@ -158,7 +158,7 @@ function requireRole(allowedRoles) {
 // user from being treated as authenticated merely because stale
 // sessionStorage exists. Role/profile data in sessionStorage remains only
 // as UI convenience for the nav/chips.
-function _enforceFirebaseSession() {
+function _enforceFirebaseSession(allowedRoles) {
   if (typeof auth === "undefined" || !auth) return;
   auth.onAuthStateChanged(async (fbUser) => {
     const reject = async () => {
@@ -198,6 +198,21 @@ function _enforceFirebaseSession() {
       }
       if (!profile || String(profile.status) !== "Active") {
         await reject();
+        return;
+      }
+      const authoritativeRole = (entry && entry.role) || profile.role;
+      if (!authoritativeRole) {
+        await reject();
+        return;
+      }
+      if (sessionStorage.getItem("luminagrid_role") !== authoritativeRole) {
+        sessionStorage.setItem("luminagrid_role", authoritativeRole);
+      }
+      if (profile.user_id && sessionStorage.getItem("luminagrid_user_id") !== String(profile.user_id)) {
+        sessionStorage.setItem("luminagrid_user_id", String(profile.user_id));
+      }
+      if (allowedRoles && !allowedRoles.includes(authoritativeRole)) {
+        window.location.href = authoritativeRole === "admin" ? "user-management.html" : "dashboard.html";
       }
     } catch (_) {
       // Profile read failed (e.g. transient network error) — keep the

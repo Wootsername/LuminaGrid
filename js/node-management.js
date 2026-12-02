@@ -230,6 +230,7 @@ renderNodeTable();
 // ---------- Edit Node (onclick -> modal -> update) ----------
 const editNodeModal = document.getElementById("editNodeModal");
 let editingNodeId = null;
+let editingNodeSnapshot = null;
 
 function openEditNodeModal() {
   if (editNodeModal) editNodeModal.classList.add("open");
@@ -238,6 +239,7 @@ function closeEditNodeModal() {
   if (editNodeModal) {
     editNodeModal.classList.remove("open");
     editingNodeId = null;
+    editingNodeSnapshot = null;
     document.getElementById("editNodeForm").reset();
     document.getElementById("editNodeError").textContent = "";
   }
@@ -250,6 +252,7 @@ async function editNode(streetlightId) {
     return;
   }
   editingNodeId = String(node.streetlight_id);
+  editingNodeSnapshot = { ...node };
   document.getElementById("editNodeId").value = node.node_id || "";
   document.getElementById("editPoleNumber").value = node.pole_number || "";
   document.getElementById("editLocation").value = node.location || node.barangay || "";
@@ -272,15 +275,19 @@ document.getElementById("editNodeForm").addEventListener("submit", async (e) => 
   const updatedNodeId = document.getElementById("editNodeId").value.trim();
   const updatedPole = document.getElementById("editPoleNumber").value.trim();
   try {
-    await DataService.upsertStreetlight({
+    const base = editingNodeSnapshot || (await DataService.getStreetlight(editingNodeId)) || {};
+    const payload = {
+      ...base,
       streetlight_id: editingNodeId,
       node_id: updatedNodeId,
       pole_number: updatedPole,
-      location: document.getElementById("editLocation").value.trim(),
-      latitude: document.getElementById("editLatitude").value.trim(),
-      longitude: document.getElementById("editLongitude").value.trim(),
-      status: document.getElementById("editStatus").value
-    });
+      location: String(document.getElementById("editLocation").value ?? "").trim(),
+      latitude: String(document.getElementById("editLatitude").value ?? "").trim(),
+      longitude: String(document.getElementById("editLongitude").value ?? "").trim(),
+      // Operational status is worker-owned; never overwrite it from UI controls.
+      status: base.status || "Offline"
+    };
+    await DataService.upsertStreetlight(payload);
     const label = updatedNodeId || updatedPole || editingNodeId;
     closeEditNodeModal();
     showNodeToast(`Node ${label} details saved successfully.`, { title: "Node Details Saved" });

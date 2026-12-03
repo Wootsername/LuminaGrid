@@ -1115,6 +1115,89 @@ function showLuminaToast(message, options = {}) {
 }
 if (typeof window !== "undefined") window.showLuminaToast = showLuminaToast;
 
+// Shared password visibility toggle helper.
+// Ensures passwords start hidden (eye-off icon), switches cleanly to open-eye
+// when visible, preserves input value & focus/caret, and keeps ARIA labels in sync.
+const PW_TOGGLE_SVGS_HTML =
+  '<svg class="pw-icon pw-icon-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>' +
+    '<path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>' +
+    '<path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>' +
+    '<path d="m2 2 20 20"/>' +
+  '</svg>' +
+  '<svg class="pw-icon pw-icon-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>' +
+    '<circle cx="12" cy="12" r="3"/>' +
+  '</svg>';
+
+function wirePasswordToggle(toggleBtn, inputEl) {
+  if (!toggleBtn || !inputEl) return null;
+
+  if (!toggleBtn.querySelector(".pw-icon-hidden") || !toggleBtn.querySelector(".pw-icon-visible")) {
+    toggleBtn.innerHTML = PW_TOGGLE_SVGS_HTML;
+  }
+
+  const sync = () => {
+    const isVisible = inputEl.type !== "password";
+    toggleBtn.classList.toggle("is-visible", isVisible);
+    const label = isVisible ? "Hide password" : "Show password";
+    toggleBtn.setAttribute("aria-label", label);
+    toggleBtn.setAttribute("title", label);
+    toggleBtn.setAttribute("aria-pressed", String(isVisible));
+  };
+
+  const reset = () => {
+    inputEl.type = "password";
+    sync();
+  };
+
+  if (toggleBtn.dataset.pwToggleWired === "true") {
+    sync();
+    return { sync, reset };
+  }
+  toggleBtn.dataset.pwToggleWired = "true";
+
+  // Keep focus on the password input when clicking the toggle with a mouse/pointer.
+  toggleBtn.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    const wasFocused = document.activeElement === inputEl;
+    let start = null;
+    let end = null;
+    if (wasFocused) {
+      try {
+        start = inputEl.selectionStart;
+        end = inputEl.selectionEnd;
+      } catch (_) {}
+    }
+
+    inputEl.type = inputEl.type === "password" ? "text" : "password";
+    sync();
+
+    if (wasFocused) {
+      inputEl.focus({ preventScroll: true });
+      if (start !== null && end !== null) {
+        try {
+          inputEl.setSelectionRange(start, end);
+        } catch (_) {}
+      }
+    }
+  });
+
+  if (inputEl.form) {
+    inputEl.form.addEventListener("reset", () => {
+      setTimeout(reset, 0);
+    });
+  }
+
+  // Always enforce hidden default on initialization.
+  reset();
+  return { sync, reset };
+}
+if (typeof window !== "undefined") window.wirePasswordToggle = wirePasswordToggle;
+
 // Synchronously pre-paint the operational navbar, user chip, and sliding pill
 // before first paint so multi-page navigation never flashes placeholder dashes
 // or jumps layout.

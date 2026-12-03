@@ -7,6 +7,11 @@
   <title>LuminaGrid — Admin Log In</title>
   <meta name="description"
     content="LuminaGrid Smart Streetlight Monitoring & Fault Detection System — Barangay Guadalupe, Cebu City">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -43,11 +48,22 @@
 
           <div class="field">
             <label for="loginPassword">Password</label>
-            <div class="input-wrap">
+            <div class="input-wrap has-password-toggle">
               <span class="input-icon">🔒</span>
               <input type="password" id="loginPassword" placeholder="Enter your password" required>
               <button type="button" class="toggle-password" id="togglePassword"
-                aria-label="Toggle password visibility">👁</button>
+                aria-label="Show password" aria-pressed="false" title="Show password">
+                <svg class="pw-icon pw-icon-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                  <path d="m2 2 20 20"/>
+                </svg>
+                <svg class="pw-icon pw-icon-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
             </div>
             <a href="forgot-password.html" class="forgot-link">forgot password?</a>
           </div>

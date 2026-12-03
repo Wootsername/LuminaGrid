@@ -6,13 +6,9 @@
 
 // Password visibility toggle for super admin login
 const superToggle = document.getElementById("superTogglePassword");
-if (superToggle) {
-  superToggle.addEventListener("click", () => {
-    const pw = document.getElementById("superPassword");
-    const isHidden = pw.type === "password";
-    pw.type = isHidden ? "text" : "password";
-    superToggle.textContent = isHidden ? "🙈" : "👁";
-  });
+const superPasswordInput = document.getElementById("superPassword");
+if (superToggle && superPasswordInput && typeof wirePasswordToggle === "function") {
+  wirePasswordToggle(superToggle, superPasswordInput);
 }
 
 // ---------- Firebase Authentication ----------

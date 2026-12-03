@@ -19,13 +19,9 @@
 
 // Password visibility toggle
 const toggleBtn = document.getElementById("togglePassword");
-if (toggleBtn) {
-  toggleBtn.addEventListener("click", () => {
-    const pwInput = document.getElementById("loginPassword");
-    const isHidden = pwInput.type === "password";
-    pwInput.type = isHidden ? "text" : "password";
-    toggleBtn.textContent = isHidden ? "🙈" : "👁";
-  });
+const loginPasswordInput = document.getElementById("loginPassword");
+if (toggleBtn && loginPasswordInput && typeof wirePasswordToggle === "function") {
+  wirePasswordToggle(toggleBtn, loginPasswordInput);
 }
 
 // Forgot password (forgot-password.html) -> Firebase Authentication's email-based

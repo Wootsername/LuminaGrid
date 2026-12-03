@@ -1203,17 +1203,90 @@ select:focus-visible {
   color: var(--gray-400);
 }
 
+.field :where(.input-wrap.has-password-toggle) input {
+  padding-right: 42px;
+}
+
+.field .input-wrap.has-password-toggle input::-ms-reveal,
+.field .input-wrap.has-password-toggle input::-ms-clear {
+  display: none;
+}
+
 .field .toggle-password {
   position: absolute;
-  right: 12px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--gray-400);
-  cursor: pointer;
-  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gray-500);
+  opacity: 0.85;
+  cursor: pointer;
+  line-height: 1;
+  transition:
+    color 180ms var(--ease-standard, ease),
+    opacity 180ms var(--ease-standard, ease),
+    transform 150ms var(--ease-standard, ease);
+}
+
+.field .toggle-password:hover,
+.field .toggle-password:focus-visible {
+  color: var(--navy-900);
+  opacity: 1;
+}
+
+.field .toggle-password:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.field .toggle-password:active {
+  transform: translateY(-50%) scale(0.93);
+}
+
+.field .toggle-password .pw-icon {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  display: block;
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--ease-standard, ease),
+    transform 180ms var(--ease-standard, ease);
+}
+
+.field .toggle-password .pw-icon-hidden {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.field .toggle-password .pw-icon-visible {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.field .toggle-password.is-visible .pw-icon-hidden {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.field .toggle-password.is-visible .pw-icon-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field .toggle-password,
+  .field .toggle-password .pw-icon {
+    transition: none;
+  }
 }
 
 .forgot-link {
@@ -3013,22 +3086,20 @@ select:focus-visible {
 }
 
 .auth-card .toggle-password {
-  width: 22px;
-  height: 22px;
-  right: 16px;
-  font-size: 0;
-  background-color: var(--gray-500);
-  opacity: 0.8;
-  transition:
-    background-color var(--duration-base) var(--ease-standard),
-    opacity var(--duration-base) var(--ease-standard);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") no-repeat center / contain;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") no-repeat center / contain;
+  width: 32px;
+  height: 32px;
+  right: 10px;
+  background: transparent;
+  color: var(--gray-500);
+  opacity: 0.85;
+  -webkit-mask: none;
+  mask: none;
 }
 
 .auth-card .toggle-password:hover,
 .auth-card .toggle-password:focus-visible {
-  background-color: var(--navy-900);
+  background: transparent;
+  color: var(--navy-900);
   opacity: 1;
 }
 
@@ -3869,8 +3940,13 @@ select:focus-visible {
   flex-shrink: 0;
 }
 
-.spreadsheet-icon {
+.spreadsheet-icon,
+.xlsx-icon {
   background: #16A34A;
+}
+
+.csv-icon {
+  background: #0F766E;
 }
 
 .pdf-icon {
@@ -14000,7 +14076,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .export-dial
   flex-direction: column;
   width: min(calc(100vw - 24px), 488px) !important;
   max-width: min(calc(100vw - 24px), 488px) !important;
-  max-height: min(calc(100dvh - 32px), 680px);
+  max-height: min(calc(100dvh - 32px), 740px);
   padding: 0 !important;
   border: 1px solid #E2E8F0;
   border-radius: 16px;
@@ -14216,7 +14292,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backd
 .export-dialog .export-format-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .export-dialog .export-format-card {
@@ -14225,8 +14301,8 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backd
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 64px;
-  padding: 12px 46px 12px 14px;
+  min-height: 58px;
+  padding: 10px 46px 10px 14px;
   border: 1px solid #E2E8F0;
   border-radius: 11px;
   background: #FFFFFF;
@@ -15432,10 +15508,15 @@ body:has(.modal-backdrop.open) {
 
   .auth-card .toggle-password {
     top: 50%;
-    right: 10px;
-    width: 22px;
-    height: 22px;
+    right: 7px;
+    width: 32px;
+    height: 32px;
     transform: translateY(-50%);
+  }
+
+  .auth-card .toggle-password .pw-icon {
+    width: 19px;
+    height: 19px;
   }
 
   .auth-card .forgot-link {

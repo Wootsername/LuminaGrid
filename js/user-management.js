@@ -251,8 +251,17 @@ document.getElementById("editUserForm").addEventListener("submit", async (e) => 
 });
 
 const modal = document.getElementById("userModal");
-document.getElementById("addUserBtn").addEventListener("click", () => modal.classList.add("open"));
-document.getElementById("cancelUserBtn").addEventListener("click", () => modal.classList.remove("open"));
+const userPasswordToggle = (typeof wirePasswordToggle === "function")
+  ? wirePasswordToggle(document.getElementById("toggleUserPassword"), document.getElementById("userPassword"))
+  : null;
+document.getElementById("addUserBtn").addEventListener("click", () => {
+  if (userPasswordToggle) userPasswordToggle.reset();
+  modal.classList.add("open");
+});
+document.getElementById("cancelUserBtn").addEventListener("click", () => {
+  if (userPasswordToggle) userPasswordToggle.reset();
+  modal.classList.remove("open");
+});
 
 document.getElementById("userSearchInput").addEventListener("input", applyUserFilters);
 document.getElementById("userRoleFilter").addEventListener("change", applyUserFilters);

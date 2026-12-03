@@ -7,6 +7,11 @@
   <title>LuminaGrid — Reports & Energy Analytics</title>
   <meta name="description"
     content="LuminaGrid Reports & Energy Analytics — Monthly consumption, fault summary, grid statistics and financial reporting">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -52,7 +57,7 @@
             </p>
           </div>
           <div class="reports-controls-right">
-            <button class="btn btn-amber reports-export-btn" id="exportBtn" type="button">Filter &amp; Export</button>
+            <button class="btn btn-amber reports-export-btn" id="exportBtn" type="button">Export File</button>
           </div>
         </div>
 
@@ -205,7 +210,7 @@
   <div class="modal-backdrop export-modal" id="exportModal" role="presentation">
     <div class="card export-dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
       <div class="export-dialog-header">
-        <h2 id="exportTitle">Filter &amp; Export Report</h2>
+        <h2 id="exportTitle">Export Report</h2>
         <button class="modal-close" id="closeExportModal" type="button"
           aria-label="Close export dialog"><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
@@ -235,17 +240,21 @@
         <div class="filter-step">
           <span>Export as</span>
           <div class="export-format-list">
-            <button class="export-format-card selected" type="button" data-format="spreadsheet">
-              <span class="format-icon spreadsheet-icon">XLS</span>
-              <span><strong>Spreadsheet (.CSV / .XLSX)</strong><small>Best for raw data analysis</small></span>
+            <button class="export-format-card selected" type="button" data-format="xlsx">
+              <span class="format-icon xlsx-icon">XLSX</span>
+              <span><strong>Excel Spreadsheet (.XLSX)</strong><small>Formatted data tables and analysis</small></span>
+            </button>
+            <button class="export-format-card" type="button" data-format="csv">
+              <span class="format-icon csv-icon">CSV</span>
+              <span><strong>CSV (.CSV)</strong><small>Raw data and system interoperability</small></span>
             </button>
             <button class="export-format-card" type="button" data-format="pdf">
               <span class="format-icon pdf-icon">PDF</span>
-              <span><strong>PDF (.PDF)</strong><small>Best for print and sharing</small></span>
+              <span><strong>PDF (.PDF)</strong><small>Formal documentation, printing, and sharing</small></span>
             </button>
             <button class="export-format-card" type="button" data-format="docx">
               <span class="format-icon docx-icon">W</span>
-              <span><strong>Word (.DOCX)</strong><small>Best for editable summaries</small></span>
+              <span><strong>Word (.DOCX)</strong><small>Editable operational reports</small></span>
             </button>
           </div>
         </div>

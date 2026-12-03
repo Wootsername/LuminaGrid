@@ -9960,6 +9960,7 @@ body:is(.role-super, .role-admin) .admin-users-table .data-table tbody td {
 }
 
 .user-action-danger {
+  min-width: 66px;
   border-color: #FECACA;
   background: #FEF2F2;
   color: #B91C1C;
@@ -9973,7 +9974,9 @@ body:is(.role-super, .role-admin) .admin-users-table .data-table tbody td {
 }
 
 .user-action-danger:active {
+  border-color: #F87171;
   background: #FECACA;
+  color: #7F1D1D;
   transform: scale(0.98);
 }
 

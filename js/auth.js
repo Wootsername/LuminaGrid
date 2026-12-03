@@ -93,7 +93,7 @@ if (forgotPasswordForm) {
       if (confirmView) confirmView.hidden = false;
       if (typeof showLuminaToast === "function") {
         showLuminaToast(
-          "If an account is associated with the email address you entered, a password reset link will arrive shortly.",
+          "If an account is associated with that address, check your inbox and spam folder for a password reset link.",
           { type: "success", title: "Reset Link Sent" }
         );
       }

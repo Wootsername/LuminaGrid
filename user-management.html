@@ -7,7 +7,7 @@
   <title>LuminaGrid — User Management</title>
   <meta name="description"
     content="LuminaGrid User Management — Manage accounts and roles for Maintenance Electricians and Budget/Finance Officers">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=user-management-controls">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -62,6 +62,31 @@
           <button type="button" class="btn btn-amber admin-create-user-btn" id="addUserBtn">+ Create User Account</button>
         </div>
 
+        <div class="admin-users-filters" role="search" aria-label="Filter user accounts">
+          <label class="admin-users-filter search" for="userSearchInput">
+            <span>Search</span>
+            <input type="search" id="userSearchInput" placeholder="Name, email, user ID, or contact">
+          </label>
+          <label class="admin-users-filter" for="userRoleFilter">
+            <span>Role</span>
+            <select id="userRoleFilter">
+              <option value="">All roles</option>
+              <option value="super">Super Administrator</option>
+              <option value="admin">Barangay / LGU Administrator</option>
+              <option value="electrician">Maintenance Electrician</option>
+              <option value="finance">Budget / Finance Officer</option>
+            </select>
+          </label>
+          <label class="admin-users-filter" for="userStatusFilter">
+            <span>Status</span>
+            <select id="userStatusFilter">
+              <option value="">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Deactivated">Deactivated</option>
+            </select>
+          </label>
+        </div>
+
         <div class="admin-users-table-wrap">
           <table class="data-table">
             <colgroup>
@@ -104,8 +129,9 @@
           <div class="field"><label>Last Name</label><input type="text" id="lastName" required class="no-icon"></div>
           <div class="field"><label>Municipal Email / Username</label><input type="email" id="email" required
               class="no-icon"></div>
-          <div class="field"><label>Contact Number</label><input type="text" id="contactNumber"
-              placeholder="0917-000-0000" class="no-icon"></div>
+          <div class="field"><label for="contactNumber">Contact Number</label><input type="tel" id="contactNumber"
+              inputmode="tel" pattern="[0-9]{11}|\+63[0-9]{10}" required title="Enter 11 digits (09170000000) or +63 followed by 10 digits (+639170000000), with no spaces or dashes."
+              placeholder="09170000000 or +639170000000" class="no-icon"></div>
           <div class="field">
             <label>Assign Role</label>
             <select id="userRoleSelect" required class="no-icon">
@@ -134,7 +160,9 @@
           <div class="field"><label>First Name</label><input type="text" id="editFirstName" required class="no-icon"></div>
           <div class="field"><label>Last Name</label><input type="text" id="editLastName" required class="no-icon"></div>
           <div class="field"><label>Municipal Email / Username</label><input type="email" id="editEmail" required class="no-icon" readonly></div>
-          <div class="field"><label>Contact Number</label><input type="text" id="editContactNumber" placeholder="0917-000-0000" class="no-icon"></div>
+          <div class="field"><label for="editContactNumber">Contact Number</label><input type="tel" id="editContactNumber"
+            inputmode="tel" pattern="[0-9]{11}|\+63[0-9]{10}" required title="Enter 11 digits (09170000000) or +63 followed by 10 digits (+639170000000), with no spaces or dashes."
+            placeholder="09170000000 or +639170000000" class="no-icon"></div>
           <div class="field"><label>Role</label><select id="editRoleSelect" required class="no-icon" disabled>
             <option value="electrician">Maintenance Electrician</option>
             <option value="finance">Budget / Finance Officer</option>
@@ -155,10 +183,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/telemetry-time.js"></script>
-  <script src="js/data-service.js"></script>
+  <script src="js/data-service.js?v=user-management-controls"></script>
   <script src="js/utils.js"></script>
   <script src="js/profile.js"></script>
-  <script src="js/user-management.js"></script>
+  <script src="js/user-management.js?v=user-management-contact-validation"></script>
 </body>
 
 </html>

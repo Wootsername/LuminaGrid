@@ -14530,6 +14530,184 @@ body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-tab
   background: #D97706;
 }
 
+/* User management filters and a table that fits without horizontal scrolling. */
+.admin-users-filters {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) repeat(2, minmax(190px, 230px));
+  align-items: end;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+
+.admin-users-filter {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.admin-users-filter input,
+.admin-users-filter select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #1E293B;
+  font: 500 0.82rem var(--font-ui);
+}
+
+.admin-users-filter input:focus-visible,
+.admin-users-filter select:focus-visible {
+  border-color: #F5A623;
+  outline: 3px solid rgba(245, 166, 35, 0.2);
+  outline-offset: 1px;
+}
+
+.admin-users-table-wrap {
+  overflow: hidden;
+}
+
+.admin-users-table .data-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.admin-users-table .data-table col.users-col-id { width: 8%; }
+.admin-users-table .data-table col.users-col-name { width: 13%; }
+.admin-users-table .data-table col.users-col-email { width: 22%; }
+.admin-users-table .data-table col.users-col-role { width: 19%; }
+.admin-users-table .data-table col.users-col-contact { width: 11%; }
+.admin-users-table .data-table col.users-col-status { width: 10%; }
+.admin-users-table .data-table col.users-col-action { width: 17%; }
+
+.admin-users-table .data-table thead th,
+body:is(.role-super, .role-admin) .admin-users-table .data-table thead th,
+.admin-users-table .data-table tbody td,
+body:is(.role-super, .role-admin) .admin-users-table .data-table tbody td {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.admin-users-table .users-name-cell,
+.admin-users-table .users-email-cell {
+  overflow-wrap: anywhere;
+}
+
+.admin-users-table .users-role-cell,
+.admin-users-table .users-status-cell,
+.admin-users-table .users-action-cell {
+  white-space: normal;
+}
+
+.admin-users-table .user-role-pill {
+  white-space: normal;
+}
+
+.admin-users-table .user-action-group {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.user-action-reactivate {
+  border-color: #A7F3D0;
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.user-action-reactivate:hover,
+.user-action-reactivate:focus-visible {
+  border-color: #6EE7B7;
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+@media (max-width: 900px) {
+  .admin-users-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .admin-users-filter.search {
+    grid-column: 1 / -1;
+  }
+
+  .admin-users-table-wrap {
+    overflow: visible;
+  }
+
+  .admin-users-table .data-table,
+  .admin-users-table .data-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-users-table .data-table colgroup,
+  .admin-users-table .data-table thead {
+    display: none;
+  }
+
+  .admin-users-table .data-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .admin-users-table .data-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-users-table .data-table tbody td,
+  body:is(.role-super, .role-admin) .admin-users-table .data-table tbody td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-users-table .data-table tbody td::before {
+    color: #64748B;
+    content: attr(data-label);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .admin-users-table .data-table tbody td.users-action-cell {
+    grid-column: 1 / -1;
+  }
+
+  .admin-users-table .user-action-group {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-users-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px;
+  }
+
+  .admin-users-filter.search {
+    grid-column: auto;
+  }
+}
+
 /* ============================================================
    COMPREHENSIVE MOBILE & TABLET RESPONSIVE SYSTEM
    Preserves desktop (>= 1024px) interface; refines mobile &

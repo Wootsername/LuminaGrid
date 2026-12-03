@@ -18,57 +18,131 @@ function userRoleClass(role) {
   }
 }
 
-function updateUserAccountsCount(total) {
+const CONTACT_NUMBER_PATTERN = /^(?:[0-9]{11}|\+63[0-9]{10})$/;
+
+function isValidContactNumber(value) {
+  const contactNumber = String(value || "").trim();
+  return CONTACT_NUMBER_PATTERN.test(contactNumber);
+}
+
+function updateUserAccountsCount(visible, total) {
   const badge = document.getElementById("userAccountsCount");
   if (!badge) return;
-  const count = Number.isFinite(total) ? total : 0;
-  badge.textContent = `${count} ${count === 1 ? "Account" : "Accounts"}`;
+  const shown = Number.isFinite(visible) ? visible : 0;
+  const all = Number.isFinite(total) ? total : 0;
+  badge.textContent = shown === all
+    ? `${all} ${all === 1 ? "Account" : "Accounts"}`
+    : `${shown} of ${all} Accounts`;
+}
+
+let _allUsers = [];
+
+function renderUserRows(users) {
+  const body = document.getElementById("userTableBody");
+  updateUserAccountsCount(users.length, _allUsers.length);
+
+  if (users.length === 0) {
+    const hasFilters = document.getElementById("userSearchInput").value.trim() ||
+      document.getElementById("userRoleFilter").value ||
+      document.getElementById("userStatusFilter").value;
+    body.innerHTML = `<tr><td colspan="7" class="empty-state">${hasFilters ? "No accounts match these filters." : "No user accounts found."}</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = users
+    .map((u) => {
+      const status = u.status || "Active";
+      const protectedAccount = u.role === "admin" || u.role === "super";
+      const statusAction = protectedAccount
+        ? ""
+        : status === "Deactivated"
+          ? `<button type="button" class="user-action-btn user-action-reactivate" onclick="reactivate(${htmlStringArgument(u.user_id)})">Reactivate</button>`
+          : `<button type="button" class="user-action-btn user-action-danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`;
+      return `
+        <tr>
+          <td class="users-id-cell" data-label="User ID"><strong>${escapeHtml(u.user_id)}</strong></td>
+          <td class="users-name-cell" data-label="Name">${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</td>
+          <td class="users-email-cell" data-label="Email / Username">${escapeHtml(u.email)}</td>
+          <td class="users-role-cell" data-label="Assigned Role"><span class="user-role-pill ${userRoleClass(u.role)}">${escapeHtml(roleLabel(u.role))}</span></td>
+          <td class="users-contact-cell" data-label="Contact">${escapeHtml(u.contact_number || "—")}</td>
+          <td class="users-status-cell" data-label="Status"><span class="status-pill ${status === "Deactivated" ? "offline" : "ok"}">${escapeHtml(status)}</span></td>
+          <td class="users-action-cell" data-label="Action">
+            <div class="user-action-group">
+              <button type="button" class="user-action-btn user-action-edit" onclick="editUser(${htmlStringArgument(u.user_id)})">Edit</button>
+              ${statusAction}
+            </div>
+          </td>
+        </tr>`;
+    })
+    .join("");
+}
+
+function applyUserFilters() {
+  const query = document.getElementById("userSearchInput").value.trim().toLowerCase();
+  const role = document.getElementById("userRoleFilter").value;
+  const status = document.getElementById("userStatusFilter").value;
+  const filtered = _allUsers.filter((user) => {
+    const normalizedStatus = user.status || "Active";
+    const haystack = [
+      user.user_id,
+      user.first_name,
+      user.last_name,
+      user.email,
+      user.contact_number,
+      roleLabel(user.role)
+    ].filter(Boolean).join(" ").toLowerCase();
+    return (!query || haystack.includes(query)) &&
+      (!role || user.role === role) &&
+      (!status || normalizedStatus === status);
+  });
+  renderUserRows(filtered);
 }
 
 async function renderUsers() {
   const body = document.getElementById("userTableBody");
   try {
     if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
-    const users = await DataService.getUsers();
-    updateUserAccountsCount(users.length);
-
-    if (users.length === 0) {
-      body.innerHTML = `<tr><td colspan="7" class="empty-state">No user accounts found.</td></tr>`;
-      return;
-    }
-
-    body.innerHTML = users
-      .map(
-        (u) => `
-        <tr>
-          <td class="users-id-cell"><strong>${escapeHtml(u.user_id)}</strong></td>
-          <td class="users-name-cell">${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</td>
-          <td class="users-email-cell">${escapeHtml(u.email)}</td>
-          <td class="users-role-cell"><span class="user-role-pill ${userRoleClass(u.role)}">${escapeHtml(roleLabel(u.role))}</span></td>
-          <td class="users-contact-cell">${escapeHtml(u.contact_number || "—")}</td>
-          <td class="users-status-cell"><span class="status-pill ${u.status === 'Deactivated' ? 'offline' : 'ok'}">${escapeHtml(u.status || 'Active')}</span></td>
-          <td class="users-action-cell">
-            <div class="user-action-group">
-              <button type="button" class="user-action-btn user-action-edit" onclick="editUser(${htmlStringArgument(u.user_id)})">Edit</button>
-              ${u.role === "admin" || u.role === "super" ? "" : `<button type="button" class="user-action-btn user-action-danger" onclick="deactivate(${htmlStringArgument(u.user_id)})">Deactivate</button>`}
-            </div>
-          </td>
-        </tr>`
-      )
-      .join("");
+    _allUsers = await DataService.getUsers();
+    applyUserFilters();
   } catch (err) {
     console.error("Failed to load users:", err);
-    updateUserAccountsCount(0);
+    _allUsers = [];
+    updateUserAccountsCount(0, 0);
     if (body) body.innerHTML = `<tr><td colspan="7" class="empty-state">Could not load users (${escapeHtml(err && err.message ? err.message : String(err))}).</td></tr>`;
   }
 }
 
 async function deactivate(userId) {
   if (!confirm("Deactivate this user account?")) return;
-  await DataService.deactivateUser(userId);
-  renderUsers();
+  try {
+    await DataService.deactivateUser(userId);
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast("The account is deactivated and can be reactivated later.", { title: "Account Deactivated" });
+    }
+    await renderUsers();
+  } catch (err) {
+    const message = err && err.message ? err.message : "Could not deactivate this account.";
+    if (typeof showLuminaToast === "function") showLuminaToast(message, { type: "error", title: "Update Failed" });
+    else alert(message);
+  }
 }
 window.deactivate = deactivate;
+
+async function reactivate(userId) {
+  if (!confirm("Reactivate this user account?")) return;
+  try {
+    await DataService.reactivateUser(userId);
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast("The account is active again.", { title: "Account Reactivated" });
+    }
+    await renderUsers();
+  } catch (err) {
+    const message = err && err.message ? err.message : "Could not reactivate this account.";
+    if (typeof showLuminaToast === "function") showLuminaToast(message, { type: "error", title: "Update Failed" });
+    else alert(message);
+  }
+}
+window.reactivate = reactivate;
 
 // ---------- Edit User (onclick -> modal -> update) ----------
 const editModal = document.getElementById("editUserModal");
@@ -115,12 +189,19 @@ document.getElementById("editUserForm").addEventListener("submit", async (e) => 
   errBox.textContent = "";
   if (!editingUserId) return;
 
+  const contactNumber = document.getElementById("editContactNumber").value.trim();
+  if (!isValidContactNumber(contactNumber)) {
+    errBox.textContent = "Enter 11 digits (09170000000) or +63 followed by 10 digits (+639170000000), with no spaces or dashes.";
+    document.getElementById("editContactNumber").focus();
+    return;
+  }
+
   const updatedName = `${document.getElementById("editFirstName").value.trim()} ${document.getElementById("editLastName").value.trim()}`.trim();
   try {
     await DataService.updateUser(editingUserId, {
       first_name: document.getElementById("editFirstName").value.trim(),
       last_name: document.getElementById("editLastName").value.trim(),
-      contact_number: document.getElementById("editContactNumber").value.trim()
+      contact_number: contactNumber
     });
     closeEditModal();
     if (typeof showLuminaToast === "function") {
@@ -140,15 +221,27 @@ const modal = document.getElementById("userModal");
 document.getElementById("addUserBtn").addEventListener("click", () => modal.classList.add("open"));
 document.getElementById("cancelUserBtn").addEventListener("click", () => modal.classList.remove("open"));
 
+document.getElementById("userSearchInput").addEventListener("input", applyUserFilters);
+document.getElementById("userRoleFilter").addEventListener("change", applyUserFilters);
+document.getElementById("userStatusFilter").addEventListener("change", applyUserFilters);
+
 document.getElementById("userForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const contactNumber = document.getElementById("contactNumber").value.trim();
+  if (!isValidContactNumber(contactNumber)) {
+    document.getElementById("contactNumber").setCustomValidity("Enter 11 digits or +63 followed by 10 digits, with no spaces or dashes.");
+    document.getElementById("contactNumber").reportValidity();
+    document.getElementById("contactNumber").focus();
+    return;
+  }
+  document.getElementById("contactNumber").setCustomValidity("");
   const createdName = `${document.getElementById("firstName").value.trim()} ${document.getElementById("lastName").value.trim()}`.trim();
   try {
     await DataService.addUser({
       first_name: document.getElementById("firstName").value.trim(),
       last_name: document.getElementById("lastName").value.trim(),
       email: document.getElementById("email").value.trim(),
-      contact_number: document.getElementById("contactNumber").value.trim(),
+      contact_number: contactNumber,
       role: document.getElementById("userRoleSelect").value,
       // Consumed by Firebase Auth only (secondary UserCreator app) —
       // never written to the Realtime Database /user node.

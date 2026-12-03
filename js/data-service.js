@@ -786,6 +786,26 @@ const DataService = (() => {
     return { ...profile, status: USER_DEACTIVATED_STATUS };
   }
 
+  // Restore a deactivated profile and its authorization record together.
+  // Account data and historical references are retained throughout.
+  async function reactivateUser(userId) {
+    const id = String(userId);
+    const snapshot = await db.ref("user/" + id).once("value");
+    if (!snapshot.exists()) return null;
+    const profile = snapshot.val() || {};
+    const writes = {};
+    writes["user/" + id + "/status"] = USER_ACTIVE_STATUS;
+    if (profile.auth_uid) {
+      writes["authz/" + profile.auth_uid + "/status"] = USER_ACTIVE_STATUS;
+    } else {
+      console.warn(
+        "[authz] status sync skipped for " + id + ": profile has no auth_uid."
+      );
+    }
+    await db.ref().update(writes);
+    return { ...profile, status: USER_ACTIVE_STATUS };
+  }
+
   async function getUserById(userId) {
     const snapshot = await db.ref("user/" + String(userId)).once("value");
     return snapshot.exists() ? snapshot.val() : null;
@@ -933,7 +953,7 @@ const DataService = (() => {
     getMaintenanceRecords, addMaintenanceRecord, updateMaintenanceRecord,
     getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount,
     getUsers, getUserByEmail, getUserById, getUserByAuthUid, setAuthUid, getAuthz,
-    addUser, deactivateUser, updateUser,
+    addUser, deactivateUser, reactivateUser, updateUser,
     getTotalKwhToday, getMonthlyEnergy,
     getManilaMonthKey,
     getSystemConfig, updateSystemConfig

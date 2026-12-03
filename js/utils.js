@@ -410,25 +410,26 @@ function triggerFallbackPageEntrance() {
 function setupOperationalNavPill(nav) {
   if (!nav || nav._operationalNavPill) return;
 
-  const hoverIndicator = document.createElement("span");
-  hoverIndicator.className = "nav-hover-indicator";
-  hoverIndicator.setAttribute("aria-hidden", "true");
-
-  const indicator = document.createElement("span");
-  indicator.className = "nav-pill-indicator";
-  indicator.setAttribute("aria-hidden", "true");
-
-  nav.insertBefore(indicator, nav.firstChild);
-  nav.insertBefore(hoverIndicator, indicator);
+  // Single reusable sliding underline indicator shared across hover, focus, click, and page transitions.
+  let indicator = nav.querySelector(":scope > .nav-pill-indicator");
+  if (!indicator) {
+    indicator = document.createElement("span");
+    indicator.className = "nav-pill-indicator";
+    indicator.setAttribute("aria-hidden", "true");
+    nav.insertBefore(indicator, nav.firstChild);
+  }
 
   const activeLink = () =>
     nav.querySelector("a.active:not([hidden])") || nav.querySelector("a:not([hidden])");
+
+  const isMobileNavMode = () =>
+    typeof window !== "undefined" && window.innerWidth <= 1023;
 
   const UNDERLINE_HEIGHT = 3;
   const UNDERLINE_GAP = 7;
 
   const measureLink = (link) => {
-    if (!link || link.hidden || !nav.contains(link) || !nav.getClientRects().length) return null;
+    if (!link || link.hidden || !nav.contains(link) || !nav.getClientRects().length || isMobileNavMode()) return null;
     const navBounds = nav.getBoundingClientRect();
     const linkBounds = link.getBoundingClientRect();
     if (!linkBounds.width || !linkBounds.height) return null;
@@ -450,7 +451,7 @@ function setupOperationalNavPill(nav) {
       }
     }
 
-    // Measure actual text label bounds (excluding absolute badges) so underline matches icon + text width
+    // Measure actual text label bounds (excluding absolute badges) so underline matches icon + text width.
     if (typeof document.createRange === "function") {
       let textLeft = Infinity;
       let textRight = -Infinity;
@@ -479,30 +480,63 @@ function setupOperationalNavPill(nav) {
       : maxY;
 
     return {
-      x: Math.round(contentLeft - navBounds.left + nav.scrollLeft),
-      y: Math.round(Math.min(idealY, maxY)),
-      w: Math.round(width),
+      x: Number((contentLeft - navBounds.left + nav.scrollLeft).toFixed(2)),
+      y: Number(Math.min(idealY, maxY).toFixed(2)),
+      w: Number(width.toFixed(2)),
       h: UNDERLINE_HEIGHT
     };
   };
 
-  const UNDERLINE_BASE_WIDTH = 100;
-  const applyRect = (el, prefix, rect) => {
-    const scaleX = Math.max(0.12, rect.w / UNDERLINE_BASE_WIDTH);
-    el.style.setProperty(`--${prefix}-x`, rect.x + "px");
-    el.style.setProperty(`--${prefix}-y`, rect.y + "px");
-    el.style.setProperty(`--${prefix}-w`, rect.w + "px");
-    el.style.setProperty(`--${prefix}-sx`, scaleX.toFixed(4));
-    el.style.setProperty(`--${prefix}-h`, rect.h + "px");
+  let lastAppliedRect = null;
+  const applyRect = (rect) => {
+    if (
+      lastAppliedRect &&
+      Math.abs(lastAppliedRect.x - rect.x) <= 0.25 &&
+      Math.abs(lastAppliedRect.y - rect.y) <= 0.25 &&
+      Math.abs(lastAppliedRect.w - rect.w) <= 0.25 &&
+      Math.abs(lastAppliedRect.h - rect.h) <= 0.25
+    ) {
+      return false;
+    }
+    lastAppliedRect = { ...rect };
+    indicator.style.setProperty("--pill-x", rect.x + "px");
+    indicator.style.setProperty("--pill-y", rect.y + "px");
+    indicator.style.setProperty("--pill-w", rect.w + "px");
+    indicator.style.setProperty("--pill-h", rect.h + "px");
+    return true;
+  };
+
+  const getVisualIndicatorRect = () => {
+    if (!indicator.classList.contains("is-positioned") || isMobileNavMode()) return null;
+    const indBounds = indicator.getBoundingClientRect();
+    const navBounds = nav.getBoundingClientRect();
+    if (!indBounds.width) return null;
+    return {
+      x: Number((indBounds.left - navBounds.left + nav.scrollLeft).toFixed(2)),
+      y: Number((indBounds.top - navBounds.top + nav.scrollTop).toFixed(2)),
+      w: Number(indBounds.width.toFixed(2)),
+      h: Number((indBounds.height || UNDERLINE_HEIGHT).toFixed(2))
+    };
   };
 
   let hoverTargetLink = null;
+  let hoverLeaveTimer = 0;
+
+  const cancelHoverLeaveTimer = () => {
+    if (hoverLeaveTimer) {
+      clearTimeout(hoverLeaveTimer);
+      hoverLeaveTimer = 0;
+    }
+  };
+
   const setHoverTarget = (link) => {
     if (hoverTargetLink && hoverTargetLink !== link) {
       hoverTargetLink.classList.remove("is-hover-target");
     }
     hoverTargetLink = link || null;
-    if (hoverTargetLink) hoverTargetLink.classList.add("is-hover-target");
+    if (hoverTargetLink && !hoverTargetLink.classList.contains("active")) {
+      hoverTargetLink.classList.add("is-hover-target");
+    }
   };
 
   const supportsCrossDocVT = () =>
@@ -531,19 +565,15 @@ function setupOperationalNavPill(nav) {
   };
 
   const saveHandoffForLink = (destLink) => {
-    if (!destLink || !indicator.classList.contains("is-positioned")) return;
-    const indBounds = indicator.getBoundingClientRect();
-    const navBounds = nav.getBoundingClientRect();
+    const visual = getVisualIndicatorRect();
     const destRect = measureLink(destLink);
-    if (!indBounds.width || !destRect || !destRect.w) return;
-    const indX = indBounds.left - navBounds.left + nav.scrollLeft;
-    const indY = indBounds.top - navBounds.top + nav.scrollTop;
+    if (!visual || !destRect || !destRect.w) return;
     try {
       sessionStorage.setItem(NAV_PILL_HANDOFF_KEY, JSON.stringify({
-        dx: Math.round(indX - destRect.x),
-        dy: Math.round(indY - destRect.y),
-        w: Math.round(indBounds.width),
-        h: Math.round(indBounds.height) || UNDERLINE_HEIGHT,
+        dx: Number((visual.x - destRect.x).toFixed(2)),
+        dy: Number((visual.y - destRect.y).toFixed(2)),
+        w: visual.w,
+        h: visual.h,
         targetHref: destLink.getAttribute("href") || "",
         ts: Date.now()
       }));
@@ -554,7 +584,7 @@ function setupOperationalNavPill(nav) {
     const rect = measureLink(target);
     if (!rect) return;
     indicator.classList.add("is-initializing");
-    applyRect(indicator, "pill", fromRect);
+    applyRect(fromRect);
     indicator.style.opacity = "1";
     indicator.classList.add("is-positioned");
     nav.classList.add("nav-pill-ready", "nav-pill-gliding");
@@ -564,23 +594,23 @@ function setupOperationalNavPill(nav) {
     requestAnimationFrame(() => {
       const freshTargetRect = measureLink(target) || rect;
       indicator.classList.remove("is-initializing");
-      applyRect(indicator, "pill", freshTargetRect);
+      applyRect(freshTargetRect);
       glideTimer = setTimeout(() => {
         nav.classList.remove("nav-pill-gliding");
         glideTimer = setTimeout(() => {
           isGlidingFromNav = false;
           glideTimer = 0;
-          const settledRect = measureLink(navigatingLink || activeLink());
-          if (settledRect) applyRect(indicator, "pill", settledRect);
-        }, 360);
+          const settledRect = measureLink(navigatingLink || hoverTargetLink || activeLink());
+          if (settledRect) applyRect(settledRect);
+        }, 420);
       }, 120);
     });
   };
 
-  const moveActive = (link, options = {}) => {
+  const moveIndicator = (link, options = {}) => {
     const rect = measureLink(link);
     if (!rect) {
-      if (!nav.getClientRects().length) indicator.style.opacity = "0";
+      if (!nav.getClientRects().length || isMobileNavMode()) indicator.style.opacity = "0";
       return;
     }
 
@@ -597,7 +627,7 @@ function setupOperationalNavPill(nav) {
     } else {
       indicator.classList.remove("is-initializing");
     }
-    applyRect(indicator, "pill", rect);
+    applyRect(rect);
     indicator.style.opacity = "1";
     nav.classList.add("nav-pill-ready");
 
@@ -608,77 +638,27 @@ function setupOperationalNavPill(nav) {
     }
   };
 
-  let hoverSnapRaf = 0;
-  let hoverLeaveTimer = 0;
-  const cancelHoverTimers = () => {
-    if (hoverSnapRaf) {
-      cancelAnimationFrame(hoverSnapRaf);
-      hoverSnapRaf = 0;
-    }
-    if (hoverLeaveTimer) {
-      clearTimeout(hoverLeaveTimer);
-      hoverLeaveTimer = 0;
-    }
-  };
-
-  const isHoverCurrentlyOpaque = () => {
-    if (hoverIndicator.classList.contains("is-visible")) return true;
-    if (typeof getComputedStyle === "function") {
-      return parseFloat(getComputedStyle(hoverIndicator).opacity) >= 0.05;
-    }
-    return false;
-  };
-
-  const showHover = (link) => {
-    const rect = measureLink(link);
-    if (!rect) {
-      hideHover();
-      return;
-    }
-    cancelHoverTimers();
+  const glideToHoverLink = (link) => {
+    if (!link || isMobileNavMode()) return;
+    cancelHoverLeaveTimer();
+    stopGlidingState();
     setHoverTarget(link);
-    const wasAnchoredInNav = hoverIndicator.dataset.anchored === "1";
-    hoverIndicator.dataset.anchored = "1";
-    const shouldSnap = !wasAnchoredInNav && !isHoverCurrentlyOpaque();
-    if (shouldSnap) {
-      hoverIndicator.classList.add("is-initializing");
-      applyRect(hoverIndicator, "hover", rect);
-      hoverIndicator.offsetWidth;
-      hoverSnapRaf = requestAnimationFrame(() => {
-        hoverSnapRaf = 0;
-        if (hoverTargetLink !== link) return;
-        hoverIndicator.classList.remove("is-initializing");
-        hoverIndicator.classList.add("is-visible");
-      });
-      return;
-    }
-    hoverIndicator.classList.remove("is-initializing");
-    applyRect(hoverIndicator, "hover", rect);
-    hoverIndicator.classList.add("is-visible");
+    moveIndicator(link);
   };
 
-  const hideHover = (anchorLink, immediate = false) => {
-    cancelHoverTimers();
-    setHoverTarget(null);
-    if (anchorLink) {
-      const anchorRect = measureLink(anchorLink);
-      if (anchorRect) {
-        hoverIndicator.dataset.anchored = "1";
-        hoverIndicator.classList.remove("is-initializing");
-        applyRect(hoverIndicator, "hover", anchorRect);
-      }
-      hoverIndicator.classList.remove("is-visible", "is-pressed");
-      return;
-    }
-    const performHide = () => {
+  const returnToActiveLink = (immediate = false) => {
+    cancelHoverLeaveTimer();
+    const performReturn = () => {
       hoverLeaveTimer = 0;
-      hoverIndicator.dataset.anchored = "0";
-      hoverIndicator.classList.remove("is-visible", "is-pressed");
+      if (navigatingLink) return;
+      setHoverTarget(null);
+      const current = activeLink();
+      if (current) moveIndicator(current, { instant: immediate && !indicator.classList.contains("is-positioned") });
     };
     if (immediate) {
-      performHide();
+      performReturn();
     } else {
-      hoverLeaveTimer = setTimeout(performHide, 65);
+      hoverLeaveTimer = setTimeout(performReturn, 45);
     }
   };
 
@@ -690,9 +670,9 @@ function setupOperationalNavPill(nav) {
       cameFromNavHandoff = true;
       clearNavPillHandoff();
       const needsGlide =
-        Math.abs(handoff.dx) > 2 ||
-        Math.abs(handoff.dy) > 2 ||
-        Math.abs(handoff.w - targetRect.w) > 2;
+        Math.abs(handoff.dx) > 1.5 ||
+        Math.abs(handoff.dy) > 1.5 ||
+        Math.abs(handoff.w - targetRect.w) > 1.5;
       if (needsGlide && !prefersReducedMotion()) {
         startFallbackActiveGlide(target, {
           x: targetRect.x + handoff.dx,
@@ -708,58 +688,50 @@ function setupOperationalNavPill(nav) {
   };
 
   const restoreActive = (options = {}) => {
-    const target = navigatingLink || activeLink();
+    const target = navigatingLink || hoverTargetLink || activeLink();
     if (!target) return;
 
     if (!indicator.classList.contains("is-positioned")) {
-      // When native Cross-Document View Transitions are supported, place the
-      // indicator directly at the destination link so ::view-transition-new
-      // captures it cleanly; pagereveal falls back to CSS handoff if VT didn't run.
+      // With native Cross-Document View Transitions, place the single indicator at the
+      // destination link so ::view-transition-new captures it cleanly; pagereveal handles
+      // CSS handoff fallback if the View Transition did not run.
       if (supportsCrossDocVT()) {
-        moveActive(target, { instant: true });
+        moveIndicator(target, { instant: true });
         return;
       }
       if (applySavedHandoffIfNeeded(target)) {
         triggerFallbackPageEntrance();
         return;
       }
-      moveActive(target, { instant: true });
+      moveIndicator(target, { instant: true });
       return;
     }
 
     if (isGlidingFromNav && !options.instant) {
       const rect = measureLink(target);
-      if (rect) applyRect(indicator, "pill", rect);
+      if (rect) applyRect(rect);
       return;
     }
 
-    moveActive(target, options);
+    moveIndicator(target, options);
   };
 
   nav.addEventListener("pointerover", (event) => {
-    if (navigatingLink) return;
+    if (navigatingLink || event.pointerType === "touch" || isMobileNavMode()) return;
     const link = event.target.closest("a");
     if (!link || !nav.contains(link) || link.hidden) return;
-    if (link.classList.contains("active")) {
-      hideHover(link);
-    } else {
-      showHover(link);
-    }
+    glideToHoverLink(link);
   });
 
   nav.addEventListener("pointerdown", (event) => {
+    if (isMobileNavMode()) return;
     const link = event.target.closest("a");
     if (!link || !nav.contains(link)) return;
-    if (link.classList.contains("active")) {
-      indicator.classList.add("is-pressed");
-    } else {
-      hoverIndicator.classList.add("is-pressed");
-    }
+    indicator.classList.add("is-pressed");
   });
 
   const clearPressed = () => {
     indicator.classList.remove("is-pressed");
-    hoverIndicator.classList.remove("is-pressed");
   };
   window.addEventListener("pointerup", clearPressed);
   window.addEventListener("pointercancel", clearPressed);
@@ -768,17 +740,27 @@ function setupOperationalNavPill(nav) {
     const link = event.target.closest("a");
     if (!link || !nav.contains(link)) return;
     clearPressed();
+    if (isMobileNavMode()) return;
     const isModified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
     if (event.defaultPrevented || isModified || link.classList.contains("active")) return;
 
-    // Record exact live active-underline offset relative to destination link before sliding
+    // Preserve live visual underline position so already-hovered links never restart or flicker.
+    cancelHoverLeaveTimer();
+    stopGlidingState();
     saveHandoffForLink(link);
     navigatingLink = link;
-    hideHover(null, true);
-    stopGlidingState();
+
+    const visual = getVisualIndicatorRect();
+    const destRect = measureLink(link);
+    const alreadyUnderLink = Boolean(
+      visual && destRect &&
+      Math.abs(visual.x - destRect.x) <= 2 &&
+      Math.abs(visual.w - destRect.w) <= 2
+    );
 
     const activateLinkNow = () => {
       clickSlideTimer = 0;
+      setHoverTarget(null);
       const currentActive = activeLink();
       if (currentActive && currentActive !== link) {
         currentActive.classList.remove("active");
@@ -786,19 +768,22 @@ function setupOperationalNavPill(nav) {
       }
       link.classList.add("active");
       link.setAttribute("aria-current", "page");
-      moveActive(link);
+      moveIndicator(link);
     };
 
-    if (supportsCrossDocVT()) {
-      // Let native Cross-Document View Transition capture the old active underline
-      // cleanly without double-sliding; fall back to CSS slide if navigation is slow/prevented.
-      clickSlideTimer = setTimeout(activateLinkNow, 80);
+    if (alreadyUnderLink) {
+      // Underline is already under this hovered link — promote active styling without replaying slide.
+      activateLinkNow();
+    } else if (supportsCrossDocVT()) {
+      // Let native Cross-Document View Transition capture the indicator's exact live rect and glide
+      // seamlessly across the page swap; fall back to in-page slide if navigation is slow/prevented.
+      clickSlideTimer = setTimeout(activateLinkNow, 90);
     } else {
       activateLinkNow();
     }
   });
 
-  // Coordinate cleanly with native Cross-Document View Transitions
+  // Coordinate cleanly with native Cross-Document View Transitions.
   window.addEventListener("pageswap", (event) => {
     if (clickSlideTimer) {
       clearTimeout(clickSlideTimer);
@@ -809,7 +794,7 @@ function setupOperationalNavPill(nav) {
     }
   });
 
-  // Update handoff right before document swap for non-VT browsers
+  // Update handoff right before document swap for non-VT browsers.
   window.addEventListener("pagehide", () => {
     if (navigatingLink) saveHandoffForLink(navigatingLink);
   });
@@ -830,69 +815,72 @@ function setupOperationalNavPill(nav) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) {
       navigatingLink = null;
+      cancelHoverLeaveTimer();
       stopGlidingState();
       clearPressed();
-      hideHover(null, true);
+      setHoverTarget(null);
       restoreActive({ instant: true });
     }
   });
 
-  nav.addEventListener("pointerleave", () => {
+  nav.addEventListener("pointerleave", (event) => {
     clearPressed();
-    if (!navigatingLink) hideHover();
+    if (event.pointerType === "touch" || isMobileNavMode() || navigatingLink) return;
+    returnToActiveLink(false);
   });
 
   nav.addEventListener("focusin", (event) => {
-    if (navigatingLink) return;
+    if (navigatingLink || isMobileNavMode()) return;
     const link = event.target.closest("a");
     if (!link || !nav.contains(link) || link.hidden) return;
-    if (link.classList.contains("active")) {
-      hideHover(link);
-    } else {
-      showHover(link);
-    }
+    glideToHoverLink(link);
   });
 
   nav.addEventListener("focusout", (event) => {
-    if (navigatingLink) return;
+    if (navigatingLink || isMobileNavMode()) return;
     const nextLink = event.relatedTarget && event.relatedTarget.closest
       ? event.relatedTarget.closest("a")
       : null;
-    if (nextLink && nav.contains(nextLink) && !nextLink.hidden && !nextLink.classList.contains("active")) {
-      showHover(nextLink);
+    if (nextLink && nav.contains(nextLink) && !nextLink.hidden) {
+      glideToHoverLink(nextLink);
     } else {
-      hideHover();
+      returnToActiveLink(false);
     }
   });
 
-  window.addEventListener("resize", () => requestAnimationFrame(() => restoreActive({ instant: true })));
+  window.addEventListener("resize", () => requestAnimationFrame(() => {
+    lastAppliedRect = null;
+    if (isMobileNavMode()) {
+      indicator.style.opacity = "0";
+      return;
+    }
+    restoreActive({ instant: true });
+  }));
+
   if (typeof ResizeObserver === "function") {
     const ro = new ResizeObserver(() => {
-      if (!indicator.classList.contains("is-positioned")) return;
-      const target = navigatingLink || activeLink();
+      if (!indicator.classList.contains("is-positioned") || isMobileNavMode()) return;
+      const target = navigatingLink || hoverTargetLink || activeLink();
       const rect = measureLink(target);
       if (!rect) return;
       if (isGlidingFromNav) {
-        applyRect(indicator, "pill", rect);
+        applyRect(rect);
       } else {
-        moveActive(target, { instant: true });
-      }
-      if (hoverTargetLink && hoverIndicator.classList.contains("is-visible")) {
-        const hoverRect = measureLink(hoverTargetLink);
-        if (hoverRect) applyRect(hoverIndicator, "hover", hoverRect);
+        moveIndicator(target, { instant: true });
       }
     });
     ro.observe(nav);
   }
+
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
-      if (indicator.classList.contains("is-positioned") && !isGlidingFromNav) {
+      if (indicator.classList.contains("is-positioned") && !isGlidingFromNav && !isMobileNavMode()) {
         restoreActive({ instant: true });
       }
     });
   }
 
-  nav._operationalNavPill = { move: moveActive, restoreActive };
+  nav._operationalNavPill = { move: moveIndicator, restoreActive };
 }
 
 function refreshOperationalNavPill(role) {

@@ -55,7 +55,7 @@
   --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --nav-ease: cubic-bezier(0.45, 0, 0.25, 1);
+  --nav-ease: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -11058,9 +11058,9 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
   text-shadow: 0 0 0 rgba(245, 166, 35, 0);
   white-space: nowrap;
   transition:
-    color 280ms var(--nav-ease),
+    color 300ms var(--nav-ease),
     text-shadow 300ms var(--nav-ease),
-    opacity 240ms var(--nav-ease);
+    opacity 260ms var(--nav-ease);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a .nav-icon,
@@ -11071,10 +11071,10 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
   filter: drop-shadow(0 0 0 rgba(245, 166, 35, 0));
   transform: none;
   transition:
-    background-color 280ms var(--nav-ease),
-    color 280ms var(--nav-ease),
+    background-color 300ms var(--nav-ease),
+    color 300ms var(--nav-ease),
     filter 300ms var(--nav-ease),
-    opacity 240ms var(--nav-ease);
+    opacity 260ms var(--nav-ease);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:hover .nav-icon,
@@ -11084,62 +11084,29 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
   transform: none;
 }
 
-/* Pure GPU-composited sliding underline indicators (translate3d + scaleX — zero layout reflow) */
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  width: 100px;
-  height: var(--hover-h, 3px);
-  border: 0;
-  border-radius: 2px;
-  background: rgba(245, 166, 35, 0.88);
-  box-shadow: 0 0 8px rgba(245, 166, 35, 0.36);
-  box-sizing: border-box;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(var(--hover-x, 0px), var(--hover-y, 0px), 0) scaleX(var(--hover-sx, 0.72));
-  transform-origin: 0 50%;
-  will-change: transform, opacity;
-  transition:
-    transform 420ms var(--nav-ease),
-    opacity 240ms var(--nav-ease);
-}
-
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator.is-initializing {
-  transition: none !important;
-}
-
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator.is-visible {
-  opacity: 1;
-}
-
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator.is-pressed {
-  background: var(--amber);
-  box-shadow: 0 0 10px rgba(245, 166, 35, 0.48);
-}
-
+/* Single reusable sliding yellow underline indicator (smooth position + width + glow) */
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator {
   position: absolute;
   z-index: 2;
   top: 0;
   left: 0;
-  width: 100px;
+  width: var(--pill-w, 72px);
   height: var(--pill-h, 3px);
   border: 0;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--amber);
-  box-shadow: 0 0 9px rgba(245, 166, 35, 0.46);
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.48);
   box-sizing: border-box;
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0) scaleX(var(--pill-sx, 0.72));
-  transform-origin: 0 50%;
+  transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
   view-transition-name: lumina-nav-active-underline;
-  will-change: transform, opacity;
+  will-change: transform, width;
   transition:
-    transform 460ms var(--nav-ease),
+    transform 500ms var(--nav-ease),
+    width 500ms var(--nav-ease),
+    box-shadow 300ms var(--nav-ease),
+    background-color 300ms var(--nav-ease),
     opacity 240ms var(--nav-ease);
 }
 
@@ -11148,8 +11115,8 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator.is-pressed {
-  background: #E59819;
-  box-shadow: 0 0 6px rgba(245, 166, 35, 0.36);
+  background: #F7B742;
+  box-shadow: 0 0 12px rgba(245, 166, 35, 0.56);
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a::before {
@@ -11157,7 +11124,6 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
 }
 
 /* Hovered/focused inactive nav links illuminate with brand yellow/gold text, icon, and subtle glow */
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):hover,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):focus-visible,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active).is-hover-target {
   background: transparent !important;
@@ -11167,12 +11133,27 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
   text-decoration: none;
 }
 
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):hover .nav-icon,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):focus-visible .nav-icon,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active).is-hover-target .nav-icon {
   background-color: var(--amber) !important;
   color: var(--amber) !important;
   filter: drop-shadow(0 0 5px rgba(245, 166, 35, 0.42));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):hover {
+    background: transparent !important;
+    color: var(--amber) !important;
+    text-shadow: 0 0 10px rgba(245, 166, 35, 0.34);
+    transform: none;
+    text-decoration: none;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:not(.active):hover .nav-icon {
+    background-color: var(--amber) !important;
+    color: var(--amber) !important;
+    filter: drop-shadow(0 0 5px rgba(245, 166, 35, 0.42));
+  }
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
@@ -11194,9 +11175,9 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .na
   right: 10px;
   bottom: 2px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--amber);
-  box-shadow: 0 0 9px rgba(245, 166, 35, 0.46);
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.48);
   pointer-events: none;
 }
 
@@ -12616,7 +12597,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell >
 
 ::view-transition-group(lumina-nav-active-underline) {
   z-index: 25;
-  animation-duration: 460ms;
+  animation-duration: 500ms;
   animation-timing-function: var(--nav-ease);
 }
 
@@ -14703,10 +14684,13 @@ body:has(.modal-backdrop.open) {
       visibility 0s linear 0s;
   }
 
-  /* Hide horizontal desktop underline trackers inside vertical dropdown */
+  /* Hide horizontal desktop underline tracker inside vertical mobile/tablet dropdown */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-pill-indicator,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-indicator,
   body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-active-pill,
   body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-pill {
     display: none !important;
+    view-transition-name: none !important;
   }
 
   body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a {
@@ -14744,8 +14728,10 @@ body:has(.modal-backdrop.open) {
     font-weight: 600;
   }
 
-  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active::after {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active::after,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links.nav-pill-ready a.active::after {
     content: "";
+    display: block;
     position: absolute;
     left: 12px;
     right: 12px;

@@ -3012,7 +3012,7 @@ select:focus-visible {
 
 /* Login page scale and line icons. */
 .auth-form-wrap {
-  padding: 56px 48px;
+  padding: 44px 48px;
 }
 
 .auth-card {
@@ -3021,7 +3021,7 @@ select:focus-visible {
 
 .auth-logo {
   justify-content: center;
-  margin-bottom: 1px;
+  margin-bottom: 6px;
 }
 
 .auth-logo img {
@@ -3032,29 +3032,42 @@ select:focus-visible {
 }
 
 .auth-title {
-  font-size: 3rem;
-  margin-top: 3px;
+  font-size: 2.75rem;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 4px 0 6px;
   text-align: center;
 }
 
 .auth-subtitle {
-  font-size: 1rem;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: #4B5563;
+  margin: 0 0 3px;
   text-align: center;
 }
 
 .auth-location {
-  font-size: 0.92rem;
-  margin-bottom: 34px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--gray-500);
+  margin: 0 0 28px;
   text-align: center;
 }
 
 .auth-card .field {
+  margin-bottom: 18px;
+}
+
+.auth-card form .field:last-of-type {
   margin-bottom: 22px;
 }
 
 .auth-card .field label {
-  font-size: 0.92rem;
-  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin-bottom: 7px;
 }
 
 .auth-card .field input {
@@ -3062,6 +3075,48 @@ select:focus-visible {
   padding: 13px 48px 13px 48px;
   border-radius: 6px;
   font-size: 1rem;
+  color: var(--gray-900);
+}
+
+.auth-card .field input::placeholder {
+  color: var(--gray-500);
+  opacity: 0.82;
+}
+
+.auth-card .field input:focus-visible {
+  outline: 2px solid rgba(245, 166, 35, 0.35);
+  outline-offset: 1px;
+}
+
+.auth-card .forgot-link {
+  width: fit-content;
+  margin: 8px 0 0 auto;
+  padding: 2px 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #4B5563;
+}
+
+.auth-card .forgot-link:hover,
+.auth-card .forgot-link:focus-visible {
+  color: var(--navy-900);
+  text-decoration: underline;
+}
+
+.auth-card .auth-footer-note {
+  margin-top: 22px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #4B5563;
+  text-align: center;
+}
+
+.auth-card .auth-footer-sub {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--gray-500);
+  text-align: center;
 }
 
 .auth-card .field .input-icon {
@@ -3104,11 +3159,12 @@ select:focus-visible {
 }
 
 .auth-card #loginBtn,
+.auth-card #superLoginBtn,
 .auth-card #sendResetBtn,
 .auth-card .forgot-confirm-btn {
   min-height: 52px;
   border-radius: 6px;
-  font-size: 1.05rem;
+  font-size: 1rem;
   text-decoration: none;
 }
 
@@ -3207,8 +3263,8 @@ select:focus-visible {
 }
 
 .auth-card .form-footer {
-  font-size: 0.75rem !important;
-  line-height: 1.6;
+  font-size: 0.85rem;
+  line-height: 1.55;
 }
 
 @media (max-width: 860px) {
@@ -15457,8 +15513,8 @@ body:has(.modal-backdrop.open) {
   }
 
   .auth-title {
-    margin: 2px 0 6px;
-    font-size: clamp(calc(1.5rem + 2px), calc(6.2vw + 2px), calc(1.75rem + 2px));
+    margin: 4px 0 6px;
+    font-size: clamp(1.55rem, 6vw, 1.82rem);
     line-height: 1.22;
     letter-spacing: -0.015em;
   }
@@ -15469,13 +15525,15 @@ body:has(.modal-backdrop.open) {
 
   .auth-subtitle {
     margin: 0 0 3px;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     line-height: 1.45;
+    color: #4B5563;
   }
 
   .auth-location {
     margin: 0 0 22px;
-    font-size: 0.82rem;
+    font-size: 0.86rem;
+    color: var(--gray-500);
   }
 
   .auth-card .field {
@@ -15483,12 +15541,12 @@ body:has(.modal-backdrop.open) {
   }
 
   .auth-card form .field:last-of-type {
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
 
   .auth-card .field label {
     margin-bottom: 6px;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
 
   .auth-card .field input {
@@ -15564,21 +15622,21 @@ body:has(.modal-backdrop.open) {
   }
 
   .auth-card > .form-footer:first-of-type:not(:last-of-type) {
-    margin-top: 16px !important;
+    margin-top: 18px !important;
     text-align: center !important;
-    font-size: 0.76rem !important;
-    line-height: 1.5;
-    color: var(--gray-500);
+    font-size: 0.84rem !important;
+    line-height: 1.52;
+    color: #4B5563;
   }
 
   .auth-card > .form-footer:last-of-type,
   .auth-card .auth-step.active > .form-footer:last-of-type {
     margin-top: auto !important;
-    padding-top: 28px;
+    padding-top: 24px;
     padding-bottom: 4px;
     text-align: center !important;
-    font-size: 0.78rem !important;
-    line-height: 1.45;
+    font-size: 0.84rem !important;
+    line-height: 1.5;
     color: var(--gray-500);
   }
 }

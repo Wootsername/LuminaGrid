@@ -83,7 +83,7 @@ if (superLoginForm) {
       }
       superLoginError.style.display = "block";
       superLoginBtn.disabled = false;
-      superLoginBtn.textContent = "Sign In as Super Administrator";
+      superLoginBtn.textContent = "Sign In as Super Admin";
     }
   });
 }

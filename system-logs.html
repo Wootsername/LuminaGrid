@@ -7,7 +7,7 @@
   <title>LuminaGrid — System Logs & Analytics</title>
   <meta name="description"
     content="LuminaGrid System Logs — Chronological event trail and system analytics for monitoring nodes and telemetry">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=admin-audit-pagination">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -46,7 +46,7 @@
       <div class="page-header page-header-card admin-logs-header">
         <div>
           <h1>System Logs & Audit Analytics</h1>
-          <p class="subtitle">Real-time event logs of node heartbeats, fault detections, and system operations.</p>
+          <p class="subtitle">Operational event history and user/node management activity across LuminaGrid.</p>
         </div>
         <a href="node-management.html" class="admin-back-link">← Back to Admin</a>
       </div>
@@ -61,6 +61,7 @@
               <span class="system-log-filter-count" id="activeLogFilterCount" aria-live="polite">0 Active</span>
             </div>
             <div class="system-log-filter-actions">
+              <button type="button" class="system-log-clear-all" id="exportLogsCsv">Export CSV</button>
               <button type="button" class="system-log-clear-all" id="clearLogFilters">Clear All</button>
               <button type="button" class="system-log-apply" id="applyLogFilters">
                 <span class="system-log-apply-icon" aria-hidden="true"></span>
@@ -87,6 +88,7 @@
                 <option value="Fault Resolved" data-log-filter="resolved">Fault Resolved</option>
                 <option value="Database Notification" data-log-filter="notification">Database Notification</option>
                 <option value="Maintenance Activity" data-log-filter="maintenance">Maintenance Activity</option>
+                <option value="Admin Audit" data-log-filter="audit">Admin Audit</option>
               </select>
             </div>
 
@@ -151,6 +153,24 @@
             </tbody>
           </table>
         </div>
+        <div class="system-log-pagination" id="logPagination" aria-label="System log pages">
+          <span class="system-log-page-summary" id="logPageSummary" aria-live="polite">Showing 0 entries</span>
+          <div class="system-log-page-buttons" id="logPageButtons"></div>
+          <label class="system-log-page-size" for="logPageSize">
+            Rows
+            <select id="logPageSize">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+            per page
+          </label>
+          <label class="system-log-page-jump" for="logPageJump">
+            Go to
+            <input id="logPageJump" type="number" min="1" inputmode="numeric" placeholder="Page #">
+          </label>
+          <button type="button" class="system-log-page-button" id="goToLogPage">Go</button>
+        </div>
       </div>
     </div>
 
@@ -161,10 +181,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/telemetry-time.js"></script>
-  <script src="js/data-service.js"></script>
+  <script src="js/data-service.js?v=admin-audit-pagination"></script>
   <script src="js/utils.js"></script>
   <script src="js/profile.js"></script>
-  <script src="js/system-logs.js"></script>
+  <script src="js/system-logs.js?v=admin-audit-pagination"></script>
 </body>
 
 </html>

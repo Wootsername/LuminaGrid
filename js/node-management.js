@@ -7,6 +7,28 @@ paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
 
+async function recordNodeAudit(action, nodeId, summary) {
+  try {
+    await DataService.addAuditLog({
+      action,
+      entity_type: "Node",
+      entity_id: nodeId,
+      summary
+    });
+    return true;
+  } catch (err) {
+    console.warn("Could not save node audit entry:", err);
+    return false;
+  }
+}
+
+function showNodeAuditResult(auditSaved, successMessage, title) {
+  const message = auditSaved
+    ? successMessage
+    : `${successMessage} The audit entry could not be saved; check Firebase rules for /audit_log.`;
+  showNodeToast(message, { type: auditSaved ? "success" : "warning", title });
+}
+
 // Electricians can remove retired node registrations, while registration,
 // settings, editing, and account administration remain administrator actions.
 const electricianReadOnly = currentRole === "electrician";
@@ -140,10 +162,15 @@ document.getElementById("nodeForm").addEventListener("submit", async (e) => {
     // status is "Offline" and last_seen is intentionally absent until a real
     // device heartbeat exists.
     await DataService.upsertStreetlight(record);
+    const auditSaved = await recordNodeAudit(
+      "created",
+      record.streetlight_id,
+      `Registered node ${record.node_id} (${record.pole_number}) at ${record.location}.`
+    );
 
     nodeModal.classList.remove("open");
     e.target.reset();
-    showNodeToast(`Node ${record.node_id} registered successfully.`);
+    showNodeAuditResult(auditSaved, `Node ${record.node_id} registered successfully.`, "Node Registered");
     await renderNodeTable();
   } catch (err) {
     console.error("[node-management] registration failed:", err);
@@ -258,7 +285,8 @@ document.getElementById("nodeTableBody").addEventListener("click", async (event)
   button.disabled = true;
   try {
     await DataService.deleteStreetlight(id);
-    showNodeToast(`${label} deleted from registered nodes.`);
+    const auditSaved = await recordNodeAudit("deleted", id, `Deleted node ${label} (streetlight ID ${id}).`);
+    showNodeAuditResult(auditSaved, `${label} deleted from registered nodes.`, "Node Deleted");
     await renderNodeTable();
   } catch (err) {
     console.error("[node-management] node deletion failed:", err);
@@ -332,10 +360,17 @@ document.getElementById("editNodeForm").addEventListener("submit", async (e) => 
       // Operational status is worker-owned; never overwrite it from UI controls.
       status: base.status || "Offline"
     };
+    const changedFields = ["node_id", "pole_number", "location", "latitude", "longitude"]
+      .filter((field) => String(base[field] ?? "") !== String(payload[field] ?? ""));
     await DataService.upsertStreetlight(payload);
     const label = updatedNodeId || updatedPole || editingNodeId;
+    const auditSaved = await recordNodeAudit(
+      "updated",
+      editingNodeId,
+      `Updated node ${label}${changedFields.length ? `; changed fields: ${changedFields.join(", ")}.` : "; no displayed fields changed."}`
+    );
     closeEditNodeModal();
-    showNodeToast(`Node ${label} details saved successfully.`, { title: "Node Details Saved" });
+    showNodeAuditResult(auditSaved, `Node ${label} details saved successfully.`, "Node Details Saved");
     renderNodeTable();
   } catch (err) {
     const msg = err && err.message ? err.message : "Could not update the node. Please try again.";

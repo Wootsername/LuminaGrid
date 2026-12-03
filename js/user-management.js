@@ -37,6 +37,30 @@ function updateUserAccountsCount(visible, total) {
 
 let _allUsers = [];
 
+async function recordUserAudit(action, userId, summary) {
+  try {
+    await DataService.addAuditLog({
+      action,
+      entity_type: "User",
+      entity_id: userId,
+      summary
+    });
+    return true;
+  } catch (err) {
+    console.warn("Could not save user audit entry:", err);
+    return false;
+  }
+}
+
+function showUserActionResult(auditSaved, successMessage, title) {
+  const message = auditSaved
+    ? successMessage
+    : `${successMessage} The audit entry could not be saved; check Firebase rules for /audit_log.`;
+  if (typeof showLuminaToast === "function") {
+    showLuminaToast(message, { type: auditSaved ? "success" : "warning", title });
+  }
+}
+
 function renderUserRows(users) {
   const body = document.getElementById("userTableBody");
   updateUserAccountsCount(users.length, _allUsers.length);
@@ -115,10 +139,13 @@ async function renderUsers() {
 async function deactivate(userId) {
   if (!confirm("Deactivate this user account?")) return;
   try {
-    await DataService.deactivateUser(userId);
-    if (typeof showLuminaToast === "function") {
-      showLuminaToast("The account is deactivated and can be reactivated later.", { title: "Account Deactivated" });
-    }
+    const user = await DataService.deactivateUser(userId);
+    const auditSaved = await recordUserAudit(
+      "deactivated",
+      userId,
+      `Deactivated user ${userId} (${[user && user.first_name, user && user.last_name].filter(Boolean).join(" ") || "unnamed"}).`
+    );
+    showUserActionResult(auditSaved, "The account is deactivated and can be reactivated later.", "Account Deactivated");
     await renderUsers();
   } catch (err) {
     const message = err && err.message ? err.message : "Could not deactivate this account.";
@@ -131,10 +158,13 @@ window.deactivate = deactivate;
 async function reactivate(userId) {
   if (!confirm("Reactivate this user account?")) return;
   try {
-    await DataService.reactivateUser(userId);
-    if (typeof showLuminaToast === "function") {
-      showLuminaToast("The account is active again.", { title: "Account Reactivated" });
-    }
+    const user = await DataService.reactivateUser(userId);
+    const auditSaved = await recordUserAudit(
+      "reactivated",
+      userId,
+      `Reactivated user ${userId} (${[user && user.first_name, user && user.last_name].filter(Boolean).join(" ") || "unnamed"}).`
+    );
+    showUserActionResult(auditSaved, "The account is active again.", "Account Reactivated");
     await renderUsers();
   } catch (err) {
     const message = err && err.message ? err.message : "Could not reactivate this account.";
@@ -203,10 +233,13 @@ document.getElementById("editUserForm").addEventListener("submit", async (e) => 
       last_name: document.getElementById("editLastName").value.trim(),
       contact_number: contactNumber
     });
+    const auditSaved = await recordUserAudit(
+      "updated",
+      editingUserId,
+      `Updated user ${editingUserId} (${updatedName || "unnamed"}); changed fields: name, contact number.`
+    );
     closeEditModal();
-    if (typeof showLuminaToast === "function") {
-      showLuminaToast(`${updatedName || "User"} account updated successfully.`, { title: "Account Updated" });
-    }
+    showUserActionResult(auditSaved, `${updatedName || "User"} account updated successfully.`, "Account Updated");
     renderUsers();
   } catch (err) {
     const msg = err && err.message ? err.message : "Could not update the account. Please try again.";
@@ -237,7 +270,7 @@ document.getElementById("userForm").addEventListener("submit", async (e) => {
   document.getElementById("contactNumber").setCustomValidity("");
   const createdName = `${document.getElementById("firstName").value.trim()} ${document.getElementById("lastName").value.trim()}`.trim();
   try {
-    await DataService.addUser({
+    const createdUser = await DataService.addUser({
       first_name: document.getElementById("firstName").value.trim(),
       last_name: document.getElementById("lastName").value.trim(),
       email: document.getElementById("email").value.trim(),
@@ -247,11 +280,14 @@ document.getElementById("userForm").addEventListener("submit", async (e) => {
       // never written to the Realtime Database /user node.
       password: document.getElementById("userPassword").value
     });
+    const auditSaved = await recordUserAudit(
+      "created",
+      createdUser.user_id,
+      `Created user ${createdUser.user_id} (${createdName || "unnamed"}), role ${createdUser.role || "unknown"}.`
+    );
     modal.classList.remove("open");
     e.target.reset();
-    if (typeof showLuminaToast === "function") {
-      showLuminaToast(`${createdName || "User"} account created successfully.`, { title: "Account Created" });
-    }
+    showUserActionResult(auditSaved, `${createdName || "User"} account created successfully.`, "Account Created");
     renderUsers();
   } catch (err) {
     // Surface partial/failed creation clearly instead of pretending it worked.

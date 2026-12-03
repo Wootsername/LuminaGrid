@@ -23,6 +23,45 @@ const DataService = (() => {
   const AUTOMATIC_FAULT_TYPES = ["Power Fault", "Bulb Fault", "Node Offline"];
   function isAutomaticFaultType(type) { return AUTOMATIC_FAULT_TYPES.includes(type); }
 
+  // Client-side activity history for the capstone deployment. This is useful
+  // for day-to-day accountability, but it is not tamper-proof: entries are
+  // written by the signed-in browser and must be protected by Realtime
+  // Database rules.
+  async function addAuditLog(event) {
+    const input = event || {};
+    const currentAuthUser = typeof auth !== "undefined" && auth ? auth.currentUser : null;
+    let actor = {};
+    try {
+      actor = {
+        user_id: sessionStorage.getItem("luminagrid_user_id") || "",
+        name: sessionStorage.getItem("luminagrid_name") || "Unknown user",
+        role: sessionStorage.getItem("luminagrid_role") || "unknown"
+      };
+    } catch (_) { /* keep an identifiable fallback for non-browser contexts */ }
+
+    const ref = db.ref("audit_log").push();
+    const entry = {
+      timestamp: firebase.database.ServerValue.TIMESTAMP,
+      actor_uid: currentAuthUser ? currentAuthUser.uid : "",
+      actor_user_id: actor.user_id || "",
+      actor_name: actor.name || "Unknown user",
+      actor_role: actor.role || "unknown",
+      action: String(input.action || "updated"),
+      entity_type: String(input.entity_type || "record"),
+      entity_id: String(input.entity_id || ""),
+      summary: String(input.summary || "Administrative record updated.")
+    };
+    await ref.set(entry);
+    return { ...entry, audit_id: ref.key };
+  }
+
+  async function getAuditLogs() {
+    const snapshot = await db.ref("audit_log").once("value");
+    return Object.entries(snapshot.val() || {})
+      .filter(([, entry]) => entry && typeof entry === "object")
+      .map(([auditId, entry]) => ({ ...entry, audit_id: auditId }));
+  }
+
   // Status is persisted by the trusted worker. Reading a page cannot advance
   // the automatic lifecycle or optimistically declare a node recovered.
   function _enrich(node) {
@@ -952,6 +991,7 @@ const DataService = (() => {
     getFaultReports, resolveFaultReport, isAutomaticFaultType,
     getMaintenanceRecords, addMaintenanceRecord, updateMaintenanceRecord,
     getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount,
+    getAuditLogs, addAuditLog,
     getUsers, getUserByEmail, getUserById, getUserByAuthUid, setAuthUid, getAuthz,
     addUser, deactivateUser, reactivateUser, updateUser,
     getTotalKwhToday, getMonthlyEnergy,

@@ -102,25 +102,27 @@
             <button type="button" class="history-clear-btn" id="clearFaultFilters">Clear Filters</button>
           </div>
         </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Fault ID</th>
-              <th>Node / Pole</th>
-              <th>Fault Type</th>
-              <th>Severity</th>
-              <th>Status</th>
-              <th>Detected At</th>
-              <th>Resolved At</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="faultTableBody">
-            <tr>
-              <td colspan="8" class="empty-state">Loading fault records...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="history-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fault ID</th>
+                <th>Node / Pole</th>
+                <th>Fault Type</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Detected At</th>
+                <th>Resolved At</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="faultTableBody">
+              <tr>
+                <td colspan="8" class="empty-state">Loading fault records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 

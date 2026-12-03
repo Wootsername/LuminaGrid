@@ -283,28 +283,69 @@ function configureRoleNavigation(role) {
     menuToggle.className = "nav-menu-toggle";
     menuToggle.setAttribute("aria-controls", nav.id);
     menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.innerHTML = '<span class="menu-icon" aria-hidden="true"></span><span>Menu</span>';
-    brand.insertAdjacentElement("afterend", menuToggle);
+    menuToggle.setAttribute("aria-label", "Toggle navigation menu");
+    menuToggle.innerHTML = '<span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span>';
+    userChip.insertAdjacentElement("afterend", menuToggle);
 
-    menuToggle.addEventListener("click", () => {
+    const closeNavDropdown = (restoreFocus = false) => {
+      if (!sidebar.classList.contains("nav-open")) return;
+      sidebar.classList.remove("nav-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) menuToggle.focus();
+    };
+
+    menuToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
       const isOpen = sidebar.classList.toggle("nav-open");
       menuToggle.setAttribute("aria-expanded", String(isOpen));
       requestAnimationFrame(() => refreshOperationalNavPill(role));
     });
-    sidebar.addEventListener("keydown", (event) => {
+
+    document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && sidebar.classList.contains("nav-open")) {
-        sidebar.classList.remove("nav-open");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.focus();
+        closeNavDropdown(true);
       }
     });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!sidebar.classList.contains("nav-open")) return;
+      if (sidebar.contains(event.target)) return;
+      closeNavDropdown(false);
+    });
+
     nav.addEventListener("click", (event) => {
       const link = event.target.closest("a");
       if (link && nav.contains(link)) {
-        sidebar.classList.remove("nav-open");
-        menuToggle.setAttribute("aria-expanded", "false");
+        closeNavDropdown(false);
       }
     });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 1024 && sidebar.classList.contains("nav-open")) {
+        closeNavDropdown(false);
+      }
+    });
+  }
+
+  // Mobile/tablet dropdown Logout action (reuses existing desktop #logoutLink handler).
+  if (!nav.querySelector("#mobileLogoutLink")) {
+    const divider = document.createElement("div");
+    divider.className = "nav-dropdown-divider";
+    divider.setAttribute("aria-hidden", "true");
+
+    const mobileLogout = document.createElement("button");
+    mobileLogout.type = "button";
+    mobileLogout.className = "nav-dropdown-logout";
+    mobileLogout.id = "mobileLogoutLink";
+    mobileLogout.innerHTML = '<span class="logout-icon" aria-hidden="true"></span><span>Logout</span>';
+    mobileLogout.addEventListener("click", () => {
+      sidebar.classList.remove("nav-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      logout.click();
+    });
+
+    nav.appendChild(divider);
+    nav.appendChild(mobileLogout);
   }
 
   if (userProfile) {

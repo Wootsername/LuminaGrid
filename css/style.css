@@ -7619,8 +7619,9 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-res
   padding: 16px 18px;
 }
 
-/* Maintenance work orders and history share a responsive two-column workspace. */
+/* Maintenance Management — stacked full-width workspace (Header -> Pending Repairs -> History Table). */
 .maintenance-page > .page-header {
+  margin-bottom: var(--page-section-gap);
   padding: 16px 22px;
   border: 1px solid #E2E8F0;
   border-radius: 12px;
@@ -7630,35 +7631,66 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-res
 
 .maintenance-content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  row-gap: var(--page-section-gap);
+  column-gap: 0;
 }
 
 .maintenance-content-grid > .card {
+  width: 100%;
   min-width: 0;
   margin: 0 !important;
-  padding: 20px;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
 }
 
-.maintenance-content-grid > .card > h3 {
-  margin: 0 0 16px;
-  font-size: 1rem;
+.maintenance-content-grid > .maintenance-work-orders {
+  min-height: 0;
+  padding: 18px 20px 20px;
+}
+
+.maintenance-content-grid > .maintenance-work-orders > h3 {
+  margin: 0 0 14px;
+  color: var(--navy-900);
+  font-size: 0.98rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.maintenance-work-orders {
-  min-height: 220px;
+#pendingRepairsList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+
+#pendingRepairsList > .empty-state {
+  grid-column: 1 / -1;
+  padding: 20px 12px;
 }
 
 .maintenance-card {
-  align-items: flex-start;
+  display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: 14px;
-  padding: 16px;
-  border-color: #E2E8F0;
+  width: 100%;
+  max-width: 460px;
+  height: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #E2E8F0;
   border-radius: 10px;
   background: #FFFFFF;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.maintenance-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .maintenance-card .mc-info,
@@ -7668,52 +7700,121 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-res
 }
 
 .maintenance-card .mc-info h4 {
-  color: #1E293B;
+  margin: 0;
+  color: #0F172A;
   font-size: 0.92rem;
-  line-height: 1.45;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .maintenance-card .mc-info p {
+  margin: 6px 0 0;
   color: #64748B;
   font-size: 0.8rem;
   line-height: 1.5;
 }
 
 .maintenance-card .mc-actions {
-  align-items: flex-start;
+  display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .maintenance-card .mc-actions .btn {
-  min-height: 40px;
+  width: auto !important;
+  min-height: 36px;
+  padding: 8px 16px !important;
+  border-radius: 8px;
+  font-size: 0.8rem !important;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .maintenance-card .mc-actions p {
   margin: 0;
   color: #64748B;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
-.maintenance-history {
-  overflow-x: auto;
+/* Full-width Maintenance Record History panel */
+.maintenance-content-grid > .maintenance-history,
+body:is(.role-super, .role-electrician) .maintenance-content-grid > .maintenance-history {
+  padding: 0;
+  overflow: hidden;
 }
 
 .maintenance-history-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px 16px;
+  margin: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #E2E8F0;
+  background: var(--white);
 }
 
 .maintenance-history-toolbar h3 {
   margin: 0;
   min-width: 0;
+  color: var(--navy-900);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.maintenance-history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.maintenance-history-controls .date-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.maintenance-history-controls .date-filter-group select,
+.maintenance-history-controls .date-filter-group input[type="date"] {
+  height: 38px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  color: #182238;
+  font: 500 0.82rem var(--font-ui);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.maintenance-history-controls .date-filter-group select {
+  min-width: 136px;
+  padding-right: 32px;
+  appearance: none;
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23182238' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+}
+
+.maintenance-history-controls .date-filter-group select:hover,
+.maintenance-history-controls .date-filter-group input[type="date"]:hover {
+  border-color: #94A3B8;
+}
+
+.maintenance-history-controls .date-filter-group select:focus,
+.maintenance-history-controls .date-filter-group input[type="date"]:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.14);
+  outline: none;
 }
 
 .maintenance-history-filter {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   color: #64748B;
@@ -7723,34 +7824,74 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .history-res
 }
 
 .maintenance-history-filter-select {
-  min-width: 180px;
+  min-width: 164px;
   max-width: 100%;
+  height: 38px;
   min-height: 38px;
-  padding: 8px 34px 8px 12px;
+  padding: 7px 32px 7px 12px;
   border: 1px solid #CBD5E1;
   border-radius: 8px;
   appearance: none;
   background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23182238' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
   color: #182238;
-  font: inherit;
+  font: 500 0.82rem var(--font-ui);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .maintenance-history-filter-select:hover {
   border-color: #94A3B8;
 }
 
+.maintenance-history-filter-select:focus,
 .maintenance-history-filter-select:focus-visible {
-  outline: 2px solid #E0A818;
-  outline-offset: 2px;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.14);
+  outline: none;
+}
+
+.maintenance-history-table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .maintenance-history .data-table {
-  min-width: 680px;
+  width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.maintenance-history .data-table col.maint-col-id {
+  width: 9%;
+}
+
+.maintenance-history .data-table col.maint-col-node {
+  width: 12.5%;
+}
+
+.maintenance-history .data-table col.maint-col-electrician {
+  width: 12.5%;
+}
+
+.maintenance-history .data-table col.maint-col-status {
+  width: 12.5%;
+}
+
+.maintenance-history .data-table col.maint-col-date {
+  width: 16%;
+}
+
+.maintenance-history .data-table col.maint-col-remarks {
+  width: 29.5%;
+}
+
+.maintenance-history .data-table col.maint-col-action {
+  width: 8%;
 }
 
 .maintenance-history .data-table thead th,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-history .data-table thead th {
-  padding: 14px 14px;
+  padding: 14px 18px;
   background: var(--amber-light);
   color: var(--navy-900);
   border-bottom: 1px solid #E3D9A8;
@@ -7762,17 +7903,108 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance
   white-space: nowrap;
 }
 
+.maintenance-history .data-table tbody td,
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .maintenance-history .data-table tbody td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #EEF2F6;
+  color: #1E293B;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.maintenance-history .data-table thead th:first-child,
+.maintenance-history .data-table tbody td:first-child {
+  padding-left: 20px;
+}
+
+.maintenance-history .data-table thead th:last-child,
+.maintenance-history .data-table tbody td:last-child {
+  padding-right: 20px;
+}
+
+.maintenance-history .data-table tbody td:nth-child(1),
+.maintenance-history .data-table tbody td:nth-child(2),
+.maintenance-history .data-table tbody td:nth-child(4),
+.maintenance-history .data-table tbody td:nth-child(5),
+.maintenance-history .data-table tbody td:nth-child(7) {
+  white-space: nowrap;
+}
+
+.maintenance-history .data-table tbody td:nth-child(5) {
+  color: #475569;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.maintenance-history .data-table tbody td:nth-child(6) {
+  overflow-wrap: anywhere;
+}
+
+.maintenance-history .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.maintenance-history .data-table tbody tr:hover td {
+  background: #FAFBFD;
+}
+
 body.role-electrician .maintenance-history .data-table th:nth-child(4) {
   white-space: nowrap;
 }
 
+@media (max-width: 1023px) {
+  #pendingRepairsList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .maintenance-history-controls {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 640px) {
+  .maintenance-content-grid > .maintenance-work-orders {
+    padding: 16px;
+  }
+
+  #pendingRepairsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .maintenance-card {
+    max-width: none;
+  }
+
   .maintenance-history-toolbar {
     align-items: stretch;
     flex-direction: column;
+    padding: 14px 16px;
+  }
+
+  .maintenance-history-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .maintenance-history-controls .date-filter-group {
+    width: 100%;
+  }
+
+  .maintenance-history-controls .date-filter-group select,
+  .maintenance-history-controls .date-filter-group input[type="date"] {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .maintenance-history-filter {
+    width: 100%;
     justify-content: space-between;
   }
 
@@ -11156,18 +11388,22 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backd
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0 !important;
   width: 36px;
   min-width: 36px;
   height: 36px;
   min-height: 36px;
-  margin: 0;
-  padding: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
   border: 0 !important;
   border-radius: 8px;
   background-color: var(--close-btn-bg) !important;
   color: transparent !important;
   font-size: 0 !important;
   line-height: 0 !important;
+  text-indent: -9999px;
+  white-space: nowrap;
   box-shadow: none !important;
   transform: none !important;
   cursor: pointer;
@@ -11177,11 +11413,15 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backd
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child::before,
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child::before {
   content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
   width: 16px;
   height: 16px;
-  flex: 0 0 auto;
-  background-color: var(--close-btn-color);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  background-color: var(--close-btn-color) !important;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") no-repeat center / contain;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") no-repeat center / contain;
   pointer-events: none;
@@ -11195,17 +11435,19 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backd
   display: none !important;
 }
 
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover {
-  background-color: var(--close-btn-hover-bg) !important;
-  color: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
+@media (hover: hover) and (pointer: fine) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover {
+    background-color: var(--close-btn-hover-bg) !important;
+    color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
 
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover::before,
-body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover::before {
-  background-color: var(--close-btn-hover-color) !important;
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:hover::before,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > div:last-child > .btn-secondary:first-child:hover::before {
+    background-color: var(--close-btn-hover-color) !important;
+  }
 }
 
 body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop:not(#profileModal) > .card > form > div:last-child > .btn-secondary:first-child:active,
@@ -14208,4 +14450,1192 @@ body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-tab
 
 .notification-page .notif-alert-status.unresolved::before {
   background: #D97706;
+}
+
+/* ============================================================
+   COMPREHENSIVE MOBILE & TABLET RESPONSIVE SYSTEM
+   Preserves desktop (>= 1024px) interface; refines mobile &
+   tablet navigation, login, KPIs, tables, modals, and scrolling.
+   ============================================================ */
+
+/* Base desktop-safe utilities & Notifications vertical scroll unlock */
+.nav-menu-toggle .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nav-dropdown-divider,
+.nav-dropdown-logout {
+  display: none;
+}
+
+/* Ensure open modals always stack above sticky navbar (disable view-transition stacking context while open) */
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .app-content:has(.modal-backdrop.open),
+body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap:has(.modal-backdrop.open) {
+  view-transition-name: none !important;
+}
+
+.modal-backdrop {
+  z-index: 1200;
+}
+
+body:has(.modal-backdrop.open) {
+  overflow: hidden;
+}
+
+.notification-shell {
+  height: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible !important;
+}
+
+.notification-shell .app-content,
+.notification-shell .page-wrap {
+  overflow: visible;
+}
+
+.history-page .history-table-card {
+  overflow: hidden;
+}
+
+.history-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.notif-table-scroll,
+.energy-table-wrap,
+.admin-table-wrap,
+.admin-users-table-wrap,
+.admin-logs-table-wrap,
+.maintenance-history-table-wrap,
+.reports-records-card > div:last-child {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ------------------------------------------------------------
+   1. COMPACT MOBILE & TABLET NAVBAR + FLOATING DROPDOWN (<= 1023px)
+   ------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 58px;
+    height: 58px;
+    padding: 0 14px;
+    overflow: visible !important;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .brand {
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 0;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .brand img {
+    height: 26px;
+    width: auto;
+    max-width: 136px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip {
+    display: flex;
+    flex: 0 1 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 0 0 auto;
+    padding: 0 !important;
+    border-top: 0 !important;
+  }
+
+  /* Move Logout into the collapsible dropdown on mobile/tablet */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip > .logout-btn {
+    display: none !important;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 210px;
+    min-height: 40px;
+    padding: 4px 10px 4px 6px;
+    border: 1px solid rgba(226, 232, 240, 0.2);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 0;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: auto !important;
+    overflow: hidden;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+    max-width: 100% !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip #userName {
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+    font-size: 0.66rem;
+    line-height: 1.2;
+    width: auto !important;
+  }
+
+  /* Compact icon-only hamburger trigger */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .nav-menu-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba(226, 232, 240, 0.22);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #F8FAFC;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-standard),
+      border-color 200ms var(--ease-standard),
+      color 200ms var(--ease-standard);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar.nav-open .nav-menu-toggle {
+    border-color: rgba(245, 166, 35, 0.58);
+    background: rgba(245, 166, 35, 0.14);
+    color: var(--amber);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar.nav-open .nav-menu-toggle .menu-icon {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  }
+
+  /* Floating content-fitted dropdown menu (compact sizing) */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links {
+    display: flex !important;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 14px;
+    left: auto !important;
+    z-index: 160;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1px;
+    width: max-content;
+    min-width: 158px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 74px);
+    padding: 8px;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: #162440;
+    box-shadow: 0 14px 32px rgba(10, 18, 36, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: top right;
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 260ms var(--ease-out),
+      visibility 0s linear 240ms;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar.nav-open .nav-links {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 260ms var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  /* Hide horizontal desktop underline trackers inside vertical dropdown */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-active-pill,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-hover-pill {
+    display: none !important;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #E2E8F0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 180ms var(--ease-standard), color 180ms var(--ease-standard);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a[hidden] {
+    display: none !important;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:hover,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active {
+    background: rgba(245, 166, 35, 0.12);
+    color: var(--amber) !important;
+    font-weight: 600;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a.active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--amber);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a .nav-icon {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links a .nav-notif-badge {
+    position: static !important;
+    margin-left: auto;
+    transform: none !important;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-dropdown-divider {
+    display: block;
+    height: 1px;
+    margin: 5px 6px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-dropdown-logout {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #FCA5A5;
+    font: 600 0.84rem/1.25 var(--font-ui);
+    white-space: nowrap;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 180ms var(--ease-standard), color 180ms var(--ease-standard);
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-dropdown-logout:hover,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-dropdown-logout:focus-visible {
+    background: rgba(239, 68, 68, 0.16);
+    color: #FEE2E2;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .nav-links .nav-dropdown-logout .logout-icon {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E") no-repeat center / contain;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-content {
+    min-height: calc(100dvh - 58px);
+  }
+
+  /* Tablet page margins & spacing */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-wrap {
+    padding: 20px;
+  }
+
+  /* Mobile & Tablet Dashboard Fault Notification Card */
+  .dashboard-page > .fault-banner:not(.fault-banner-hidden) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 10px;
+  }
+
+  .dashboard-page > .fault-banner .banner-text {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: start;
+    width: 100%;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--navy-900);
+  }
+
+  .dashboard-page > .fault-banner .banner-text .warn-icon {
+    grid-column: 1;
+    grid-row: 1;
+    flex: 0 0 auto;
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+
+  .dashboard-page > .fault-banner .banner-text #bannerText {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .dashboard-page > .fault-banner .banner-text #bannerText:has(.banner-fault-title) {
+    display: contents;
+  }
+
+  .dashboard-page > .fault-banner .banner-fault-title {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--navy-900);
+    word-break: break-word;
+  }
+
+  .dashboard-page > .fault-banner .banner-fault-desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    font-size: 0.835rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #334155;
+    word-break: break-word;
+  }
+
+  .dashboard-page > .fault-banner .banner-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .dashboard-page > .fault-banner .banner-actions:has(.btn-resolve:disabled) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .dashboard-page > .fault-banner .banner-actions .btn-resolve:disabled {
+    order: 1;
+    align-self: stretch;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    opacity: 1;
+    color: #78500D;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.42;
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+    cursor: default;
+    transform: none !important;
+  }
+
+  .dashboard-page > .fault-banner .banner-actions .btn-resolve:disabled::after {
+    display: none !important;
+  }
+
+  .dashboard-page > .fault-banner .banner-actions .btn-view {
+    order: 2;
+    align-self: flex-end;
+    width: auto;
+    min-height: 36px;
+    padding: 7px 15px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .dashboard-page > .fault-banner .banner-actions .btn-resolve:not(:disabled) {
+    order: 2;
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  /* Dashboard map & side panel stacked neatly on tablet/mobile */
+  .dashboard-monitoring-grid .main-area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    gap: 14px;
+  }
+
+  .dashboard-monitoring-grid #map {
+    width: 100%;
+    height: 380px;
+    min-height: 340px;
+  }
+
+  .dashboard-monitoring-grid .side-panel {
+    width: 100%;
+    max-height: 500px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Registered Monitoring Nodes — Dedicated horizontal table scroll on mobile & tablet */
+  .admin-node-layout .admin-table-card {
+    overflow: hidden;
+  }
+
+  .admin-node-layout .admin-table-wrap {
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    width: 100%;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+  }
+
+  .admin-node-layout .admin-table-card .data-table {
+    width: max(100%, 880px);
+    min-width: 880px !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .admin-node-layout .admin-table-card .data-table thead th,
+  body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-table thead th {
+    padding: 12px 14px;
+    white-space: nowrap;
+  }
+
+  .admin-node-layout .admin-table-card .data-table tbody td,
+  body:is(.role-super, .role-admin) .admin-node-layout .admin-table-card .data-table tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+  }
+
+  .admin-node-layout .admin-table-card .data-table tbody td:nth-child(4),
+  .admin-node-layout .admin-table-card .data-table tbody td:nth-child(5),
+  .admin-node-layout .admin-table-card .data-table tbody td:nth-child(6) {
+    white-space: nowrap;
+  }
+
+  .admin-node-layout .admin-table-card .data-table .node-actions {
+    white-space: nowrap;
+  }
+
+  /* Ensure modals stay centered with safe viewport margins above navbar on tablet & mobile */
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop {
+    z-index: 1200;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .modal-backdrop > .card > h2:first-child {
+    padding: 0 44px 12px;
+  }
+}
+
+/* ------------------------------------------------------------
+   2. LOGIN & SUPER ADMIN MOBILE/TABLET REDESIGN (<= 860px)
+   ------------------------------------------------------------ */
+@media (max-width: 860px) {
+  .auth-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .auth-side {
+    display: none;
+  }
+
+  .auth-form-wrap {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 100dvh;
+    padding: clamp(72px, 15.5dvh, 136px) 22px 24px;
+  }
+
+  body:has(> .auth-back-nav) .auth-form-wrap {
+    padding-top: clamp(90px, 16.5dvh, 144px);
+  }
+
+  .auth-back-nav {
+    top: 14px;
+    right: 14px;
+    left: auto;
+    z-index: 20;
+  }
+
+  .auth-back-btn {
+    min-height: 38px;
+    padding: 7px 13px;
+    font-size: 0.82rem;
+  }
+
+  .auth-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .auth-card .auth-step.active {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    width: 100%;
+  }
+
+  .auth-logo {
+    margin-bottom: 4px;
+    line-height: 0;
+  }
+
+  .auth-logo a {
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .auth-logo img {
+    display: block;
+    width: clamp(192px, calc(66% + 2px), 258px);
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .auth-title {
+    margin: 2px 0 6px;
+    font-size: clamp(calc(1.5rem + 2px), calc(6.2vw + 2px), calc(1.75rem + 2px));
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+
+  .auth-title .auth-title-desktop-only {
+    display: none;
+  }
+
+  .auth-subtitle {
+    margin: 0 0 3px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .auth-location {
+    margin: 0 0 22px;
+    font-size: 0.82rem;
+  }
+
+  .auth-card .field {
+    margin-bottom: 14px;
+  }
+
+  .auth-card form .field:last-of-type {
+    margin-bottom: 10px;
+  }
+
+  .auth-card .field label {
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+  }
+
+  .auth-card .field input {
+    height: 46px;
+    padding: 10px 44px 10px 42px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .auth-card .field .input-icon {
+    top: 50%;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+  }
+
+  .auth-card .toggle-password {
+    top: 50%;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    transform: translateY(-50%);
+  }
+
+  .auth-card .forgot-link {
+    display: block;
+    width: fit-content;
+    margin: 6px 0 0 auto;
+    padding: 3px 0 2px;
+    text-align: right;
+    font-size: 0.82rem;
+    color: #475569;
+  }
+
+  .auth-card #loginBtn,
+  .auth-card #superLoginBtn {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 4px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  .auth-card > .form-footer:first-of-type:not(:last-of-type) {
+    margin-top: 16px !important;
+    text-align: center !important;
+    font-size: 0.76rem !important;
+    line-height: 1.5;
+    color: var(--gray-500);
+  }
+
+  .auth-card > .form-footer:last-of-type,
+  .auth-card .auth-step.active > .form-footer:last-of-type {
+    margin-top: auto !important;
+    padding-top: 28px;
+    padding-bottom: 4px;
+    text-align: center !important;
+    font-size: 0.78rem !important;
+    line-height: 1.45;
+    color: var(--gray-500);
+  }
+}
+
+/* ------------------------------------------------------------
+   3. MOBILE LAYOUT, 2x2 KPIs, FAULT BANNER, TABLES & MODALS (<= 767px)
+   ------------------------------------------------------------ */
+@media (max-width: 767px) {
+  :root {
+    --page-padding-y: 16px;
+    --page-padding-x: 16px;
+    --page-section-gap: 14px;
+    --page-card-gap: 12px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-content > .page-wrap,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .page-wrap,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-wrap {
+    padding: 16px;
+  }
+
+  /* Global mobile typography scale */
+  .dashboard-page-header h1,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header h1,
+  .admin-users-header h1,
+  .admin-logs-header h1 {
+    font-size: clamp(1.25rem, 5.2vw, 1.45rem);
+    line-height: 1.25;
+  }
+
+  .dashboard-page-header .subtitle,
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .page-header .subtitle {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  /* 2x2 KPI card grid on Dashboard & Energy */
+  .dashboard-status-grid .kpi-row,
+  .energy-kpi-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    padding: 0 !important;
+  }
+
+  .dashboard-status-grid .kpi-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 82px;
+    padding: 12px !important;
+    border-radius: 10px;
+  }
+
+  .dashboard-status-grid .kpi-icon {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  .dashboard-status-grid .kpi-info .label {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .dashboard-status-grid .kpi-info .value {
+    margin-top: 2px;
+    font-size: clamp(1.3rem, 5.5vw, 1.6rem);
+    line-height: 1.15;
+  }
+
+  .energy-kpi-row .kpi-card {
+    min-height: 0;
+    padding: 12px !important;
+    border-radius: 10px;
+  }
+
+  .energy-kpi-row .energy-kpi-label {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .energy-kpi-row .energy-kpi-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 0.95rem;
+  }
+
+  .energy-kpi-row .energy-kpi-value {
+    font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+  }
+
+  /* Notifications & Reports summary KPI grids: 2-column mobile */
+  .notification-page .notification-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .notification-page .notification-summary-card {
+    padding: 12px 14px;
+    gap: 10px;
+    border-radius: 10px;
+  }
+
+  .notification-page .notification-summary-card.resolved {
+    grid-column: 1 / -1;
+  }
+
+  .notification-page .notification-summary-label {
+    font-size: 0.72rem;
+  }
+
+  .notification-page .notification-summary-info strong {
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+  }
+
+  .reports-page .reports-metrics-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .reports-page .reports-metric-card {
+    padding: 12px 14px !important;
+    min-height: 86px;
+  }
+
+  .reports-page .reports-metric-card:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .reports-page .reports-metric-card .reports-metric-value,
+  .reports-page .reports-metric-card #statTotalKwh,
+  .reports-page .reports-metric-card #statMonthlyCost,
+  .reports-page .reports-metric-card #statAvgNode {
+    font-size: clamp(1.2rem, 4.8vw, 1.5rem) !important;
+  }
+
+  /* Mobile Dashboard Fault Card Compact Padding */
+  .dashboard-page > .fault-banner:not(.fault-banner-hidden) {
+    padding: 13px 14px;
+  }
+
+  /* Mobile Map & Node Panels */
+  .dashboard-monitoring-grid #map {
+    height: 300px;
+    min-height: 280px;
+    max-height: 46vh;
+  }
+
+  .dashboard-monitoring-grid .side-panel {
+    max-height: 480px;
+  }
+
+  #nodeDetailView .node-detail-header {
+    padding: 12px 14px;
+  }
+
+  #nodeDetailView .node-detail-body {
+    padding: 12px 14px;
+  }
+
+  #nodeDetailView .sensor-grid {
+    gap: 8px;
+  }
+
+  #nodeDetailView .node-detail-actions {
+    padding: 12px 14px;
+  }
+
+  #nodeDetailView .node-detail-actions .btn-locate,
+  #nodeDetailView .node-detail-actions .btn-resolve-fault {
+    min-height: 42px;
+  }
+
+  /* Restore real horizontally scrollable Notifications table (keeps light yellow header & all columns) */
+  .notification-shell .notif-panel {
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .notification-shell .notif-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .notification-shell .notif-search-wrap {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
+  .notification-shell .notif-date-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .notification-shell .notif-date-select select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .notification-shell .notif-table-scroll {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .notification-page .notif-table {
+    display: table;
+    width: 100%;
+    min-width: 740px;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .notification-page .notif-table colgroup {
+    display: table-column-group;
+  }
+
+  .notification-page .notif-table thead {
+    display: table-header-group;
+  }
+
+  .notification-page .notif-table tbody {
+    display: table-row-group;
+  }
+
+  .notification-page .notif-table tr {
+    display: table-row;
+    padding: 0;
+    border-bottom: 1px solid #EEF2F6;
+  }
+
+  .notification-page .notif-table thead th {
+    padding: 12px 14px;
+    font-size: 0.75rem;
+  }
+
+  .notification-page .notif-table tbody td {
+    display: table-cell;
+    width: auto;
+    padding: 12px 14px;
+    border-bottom: 1px solid #EEF2F6;
+    font-size: 0.84rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .notification-page .notif-table tbody td::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  .notification-page .notif-table tbody td.notif-status-icon {
+    width: 56px;
+    text-align: center;
+  }
+
+  .notification-page .notif-table tbody td:last-child {
+    width: 220px;
+    text-align: center;
+  }
+
+  .notification-page .notif-table .notif-action-cell {
+    display: inline-flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  /* History toolbar responsive stacking */
+  .history-page .history-table-card .history-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 14px 16px;
+  }
+
+  .history-page .history-table-card .history-search-wrap,
+  .history-page .history-table-card .history-filter-actions {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  /* Subtle horizontal scroll cue on mobile scrollable tables */
+  .admin-node-layout .admin-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .admin-node-layout .admin-card-header::after {
+    content: "Swipe →";
+    flex: 0 0 auto;
+    color: #64748B;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .energy-page .energy-breakdown-card .data-table {
+    min-width: 720px;
+  }
+
+  /* Responsive Modals & Toast Notifications */
+  .modal-backdrop {
+    z-index: 1200;
+    padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+    align-items: center;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop > .card,
+  .export-dialog {
+    width: 100%;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-backdrop input:not([type="checkbox"]):not([type="radio"]),
+  .modal-backdrop select,
+  .modal-backdrop textarea {
+    font-size: 16px;
+  }
+
+  .lumina-toast-stack {
+    top: 66px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  /* Reports pagination bar compact mobile stacking */
+  .reports-page .reports-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .reports-page .reports-bottom-controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .reports-page .reports-pagination-summary {
+    text-align: center;
+  }
+
+  .reports-page .pagination-pages {
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------
+   4. SMALL & STANDARD MOBILE FINE-TUNING (<= 479px & <= 359px)
+   ------------------------------------------------------------ */
+@media (max-width: 479px) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .app-shell > .sidebar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .brand img {
+    height: 24px;
+    max-width: 118px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+    max-width: 148px;
+    padding: 4px 8px 4px 5px;
+    gap: 6px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-chip .role-badge {
+    display: none;
+  }
+
+  .history-page .history-table-card .history-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 359px) {
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .brand img {
+    height: 22px;
+    max-width: 104px;
+  }
+
+  body:is(.role-super, .role-admin, .role-electrician, .role-finance) .sidebar .user-profile {
+    max-width: 112px;
+  }
+
+  .dashboard-status-grid .kpi-card {
+    padding: 10px !important;
+    gap: 8px;
+  }
+
+  .dashboard-status-grid .kpi-icon {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px;
+  }
+}
+
+@media (max-width: 310px) {
+  .dashboard-status-grid .kpi-row,
+  .energy-kpi-row,
+  .notification-page .notification-summary-grid,
+  .reports-page .reports-metrics-col {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

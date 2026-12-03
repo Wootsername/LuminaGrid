@@ -367,8 +367,24 @@ async function renderFaultBanner(reports, streetlights) {
   const node = byId[latestFault.streetlight_id];
   const nodeLabel = node ? (node.node_id ? `Node ${node.node_id} (${node.pole_number || "—"})` : `Node ${node.pole_number || node.streetlight_id}`) : latestFault.streetlight_id;
 
-  document.getElementById("bannerText").textContent =
-    `Fault detected at ${nodeLabel} – ${latestFault.fault_type}. ${latestFault.description || ""}`;
+  const titleText = `Fault detected at ${nodeLabel} – ${latestFault.fault_type}.`;
+  const descText = (latestFault.description || "").trim();
+  const bannerTextEl = document.getElementById("bannerText");
+  bannerTextEl.textContent = descText ? `${titleText} ${descText}` : titleText;
+  if (typeof document.createElement === "function") {
+    bannerTextEl.textContent = "";
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "banner-fault-title";
+    titleSpan.textContent = titleText;
+    bannerTextEl.appendChild(titleSpan);
+    if (descText) {
+      bannerTextEl.appendChild(document.createTextNode(" "));
+      const descSpan = document.createElement("span");
+      descSpan.className = "banner-fault-desc";
+      descSpan.textContent = descText;
+      bannerTextEl.appendChild(descSpan);
+    }
+  }
 
   banner.classList.remove("fault-banner-hidden");
 

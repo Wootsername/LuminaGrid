@@ -28,26 +28,95 @@ if (toggleBtn) {
   });
 }
 
-// Forgot password -> Firebase Authentication's email-based password reset.
-// This client-only architecture has no OTP backend, so the previously
-// inert link now sends Firebase's own reset email to the address typed
-// in the Username field above.
-const forgotLink = document.querySelector(".forgot-link");
-if (forgotLink) {
-  forgotLink.addEventListener("click", async (e) => {
+// Forgot password (forgot-password.html) -> Firebase Authentication's email-based
+// password reset. Reuses Firebase Auth directly without exposing whether an
+// address is registered, and prevents duplicate submissions while in flight.
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+if (forgotPasswordForm) {
+  const emailInput = document.getElementById("forgotEmail");
+  const errorBox = document.getElementById("forgotError");
+  const sendBtn = document.getElementById("sendResetBtn");
+  const formView = document.getElementById("forgotFormView");
+  const confirmView = document.getElementById("forgotConfirmationView");
+  const retryBtn = document.getElementById("forgotRetryBtn");
+  let sendingReset = false;
+
+  const showForgotError = (message) => {
+    if (!errorBox) return;
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+  };
+
+  const clearForgotError = () => {
+    if (!errorBox) return;
+    errorBox.textContent = "";
+    errorBox.style.display = "none";
+  };
+
+  if (emailInput) {
+    emailInput.addEventListener("input", () => {
+      if (errorBox && errorBox.style.display === "block") clearForgotError();
+    });
+  }
+
+  if (retryBtn) {
+    retryBtn.addEventListener("click", () => {
+      if (confirmView) confirmView.hidden = true;
+      if (formView) formView.hidden = false;
+      clearForgotError();
+      if (emailInput) emailInput.focus();
+    });
+  }
+
+  forgotPasswordForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const emailInput = document.getElementById("loginEmail");
+    if (sendingReset) return;
+
     const target = emailInput ? emailInput.value.trim() : "";
-    if (!target) {
-      alert("Enter your registered email in the field above first, then click \"forgot password?\".");
+    clearForgotError();
+
+    if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
+      showForgotError("Please enter a valid email address.");
+      if (emailInput) emailInput.focus();
       return;
     }
+
+    sendingReset = true;
+    if (sendBtn) {
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Sending Reset Link...";
+    }
+
     try {
       await auth.sendPasswordResetEmail(target);
-      alert("Password reset email sent to " + target + ". Please check your inbox.");
-    } catch (_) {
-      // Generic message — do not reveal whether the address is registered.
-      alert("Could not send the password reset email. Please check the email address and try again.");
+      if (formView) formView.hidden = true;
+      if (confirmView) confirmView.hidden = false;
+      if (typeof showLuminaToast === "function") {
+        showLuminaToast(
+          "If an account is associated with the email address you entered, a password reset link will arrive shortly.",
+          { type: "success", title: "Reset Link Sent" }
+        );
+      }
+    } catch (err) {
+      // Generic, enumeration-safe error messaging — never reveal whether an email is registered
+      // and never display the success confirmation state when the request fails.
+      const code = err && err.code ? String(err.code) : "";
+      let message = "Could not send the password reset email. Please check the email address and try again.";
+      if (code === "auth/invalid-email") {
+        message = "Please enter a valid email address.";
+      } else if (code === "auth/too-many-requests") {
+        message = "Too many reset requests. Please wait a moment and try again.";
+      }
+      showForgotError(message);
+      if (typeof showLuminaToast === "function") {
+        showLuminaToast(message, { type: "error", title: "Reset Request Failed" });
+      }
+    } finally {
+      sendingReset = false;
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send Reset Link";
+      }
     }
   });
 }

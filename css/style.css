@@ -3032,10 +3032,107 @@ select:focus-visible {
   opacity: 1;
 }
 
-.auth-card #loginBtn {
+.auth-card #loginBtn,
+.auth-card #sendResetBtn,
+.auth-card .forgot-confirm-btn {
   min-height: 52px;
   border-radius: 6px;
   font-size: 1.05rem;
+  text-decoration: none;
+}
+
+/* Dedicated Forgot Password Page (reuses auth split-screen & button tokens) */
+.auth-card .field .input-icon.input-icon-email {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E");
+}
+
+.forgot-password-card .forgot-view[hidden] {
+  display: none !important;
+}
+
+.forgot-password-card .forgot-subtitle {
+  max-width: 410px;
+  margin: 8px auto 30px;
+  color: var(--gray-500);
+  font-size: 0.94rem;
+  line-height: 1.58;
+  text-align: center;
+}
+
+.forgot-password-card .forgot-footer {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--gray-500);
+}
+
+.forgot-password-card .forgot-confirm-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 10px;
+}
+
+.forgot-password-card .forgot-confirm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border: 1px solid #A7F3D0;
+  border-radius: 999px;
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.forgot-password-card .forgot-confirm-icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.forgot-password-card .forgot-confirm-title {
+  margin: 0 0 10px;
+}
+
+.forgot-password-card .forgot-confirm-copy {
+  max-width: 390px;
+  margin: 0 auto 26px;
+  color: var(--gray-500);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.forgot-password-card .forgot-confirm-btn {
+  width: 100%;
+}
+
+.forgot-password-card .forgot-retry-copy {
+  margin: 16px 0 0;
+  color: var(--gray-500);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.forgot-password-card .forgot-retry-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy-900);
+  font: 600 0.82rem/1.4 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color 180ms var(--ease-standard);
+}
+
+.forgot-password-card .forgot-retry-link:hover,
+.forgot-password-card .forgot-retry-link:focus-visible {
+  color: var(--amber-dark);
 }
 
 .auth-card .form-footer {
@@ -15168,12 +15265,37 @@ body:has(.modal-backdrop.open) {
   }
 
   .auth-card #loginBtn,
-  .auth-card #superLoginBtn {
+  .auth-card #superLoginBtn,
+  .auth-card #sendResetBtn,
+  .auth-card .forgot-confirm-btn {
     width: 100%;
     min-height: 46px;
     margin-top: 4px;
     border-radius: 8px;
     font-size: 0.95rem;
+  }
+
+  .forgot-password-card .forgot-subtitle {
+    margin: 6px auto 26px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .forgot-password-card .forgot-confirm-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 12px;
+  }
+
+  .forgot-password-card .forgot-confirm-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .forgot-password-card .forgot-confirm-copy {
+    margin: 0 auto 22px;
+    font-size: 0.88rem;
+    line-height: 1.58;
   }
 
   .auth-card > .form-footer:first-of-type:not(:last-of-type) {

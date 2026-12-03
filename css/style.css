@@ -5082,7 +5082,7 @@ select:focus-visible {
 }
 
 .node-popup.status-active .node-popup-header {
-  background: #0F172A;
+  background: var(--navy-900);
 }
 
 .node-popup.status-faulty .node-popup-header {
@@ -12023,12 +12023,12 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
   margin: 0;
   padding: 11px 14px;
   border-radius: 0;
-  background: #0F172A;
+  background: var(--navy-900);
   color: #FFFFFF;
 }
 
 #nodeDetailView.status-active .node-detail-header {
-  background: #0F172A;
+  background: var(--navy-900);
 }
 
 #nodeDetailView.status-faulty .node-detail-header {
@@ -12388,7 +12388,7 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #0F172A !important;
+  background: var(--navy-900) !important;
   color: #FFFFFF !important;
   transition:
     background-color 210ms var(--ease-out),
@@ -12409,16 +12409,16 @@ body:is(.role-super, .role-admin, .role-electrician, .role-finance) #map .node-p
 }
 
 #nodeDetailView > .node-detail-actions > .btn-locate:hover:not(:disabled) {
-  background: #1C2C46 !important;
-  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.2);
+  background: var(--navy-800) !important;
+  box-shadow: 0 5px 12px rgba(27, 42, 74, 0.24);
   transform: translateY(-1px);
   filter: none;
 }
 
 #nodeDetailView > .node-detail-actions > .btn-locate:active:not(:disabled) {
-  background: #0B1222 !important;
+  background: #15223C !important;
   transform: translateY(0) scale(0.985);
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 5px rgba(27, 42, 74, 0.16);
 }
 
 #nodeDetailView > .node-detail-actions > .btn-resolve-fault {

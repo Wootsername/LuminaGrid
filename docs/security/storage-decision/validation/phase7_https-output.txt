@@ -1,0 +1,66 @@
+TAP version 13
+# (node:333612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HTTPS default local binding and Node1 authentication commit
+ok 1 - HTTPS default local binding and Node1 authentication commit
+  ---
+  duration_ms: 65.8198
+  type: 'test'
+  ...
+# Subtest: HTTPS Node3 authentication and bidirectional cross-node denial
+ok 2 - HTTPS Node3 authentication and bidirectional cross-node denial
+  ---
+  duration_ms: 57.5364
+  type: 'test'
+  ...
+# Subtest: real TLS rejects wrong hostname without an insecure fallback
+ok 3 - real TLS rejects wrong hostname without an insecure fallback
+  ---
+  duration_ms: 33.0771
+  type: 'test'
+  ...
+# Subtest: real TLS rejects missing CA trust
+ok 4 - real TLS rejects missing CA trust
+  ---
+  duration_ms: 25.1972
+  type: 'test'
+  ...
+# Subtest: unauthenticated HTTPS request denied
+ok 5 - unauthenticated HTTPS request denied
+  ---
+  duration_ms: 23.2831
+  type: 'test'
+  ...
+# Subtest: request route, headers, duplicates and body limits rejected safely
+ok 6 - request route, headers, duplicates and body limits rejected safely
+  ---
+  duration_ms: 38.9865
+  type: 'test'
+  ...
+# Subtest: connection drop after durable completion safely returns same receipt on retry
+ok 7 - connection drop after durable completion safely returns same receipt on retry
+  ---
+  duration_ms: 39.6955
+  type: 'test'
+  ...
+# Subtest: bounded processing response cannot falsely acknowledge a hung engine
+ok 8 - bounded processing response cannot falsely acknowledge a hung engine
+  ---
+  duration_ms: 53.7168
+  type: 'test'
+  ...
+# Subtest: logs contain only event/status, never test keys, signatures, request or response body
+ok 9 - logs contain only event/status, never test keys, signatures, request or response body
+  ---
+  duration_ms: 36.0837
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 497.0581

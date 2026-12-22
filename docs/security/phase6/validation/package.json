@@ -1,0 +1,12 @@
+{
+  "name": "luminagrid-phase6-offline-review",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Review-only fixtures; no deploy or production service",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.4.0",
+    "firebase-tools": "15.36.0"
+  }
+}

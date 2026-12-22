@@ -1,0 +1,9 @@
+{
+  "protected_existing_files": 583,
+  "unchanged": 583,
+  "changed": [],
+  "missing": [],
+  "prior_git_changes_preserved": true,
+  "new_scope": "docs/security/phase6 only",
+  "production_and_phase5": "VERIFIED UNCHANGED"
+}

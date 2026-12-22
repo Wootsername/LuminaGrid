@@ -1,0 +1,7 @@
+{
+  "new_cjs_syntax_passed": 2,
+  "new_python_parse_passed": 4,
+  "new_shell_syntax_passed": 1,
+  "local_doc_links": "PASS",
+  "initial_observed_failure_preserved": true
+}

@@ -1,0 +1,14 @@
+{
+  "node": "24.22.3",
+  "sqlite": "3.54.1",
+  "sqliteSourceId": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+  "upstream": "https://nodejs.org/en/blog/release/v24.22.3",
+  "windows_x64": {
+    "url": "https://nodejs.org/dist/v24.22.3/win-x64/node.exe",
+    "sha256": "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6"
+  },
+  "linux_x64": {
+    "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz",
+    "sha256": "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb"
+  }
+}

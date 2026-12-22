@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -116,7 +116,7 @@
                 <th>Fault Type</th>
                 <th>Severity</th>
                 <th>Status</th>
-                <th>Detected At</th>
+                <th aria-sort="descending">Detected At</th>
                 <th>Resolved At</th>
                 <th>Action</th>
               </tr>
@@ -142,8 +142,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/fault-records.js"></script>
+  <script>openProtectedPage("fault-records.html", ["js/profile.js", "js/fault-records.js"]);</script>
 </body>
 
 </html>

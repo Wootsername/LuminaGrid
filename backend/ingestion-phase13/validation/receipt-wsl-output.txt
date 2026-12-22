@@ -1,0 +1,62 @@
+Local filesystem: ext4, UID: 1000
+{"node":"24.22.3","platform":"linux","arch":"x64","sqlite":"3.54.1","sqliteSourceId":"2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76","databaseSync":true,"authorizer":true,"backup":true,"executableSha256":"a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"}
+{"check":"non-root read-only snapshot","result":"PASS","mode":"0440 / 0550"}
+TAP version 13
+# Subtest: runtime pin verifies the running executable and refuses a replaced path or old SQLite
+ok 1 - runtime pin verifies the running executable and refuses a replaced path or old SQLite
+  ---
+  duration_ms: 106.692787
+  type: 'test'
+  ...
+# Subtest: approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+ok 2 - approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+  ---
+  duration_ms: 170.503905
+  type: 'test'
+  ...
+# Subtest: wrong key, wrong version, and both cross-node requests are denied
+ok 3 - wrong key, wrong version, and both cross-node requests are denied
+  ---
+  duration_ms: 136.951665
+  type: 'test'
+  ...
+# Subtest: independent current head blocks an older schema-valid backup and its signed approval
+ok 4 - independent current head blocks an older schema-valid backup and its signed approval
+  ---
+  duration_ms: 181.694918
+  type: 'test'
+  ...
+# Subtest: missing, oversized, substituted or public fixture key cannot start the service
+ok 5 - missing, oversized, substituted or public fixture key cannot start the service
+  ---
+  duration_ms: 409.372992
+  type: 'test'
+  ...
+# Subtest: production profile and public listener are refused in fixture scope
+ok 6 - production profile and public listener are refused in fixture scope
+  ---
+  duration_ms: 555.607526
+  type: 'test'
+  ...
+# Subtest: fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+ok 7 - fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+  ---
+  duration_ms: 1164.481586
+  type: 'test'
+  ...
+# Subtest: an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+ok 8 - an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+  ---
+  duration_ms: 483.879829
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3479.56687
+Phase12 systemd static unit verification: PASS (local executable paths)

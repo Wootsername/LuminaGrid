@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-11-29T18:10:12.8045326+08:00",
+  "port": "COM10",
+  "operatorConfirmedManualSave": "OK:CALIBRATION_SAVED_BENCH_VERIFIED=true",
+  "status": "PHASE22D_STATUS:node=node003,sid=3,relayMode=HARDWARE_LDR_CONTROL,gpio26=UNUSED,diag=OFF,sms=DISARMED,smsTo=SET,gprs=DISARMED,hmacKey=SET,endpoint=VALID,benchVerified=true,zeroCal=DONE,vDiv=5.0671,zeroMv=816.47,sensMvA=39.899,diagRaw=OFF,preview=OFF",
+  "reloaded": "PHASE22D_STATUS:node=node003,sid=3,relayMode=HARDWARE_LDR_CONTROL,gpio26=UNUSED,diag=OFF,sms=DISARMED,smsTo=SET,gprs=DISARMED,hmacKey=SET,endpoint=VALID,benchVerified=true,zeroCal=DONE,vDiv=5.0671,zeroMv=816.47,sensMvA=39.899,diagRaw=OFF,preview=OFF",
+  "baudScan": [
+    "MODEM_BAUD_SCAN:baud=9600,at=TIMEOUT,ipr=SKIPPED,fw=SKIPPED",
+    "MODEM_BAUD_SCAN:baud=115200,at=TIMEOUT,ipr=SKIPPED,fw=SKIPPED",
+    "MODEM_BAUD_SCAN:baud=57600,at=TIMEOUT,ipr=SKIPPED,fw=SKIPPED",
+    "MODEM_BAUD_SCAN:baud=38400,at=TIMEOUT,ipr=SKIPPED,fw=SKIPPED",
+    "MODEM_BAUD_SCAN:baud=19200,at=TIMEOUT,ipr=SKIPPED,fw=SKIPPED",
+    "MODEM_BAUD_SCAN_DONE:matched=0"
+  ],
+  "uart": "UART2 (GPIO16/GPIO17 @ 115200) : OK",
+  "modem": "MODEM_CHECK:uart=OK,at=TIMEOUT,sim=SKIPPED,creg=SKIPPED,csq=-1,cclk=SKIPPED,utc=UNAVAILABLE,err=AT_TIMEOUT,cops=SKIPPED,cgreg=SKIPPED,cgatt=SKIPPED,apn=internet",
+  "node3Sim800lLed": "blinking about every three seconds (operator observation)",
+  "node3Sim800lCarrier5VinVoltageV": 5.063,
+  "node3Sim800lCarrierVddVoltageV": 3.317,
+  "bareModuleVbatVoltage": "not measured"
+}

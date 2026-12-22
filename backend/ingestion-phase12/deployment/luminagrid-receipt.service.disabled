@@ -1,0 +1,56 @@
+# Review copy only. Deliberately no Install section.
+[Unit]
+Description=LuminaGrid Phase 12 receipt-only HTTPS
+After=local-fs.target
+RequiresMountsFor=/srv/luminagrid-receipt /srv/luminagrid-receipt-authority
+ConditionPathIsMountPoint=/srv/luminagrid-receipt
+ConditionPathIsMountPoint=/srv/luminagrid-receipt-authority
+ConditionPathExists=/etc/luminagrid-receipt/OWNER_APPROVED
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=luminagrid-receipt
+Group=luminagrid-receipt
+WorkingDirectory=/opt/luminagrid
+ExecStartPre=/usr/bin/sha256sum --status --strict --check /opt/luminagrid/backend/ingestion-phase12/deployment/node-linux.sha256
+ExecStart=/opt/luminagrid-runtime/bin/node /opt/luminagrid/backend/ingestion-phase12/src/cli.cjs --start-approved
+TimeoutStartSec=25
+TimeoutStopSec=25
+KillSignal=SIGTERM
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=10
+RuntimeDirectory=luminagrid-receipt
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+UnsetEnvironment=NODE_OPTIONS NODE_PATH NODE_COMPILE_CACHE GOOGLE_APPLICATION_CREDENTIALS FIREBASE_SERVICE_ACCOUNT FIREBASE_DATABASE_URL FIREBASE_TOKEN
+Environment=NODE_DISABLE_COMPILE_CACHE=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadOnlyPaths=/opt/luminagrid /opt/luminagrid-runtime /srv/luminagrid-receipt /srv/luminagrid-receipt-authority /etc/luminagrid-receipt
+ReadWritePaths=/run/luminagrid-receipt
+IPAddressDeny=any
+IPAddressAllow=localhost
+LimitCORE=0
+LimitNOFILE=128
+TasksMax=32
+MemoryMax=384M
+CPUQuota=100%
+StandardOutput=journal
+StandardError=journal

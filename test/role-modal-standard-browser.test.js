@@ -46,14 +46,13 @@ test("Operational modals share the card design without changing Super Admin styl
         };
       };
       const result = {};
-      for (const role of ["role-admin", "role-electrician", "role-finance"]) {
+      for (const role of ["role-admin", "role-electrician", "role-finance", "role-super"]) {
         document.body.className = role;
         result[role] = readModalStyles();
       }
       document.body.className = "";
       result.unscoped = readModalStyles();
-      document.body.className = "role-super";
-      result.superAdmin = readModalStyles();
+      result.superAdmin = result["role-super"];
       document.body.dataset.modalResult = btoa(JSON.stringify(result));
     `;
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>
@@ -84,10 +83,10 @@ test("Operational modals share the card design without changing Super Admin styl
       actionsBorder: "solid"
     };
 
-    for (const role of ["role-admin", "role-electrician", "role-finance"]) {
+    for (const role of ["role-admin", "role-electrician", "role-finance", "role-super"]) {
       assert.deepEqual(result[role], expected);
     }
-    assert.deepEqual(result.superAdmin, result.unscoped);
+    assert.notDeepEqual(result.unscoped, expected);
   } finally {
     assert.equal(path.dirname(path.resolve(directory)), path.resolve(os.tmpdir()));
     assert.ok(path.basename(directory).startsWith("lumina-modals-"));

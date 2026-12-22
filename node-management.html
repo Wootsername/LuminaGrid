@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -32,7 +32,7 @@
         <a href="energy-analytics.html" data-roles="super,finance" data-nav-icon="report"><span class="nav-icon" aria-hidden="true"></span>Report</a>
         <a href="fault-records.html" data-roles="super,electrician" data-nav-icon="history"><span class="nav-icon" aria-hidden="true"></span>History</a>
         <a href="maintenance.html" data-roles="super,electrician" data-nav-icon="maintenance"><span class="nav-icon" aria-hidden="true"></span>Maintenance</a>
-        <a href="node-management.html" class="active" data-roles="super,admin,electrician" data-nav-icon="admin" aria-current="page"><span class="nav-icon" aria-hidden="true"></span>Admin</a>
+        <a href="node-management.html" class="active" data-roles="super,admin" data-nav-icon="admin" aria-current="page"><span class="nav-icon" aria-hidden="true"></span>Admin</a>
       </div>
       <div class="user-chip">
         <div class="user-profile">
@@ -198,11 +198,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/telemetry-time.js"></script>
-  <script src="js/data-service.js?v=admin-audit-pagination"></script>
+  <script src="js/data-service.js"></script>
   <script src="js/node-registration.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/node-management.js?v=admin-audit"></script>
+  <script>openProtectedPage("node-management.html", ["js/node-registration.js", "js/profile.js", "js/node-management.js"]);</script>
 </body>
 
 </html>

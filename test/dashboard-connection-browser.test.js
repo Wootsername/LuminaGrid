@@ -26,6 +26,7 @@ test("Connection stays visible across operational and connection states", {
   try {
     const css = read("css/style.css").replace(/@import[^;]*;/g, "");
     let html = read("dashboard.html")
+      .replace(" data-auth-pending", "") // This fixture renders the authorized panel in isolation.
       .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
       .replace(/<link\b[^>]*>/gi, "")
       .replace(/\s(?:src|srcset)="[^"]*"/gi, "");
@@ -38,7 +39,7 @@ test("Connection stays visible across operational and connection states", {
       'const DataService = { timestampAge: TelemetryTime.timestampAge, parseTelemetryTimestamp: TelemetryTime.parseTelemetryTimestamp,',
       'getStreetlights: async () => [fixtureNode], getSystemConfig: async () => ({ heartbeat_timeout_minutes: 0.25 }),',
       'getFaultReports: async () => [], getLatestReadingEntry: async () => null, isAutomaticFaultType: () => true };',
-      'function requireRole() { return "admin"; }',
+      'function requireRole() { return "electrician"; }',
       'function paintUserChip() {} function wireLogout() {} function gateNavByRole() {}',
       'function formatDateTime(value) { return String(value); }',
       'window.setInterval = () => 0;',

@@ -102,6 +102,26 @@ function heartbeatState(node, heartbeatTimeoutMin, nowMs) {
   return age > timeoutMs ? "TIMED_OUT" : "OK";
 }
 
+// ---------- Commissioning / deployment classification ----------
+// Distinguishes verified metadata states without fabricating heartbeats or
+// marking inactive/uncommissioned/demo nodes as operational ("Active").
+// Supported explicit values on deployment_status / commissioning_status:
+//   "commissioned" | "uncommissioned" | "demo"
+// Omitted metadata preserves legacy heartbeat-only behavior for backward compatibility.
+function nodeDeploymentCategory(node) {
+  if (!node || typeof node !== "object") return "uncommissioned";
+  const raw = String(node.deployment_status || node.commissioning_status || "").trim().toLowerCase();
+  if (raw === "demo" || raw === "demonstration" || node.is_demo === true) return "demo";
+  if (raw === "uncommissioned" || raw === "staged" || raw === "planned" || node.commissioned === false) return "uncommissioned";
+  if (raw === "commissioned" || raw === "deployed" || node.commissioned === true) return "commissioned";
+  return "unspecified";
+}
+
+function isNodeEligibleForAutomaticFaults(node) {
+  const cat = nodeDeploymentCategory(node);
+  return cat !== "uncommissioned" && cat !== "demo";
+}
+
 // ---------- Planning ----------
 // Pure decision for one node given the pass's inputs. `pending` must be the
 // node's Pending fault_report records. Claims re-validate everything against
@@ -113,6 +133,11 @@ function planFaultActions({ node, reading, pending, heartbeatTimeoutMin, nowMs }
   const now = nowMs == null ? Date.now() : nowMs;
   const pend = (pending || []).filter((f) => f && f.status === "Pending");
   const hb = node ? heartbeatState(node, heartbeatTimeoutMin, now) : "NEVER_SEEN";
+  if (!isNodeEligibleForAutomaticFaults(node)) {
+    // Uncommissioned and demonstration records never trigger automatic offline or
+    // hardware fault reports even if a stale historical timestamp sits in last_seen.
+    return { hw: null, offline: null, heartbeat: hb };
+  }
   const pendingHw = pend.filter((f) => HARDWARE_FAULT_TYPES.includes(f.fault_type));
   const pendingOffline = pend.filter((f) => f.fault_type === NODE_OFFLINE_TYPE);
 
@@ -136,9 +161,11 @@ function planFaultActions({ node, reading, pending, heartbeatTimeoutMin, nowMs }
 }
 
 // ---------- Node status authority (section 16) ----------
-// Returns the authoritative stored status; no valid heartbeat means Offline.
+// Returns the authoritative stored status; uncommissioned, demo, or missing
+// heartbeat nodes always stay Offline (never marked Active without live telemetry).
 function computeDesiredStatus({ node, pending, heartbeatTimeoutMin, nowMs }) {
   if (!node) return null;
+  if (!isNodeEligibleForAutomaticFaults(node)) return "Offline";
   const now = nowMs == null ? Date.now() : nowMs;
   const hb = heartbeatState(node, heartbeatTimeoutMin, now);
   const pend = (pending || []).filter((f) => f && f.status === "Pending");
@@ -185,6 +212,8 @@ module.exports = {
   timestampAge,
   isHardwareTelemetryFresh,
   heartbeatState,
+  nodeDeploymentCategory,
+  isNodeEligibleForAutomaticFaults,
   planFaultActions,
   computeDesiredStatus,
   nodeLabel,

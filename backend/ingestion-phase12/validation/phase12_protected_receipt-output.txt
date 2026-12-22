@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: runtime pin verifies the running executable and refuses a replaced path or old SQLite
+ok 1 - runtime pin verifies the running executable and refuses a replaced path or old SQLite
+  ---
+  duration_ms: 104.5941
+  type: 'test'
+  ...
+# Subtest: approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+ok 2 - approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+  ---
+  duration_ms: 255.0552
+  type: 'test'
+  ...
+# Subtest: wrong key, wrong version, and both cross-node requests are denied
+ok 3 - wrong key, wrong version, and both cross-node requests are denied
+  ---
+  duration_ms: 195.2233
+  type: 'test'
+  ...
+# Subtest: missing head, wrong head digest and generation, bad signature, or expired approval fail before locking
+ok 4 - missing head, wrong head digest and generation, bad signature, or expired approval fail before locking
+  ---
+  duration_ms: 806.0214
+  type: 'test'
+  ...
+# Subtest: signed authority must match the SQLite registry identity and revoked state
+ok 5 - signed authority must match the SQLite registry identity and revoked state
+  ---
+  duration_ms: 270.2273
+  type: 'test'
+  ...
+# Subtest: independent current head blocks an older schema-valid backup and its signed approval
+ok 6 - independent current head blocks an older schema-valid backup and its signed approval
+  ---
+  duration_ms: 223.9632
+  type: 'test'
+  ...
+# Subtest: missing snapshot and unsafe sidecars are refused without implicit creation
+ok 7 - missing snapshot and unsafe sidecars are refused without implicit creation
+  ---
+  duration_ms: 227.0679
+  type: 'test'
+  ...
+# Subtest: missing, oversized, substituted or public fixture key cannot start the service
+ok 8 - missing, oversized, substituted or public fixture key cannot start the service
+  ---
+  duration_ms: 670.265
+  type: 'test'
+  ...
+# Subtest: provider recovers after a key source restart and never serves cached key material
+ok 9 - provider recovers after a key source restart and never serves cached key material
+  ---
+  duration_ms: 216.1082
+  type: 'test'
+  ...
+# Subtest: issued key leases are wiped after the evaluator turn and retain no reusable cache
+ok 10 - issued key leases are wiped after the evaluator turn and retain no reusable cache
+  ---
+  duration_ms: 59.8958
+  type: 'test'
+  ...
+# Subtest: provider timeout cancels a read and never authorizes the timed-out request
+ok 11 - provider timeout cancels a read and never authorizes the timed-out request
+  ---
+  duration_ms: 265.9365
+  type: 'test'
+  ...
+# Subtest: concurrent rotation invalidates an in-flight key lease and a stale head cannot reopen it
+ok 12 - concurrent rotation invalidates an in-flight key lease and a stale head cannot reopen it
+  ---
+  duration_ms: 172.0066
+  type: 'test'
+  ...
+# Subtest: missing current authority or expired lease stops authentication after startup
+ok 13 - missing current authority or expired lease stops authentication after startup
+  ---
+  duration_ms: 162.2241
+  type: 'test'
+  ...
+# Subtest: protected file policy rejects broad modes, wrong owners, hard links and oversized reads
+ok 14 - protected file policy rejects broad modes, wrong owners, hard links and oversized reads
+  ---
+  duration_ms: 22.8462
+  type: 'test'
+  ...
+# Subtest: production profile and public listener are refused in fixture scope
+ok 15 - production profile and public listener are refused in fixture scope
+  ---
+  duration_ms: 263.3068
+  type: 'test'
+  ...
+# Subtest: fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+ok 16 - fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+  ---
+  duration_ms: 839.8784
+  type: 'test'
+  ...
+# Subtest: an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+ok 17 - an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+  ---
+  duration_ms: 409.3366
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5371.1897

@@ -1,0 +1,54 @@
+# REVIEW PROPOSAL ONLY. Not installed, enabled, or runnable with this checkout.
+# protected-bootstrap.cjs is a future approved provider driver, not supplied here.
+[Unit]
+Description=LuminaGrid authenticated receipt-only HTTPS
+After=local-fs.target
+RequiresMountsFor=/srv/luminagrid-receipt
+ConditionPathIsMountPoint=/srv/luminagrid-receipt
+ConditionPathExists=/etc/luminagrid-receipt/OWNER_APPROVED
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=luminagrid-receipt
+Group=luminagrid-receipt
+WorkingDirectory=/opt/luminagrid
+ExecStartPre=/usr/bin/test -f /srv/luminagrid-receipt/ledger.sqlite
+ExecStartPre=/usr/bin/test -r /etc/luminagrid-receipt/profile.json
+ExecStart=/opt/luminagrid-runtime/bin/node /usr/local/libexec/luminagrid-receipt/protected-bootstrap.cjs --config /etc/luminagrid-receipt/profile.json
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=25
+RuntimeDirectory=luminagrid-receipt
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadOnlyPaths=/opt/luminagrid /srv/luminagrid-receipt /etc/luminagrid-receipt
+ReadWritePaths=/run/luminagrid-receipt
+IPAddressDeny=any
+IPAddressAllow=localhost
+LimitCORE=0
+LimitNOFILE=128
+TasksMax=32
+MemoryMax=384M
+CPUQuota=100%
+StandardOutput=journal
+StandardError=journal
+# Intentionally no Install section. Review actual OS/systemd/kernel support.

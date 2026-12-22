@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=maintenance-history">
 </head>
 
 <body>
@@ -60,70 +60,72 @@
 
       <!-- Visual wrapper groups existing work orders and history; form hooks remain unchanged. -->
       <section class="maintenance-content-grid" aria-label="Maintenance work orders and history">
-      <!-- Active Tasks for Electrician -->
-      <div class="card maintenance-work-orders">
-        <h3>Assigned & Pending Repairs</h3>
-        <div id="pendingRepairsList">
-          <div class="empty-state">Loading assigned repairs...</div>
-        </div>
-      </div>
-
-      <!-- Maintenance History Table -->
-      <div class="card maintenance-history">
-        <div class="maintenance-history-toolbar">
-          <h3>Maintenance Record History</h3>
-          <div class="maintenance-history-controls">
-            <div class="date-filter-group">
-              <select id="maintDateFilter" aria-label="Filter maintenance by date">
-                <option value="">All dates</option>
-                <option value="week">This Week</option>
-                <option value="month">This Month</option>
-                <option value="year">This Year</option>
-                <option value="date">Specific Date</option>
-              </select>
-              <input type="date" id="maintSpecificDate" aria-label="Specific maintenance date" hidden>
-            </div>
-            <label class="maintenance-history-filter">
-              <span>Filter records</span>
-              <select id="maintStatusFilter" class="maintenance-history-filter-select" aria-label="Filter maintenance records">
-                <option value="all">All records</option>
-                <option value="Completed">Completed</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Pending Parts">Pending Parts</option>
-              </select>
-            </label>
+        <!-- Active Tasks for Electrician -->
+        <div class="card maintenance-work-orders">
+          <h3>Assigned & Pending Repairs</h3>
+          <div id="pendingRepairsList">
+            <div class="empty-state">Loading assigned repairs...</div>
           </div>
         </div>
-        <div class="maintenance-history-table-wrap">
-          <table class="data-table">
-            <colgroup>
-              <col class="maint-col-id">
-              <col class="maint-col-node">
-              <col class="maint-col-electrician">
-              <col class="maint-col-status">
-              <col class="maint-col-date">
-              <col class="maint-col-remarks">
-              <col class="maint-col-action">
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Record ID</th>
-                <th>Node / Pole</th>
-                <th>Electrician</th>
-                <th>Repair Status</th>
-                <th>Repair Date</th>
-                <th>Remarks</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="maintenanceTableBody">
-              <tr>
-                <td colspan="7" class="empty-state">Loading maintenance records...</td>
-              </tr>
-            </tbody>
-          </table>
+
+        <!-- Maintenance History Table -->
+        <div class="card maintenance-history">
+          <div class="maintenance-history-toolbar">
+            <h3>Maintenance Record History</h3>
+            <div class="maintenance-history-controls">
+              <div class="date-filter-group">
+                <select id="maintDateFilter" aria-label="Filter maintenance by date">
+                  <option value="">All dates</option>
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                  <option value="year">This Year</option>
+                  <option value="date">Specific Date</option>
+                </select>
+                <input type="date" id="maintSpecificDate" aria-label="Specific maintenance date" hidden>
+              </div>
+              <label class="maintenance-history-filter">
+                <span>Filter records</span>
+                <select id="maintStatusFilter" class="maintenance-history-filter-select" aria-label="Filter maintenance records">
+                  <option value="all">All records</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Pending Parts">Pending Parts</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="maintenance-history-table-wrap">
+            <table class="data-table">
+              <colgroup>
+                <col class="maint-col-id">
+                <col class="maint-col-node">
+                <col class="maint-col-electrician">
+                <col class="maint-col-status">
+                <col class="maint-col-date">
+                <col class="maint-col-date">
+                <col class="maint-col-remarks">
+                <col class="maint-col-action">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Node / Pole</th>
+                  <th>Electrician</th>
+                  <th>Repair Status</th>
+                  <th>Acknowledged</th>
+                  <th aria-sort="descending">Repair Date</th>
+                  <th>Remarks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="maintenanceTableBody">
+                <tr>
+                  <td colspan="8" class="empty-state">Loading maintenance records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
       </section>
 
     </div>
@@ -132,61 +134,57 @@
     <div class="modal-backdrop" id="maintenanceModal">
       <div class="card" style="max-width:440px;">
         <h2>Log Maintenance Record</h2>
-        <p class="sub">Record repair details and update streetlight status.</p>
+        <p class="sub">Record repair details and track maintenance progress.</p>
         <form id="maintenanceForm">
           <div class="field">
             <label>Target Streetlight Node</label>
             <select id="mStreetlightSelect" required class="no-icon"></select>
           </div>
           <div class="field">
-            <label>Linked Pending Fault (optional)</label>
-            <select id="mFaultSelect" class="no-icon">
-              <option value="">General maintenance (no fault)</option>
-            </select>
-          </div>
-          <div class="field">
             <label>Repair Status</label>
             <select id="mRepairStatus" required class="no-icon">
-              <option value="Completed">Completed</option>
               <option value="In Progress">In Progress</option>
               <option value="Pending Parts">Pending Parts</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
           <div class="field">
             <label>Remarks / Work Done</label>
             <input type="text" id="mRemarks" placeholder="e.g. Replaced faulty relay unit" required class="no-icon">
           </div>
-          <p id="maintFormError" class="form-error" hidden></p>
           <div style="display:flex; gap:10px; margin-top:16px;">
             <button type="button" class="btn btn-secondary" id="cancelMaintBtn">Cancel</button>
-            <button type="submit" class="btn btn-amber" id="saveMaintBtn">Save Record</button>
+            <button type="submit" class="btn btn-amber">Save Record</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- Edit Maintenance Modal -->
-    <div class="modal-backdrop" id="editMaintModal">
-      <div class="card" style="max-width:440px;">
-        <h2>Edit Maintenance Record</h2>
-        <p class="sub" id="editMaintSubtitle">Update repair status and remarks.</p>
-        <form id="editMaintForm">
+    <!-- Update Repair Status Modal -->
+    <div class="modal-backdrop" id="updateRepairModal" role="dialog" aria-modal="true" aria-labelledby="updateRepairTitle">
+      <div class="card" style="max-width:460px;">
+        <h2 id="updateRepairTitle">Update Repair Status</h2>
+        <p class="sub" id="editRepairMeta">Update workflow progress while preserving historical audit fields.</p>
+        <form id="updateRepairForm">
+          <input type="hidden" id="editMaintenanceId">
           <div class="field">
-            <label>Repair Status</label>
-            <select id="editMaintStatus" required class="no-icon">
-              <option value="Completed">Completed</option>
+            <label for="editRepairStatus">Repair Status</label>
+            <select id="editRepairStatus" required class="no-icon">
               <option value="In Progress">In Progress</option>
               <option value="Pending Parts">Pending Parts</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
           <div class="field">
-            <label>Remarks / Work Done</label>
-            <input type="text" id="editMaintRemarks" required class="no-icon">
+            <label for="editRepairRemarks">Remarks / Repair Notes</label>
+            <input type="text" id="editRepairRemarks" placeholder="Update progress or parts status" required class="no-icon">
           </div>
-          <p id="editMaintError" class="form-error" hidden></p>
+          <p id="editRepairAutoNote" style="display:none; font-size:0.78rem; color:var(--gray-500); margin-top:8px;">
+            Linked to an automatically detected hardware fault — updating repair status will not force the hardware fault Resolved until telemetry confirms recovery.
+          </p>
           <div style="display:flex; gap:10px; margin-top:16px;">
-            <button type="button" class="btn btn-secondary" id="cancelEditMaintBtn">Cancel</button>
-            <button type="submit" class="btn btn-amber" id="saveEditMaintBtn">Save Changes</button>
+            <button type="button" class="btn btn-secondary" id="cancelUpdateRepairBtn">Cancel</button>
+            <button type="submit" class="btn btn-amber" id="saveUpdateRepairBtn">Update Status</button>
           </div>
         </form>
       </div>
@@ -201,8 +199,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/maintenance.js"></script>
+  <script>openProtectedPage("maintenance.html", ["js/profile.js","js/maintenance.js"]);</script>
 </body>
 
 </html>

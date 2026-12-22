@@ -1,0 +1,51 @@
+{
+  "assumptions": {
+    "telemetry_bytes": 200,
+    "ledger_bytes_per_operation": 1000,
+    "bytes_per_B_record_download_sensitivity": 4096,
+    "decimal_GB": true,
+    "retention": "30 days; instantaneous/full retained footprint, not time-integrated billing",
+    "cloud_run": "Illustrative request component only using2M allowance and0.40/million; region/account/CPU/memory/retries/broker/workers not priced"
+  },
+  "scenarios": [
+    {
+      "sample_interval_seconds": 2,
+      "nodes": 4,
+      "days": 30,
+      "records": 5184000,
+      "telemetry_GB_assuming_200B": 1.0368,
+      "firebase_ledger_GB_assuming_1000B": 5.184,
+      "B_combined_GB": 6.2208000000000006,
+      "A_firebase_GB": 1.0368,
+      "A_local_ledger_GB_planning": 5.184,
+      "B_download_GB_if_4096B_per_record": 21.233664,
+      "cloud_run_request_fee_only_USD_example": 1.2736
+    },
+    {
+      "sample_interval_seconds": 15,
+      "nodes": 4,
+      "days": 30,
+      "records": 691200,
+      "telemetry_GB_assuming_200B": 0.13824,
+      "firebase_ledger_GB_assuming_1000B": 0.6912,
+      "B_combined_GB": 0.8294400000000001,
+      "A_firebase_GB": 0.13824,
+      "A_local_ledger_GB_planning": 0.6912,
+      "B_download_GB_if_4096B_per_record": 2.8311552,
+      "cloud_run_request_fee_only_USD_example": 0.0
+    },
+    {
+      "sample_interval_seconds": 60,
+      "nodes": 4,
+      "days": 30,
+      "records": 172800,
+      "telemetry_GB_assuming_200B": 0.03456,
+      "firebase_ledger_GB_assuming_1000B": 0.1728,
+      "B_combined_GB": 0.20736000000000002,
+      "A_firebase_GB": 0.03456,
+      "A_local_ledger_GB_planning": 0.1728,
+      "B_download_GB_if_4096B_per_record": 0.7077888,
+      "cloud_run_request_fee_only_USD_example": 0.0
+    }
+  ]
+}

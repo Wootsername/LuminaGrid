@@ -1,0 +1,12 @@
+{
+  "name": "luminagrid-ingestion-phase8",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
+  "scripts": {
+    "test:e2e": "python validation/run_e2e.py",
+    "test:compile": "python validation/compile.py"
+  }
+}

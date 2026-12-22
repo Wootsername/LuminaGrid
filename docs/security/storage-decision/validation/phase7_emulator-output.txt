@@ -1,0 +1,129 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-luminagrid-phase7", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: node --test --test-reporter=tap "C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase7\test\emulator.test.cjs"
+TAP version 13
+# (node:205940) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real REST/Rules pipeline commits Node1 only to sid1 and Node3 only to sid3
+ok 1 - real REST/Rules pipeline commits Node1 only to sid1 and Node3 only to sid3
+  ---
+  duration_ms: 848.4465
+  type: 'test'
+  ...
+# Subtest: real pipeline rejects Node1->3 and Node3->1 without any records
+ok 2 - real pipeline rejects Node1->3 and Node3->1 without any records
+  ---
+  duration_ms: 154.4457
+  type: 'test'
+  ...
+# [2026-11-18T11:52:18.085Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+# [2026-11-18T11:52:18.149Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/last_seen failed: permission_denied 
+# [2026-11-18T11:52:18.197Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/last_seen failed: permission_denied 
+# Subtest: real ordinary client has no unauthenticated or per-device database write grant
+ok 3 - real ordinary client has no unauthenticated or per-device database write grant
+  ---
+  duration_ms: 236.463
+  type: 'test'
+  ...
+# [2026-11-18T11:52:18.338Z]  @firebase/database: FIREBASE WARNING: set at /user/admin/role failed: permission_denied 
+# [2026-11-18T11:52:18.340Z]  @firebase/database: FIREBASE WARNING: set at /authz/admin failed: permission_denied 
+# [2026-11-18T11:52:18.342Z]  @firebase/database: FIREBASE WARNING: set at /maintenance_record/m1 failed: permission_denied 
+# [2026-11-18T11:52:18.344Z]  @firebase/database: FIREBASE WARNING: set at /fault_report/f1 failed: permission_denied 
+# [2026-11-18T11:52:18.346Z]  @firebase/database: FIREBASE WARNING: set at /energy_monthly/2026-11 failed: permission_denied 
+# [2026-11-18T11:52:18.348Z]  @firebase/database: FIREBASE WARNING: set at /backend_state/fault failed: permission_denied 
+# [2026-11-18T11:52:18.350Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/status failed: permission_denied 
+# [2026-11-18T11:52:18.352Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/3/latitude failed: permission_denied 
+# Subtest: restricted service cannot access protected records or metadata
+ok 4 - restricted service cannot access protected records or metadata
+  ---
+  duration_ms: 156.7573
+  type: 'test'
+  ...
+# [2026-11-18T11:52:18.464Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+# [2026-11-18T11:52:18.511Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+# [2026-11-18T11:52:18.542Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+# Subtest: service UID/claims/environment must all match
+ok 5 - service UID/claims/environment must all match
+  ---
+  duration_ms: 362.0857
+  type: 'test'
+  ...
+# [2026-11-18T11:52:18.846Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+# [2026-11-18T11:52:18.849Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+# [2026-11-18T11:52:18.854Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_2_abcd failed: permission_denied 
+# Subtest: actual Rules prohibit overwrite, delete and non-eight-field telemetry
+ok 6 - actual Rules prohibit overwrite, delete and non-eight-field telemetry
+  ---
+  duration_ms: 137.4892
+  type: 'test'
+  ...
+# Subtest: real create-only ETag conflicts preserve an existing foreign value
+ok 7 - real create-only ETag conflicts preserve an existing foreign value
+  ---
+  duration_ms: 224.035
+  type: 'test'
+  ...
+# Subtest: real conditional races and concurrent requests cannot overwrite or double append
+ok 8 - real conditional races and concurrent requests cannot overwrite or double append
+  ---
+  duration_ms: 148.6256
+  type: 'test'
+  ...
+# Subtest: out-of-order and duplicate delivery never regress/renew real heartbeat
+ok 9 - out-of-order and duplicate delivery never regress/renew real heartbeat
+  ---
+  duration_ms: 166.5703
+  type: 'test'
+  ...
+# Subtest: lost remote PUT acknowledgement is ambiguous until safe verified retry
+ok 10 - lost remote PUT acknowledgement is ambiguous until safe verified retry
+  ---
+  duration_ms: 177.5457
+  type: 'test'
+  ...
+# Subtest: revoked accepted request cannot later dispatch to real database
+ok 11 - revoked accepted request cannot later dispatch to real database
+  ---
+  duration_ms: 149.2638
+  type: 'test'
+  ...
+# Subtest: actual process crash with real emulator at after_reading recovers
+ok 12 - actual process crash with real emulator at after_reading recovers
+  ---
+  duration_ms: 282.9239
+  type: 'test'
+  ...
+# Subtest: actual process crash with real emulator at after_heartbeat recovers
+ok 13 - actual process crash with real emulator at after_heartbeat recovers
+  ---
+  duration_ms: 299.2303
+  type: 'test'
+  ...
+# Subtest: actual process crash with real emulator at before_complete_commit recovers
+ok 14 - actual process crash with real emulator at before_complete_commit recovers
+  ---
+  duration_ms: 250.1047
+  type: 'test'
+  ...
+# Subtest: opaque admin/database secrets are rejected before any emulator fetch
+ok 15 - opaque admin/database secrets are rejected before any emulator fetch
+  ---
+  duration_ms: 140.3652
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4050.5876
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+!  Database Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

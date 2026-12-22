@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "tests": 53,
+  "passed": 53,
+  "failed": 0,
+  "project": "demo-luminagrid-phase6",
+  "host": "127.0.0.1:19000",
+  "live_operations": 0,
+  "evaluation": "Real local RTDB Rules evaluation with synthetic Auth contexts; no deployed Rules/JWT proof"
+}

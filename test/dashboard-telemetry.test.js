@@ -101,7 +101,7 @@ function setup(history = { oldLegacy: LEGACY, current: CURRENT }, applyQuery = t
     setInterval(fn, ms) { intervals.push({ fn, ms }); return intervals.length; }
   });
   vm.runInContext(source("utils"), context);
-  vm.runInContext('requireRole = () => "admin"; paintUserChip = wireLogout = gateNavByRole = () => {};', context);
+  vm.runInContext('requireRole = () => "electrician"; paintUserChip = wireLogout = gateNavByRole = () => {};', context);
   vm.runInContext(source("telemetry-time"), context);
   vm.runInContext(source("data-service") + "\nglobalThis.DataService = DataService;", context);
   return { store, queries, writes, listeners, intervals, errors, logs, elements, markerList, clock,
@@ -242,26 +242,42 @@ test("light status is only ON/OFF and never inherited from operational status", 
     }
   }
 });
-test("stale/future telemetry without prior valid evidence shows no data", async () => {
-  for (const timestamp of ["2026-10-22T15:13:44Z", "2026-10-22T15:15:31Z"]) {
+test("stale telemetry while ONLINE is labeled STALE; expired or future telemetry without prior valid evidence shows no data", async () => {
+  // 91s old while ONLINE (10-min heartbeat): retained with explicit STALE label, never represented as live
+  const staleOnline = setup({ only: { ...CURRENT, timestamp: "2026-10-22T15:13:44Z" } });
+  await staleOnline.dashboard(); await staleOnline.detail();
+  assert.equal(staleOnline.elements.detailConnection.textContent, "ONLINE");
+  assert.equal(staleOnline.elements.detailLightStatus.textContent, "ON · STALE");
+  assert.equal(staleOnline.elements.detailCurrent.textContent, "1.27");
+  assert.equal(staleOnline.elements.detailTelemetryFreshness.style.display, "flex");
+  assert.match(staleOnline.elements.detailLastUpdate.textContent, /STALE/);
+  assert.ok(staleOnline.elements.detailLastUpdate.textContent.includes(staleOnline.context.formatDateTime("2026-10-22T15:13:44Z")));
+
+  // Beyond heartbeat timeout (601s old) or future beyond skew (+16s): shows no data
+  for (const timestamp of ["2026-10-22T15:05:14Z", "2026-10-22T15:15:31Z"]) {
     const f = setup({ only: { ...CURRENT, timestamp } });
     await f.dashboard(); await f.detail();
     assert.equal(f.elements.detailLightStatus.textContent, "—");
     assert.equal(f.elements.detailLastUpdate.textContent, "—");
+    assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
     assert.equal(f.elements.detailConnection.textContent, "ONLINE");
   }
+  // Exact 90s boundary: still fresh (live, no STALE label)
   const f = setup({ only: { ...CURRENT, timestamp: "2026-10-22T15:13:45Z" } });
   await f.dashboard(); await f.detail();
   assert.equal(f.elements.detailLightStatus.textContent, "ON");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
 });
 test("invalid timestamps cannot replace expired telemetry or display an epoch fallback", async () => {
   const f = setup(); await f.dashboard(); await f.detail();
-  f.clock.now = Date.parse(CURRENT.timestamp) + 90001;
+  // Expire beyond heartbeat_timeout_minutes (10 min = 600000 ms)
+  f.clock.now = Date.parse(CURRENT.timestamp) + 600001;
   for (const timestamp of invalidTimestamps) {
     f.store.sensor_reading[1] = { bad: { ...CURRENT, timestamp } };
     await f.intervals[0].fn();
     for (const id of ["detailCurrent", "detailVoltage", "detailEnergy", "detailAmbient",
       "detailLightStatus", "detailLastUpdate"]) assert.equal(f.elements[id].textContent, "—", id);
+    assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
     assert.equal(f.context.telemetryDateTime(timestamp), "—");
   }
   assert.deepEqual(f.errors, []);
@@ -352,7 +368,8 @@ for (const skew of [7000, 14000, 15000, 15001, 16000, 3600000, -30000]) {
     assert.equal(f.elements.detailConnection.textContent, accepted ? "ONLINE" : "OFFLINE");
     assert.equal(f.elements.detailLightStatus.textContent, accepted ? "OFF" : "—");
     assert.equal(f.elements.detailStatus.textContent, "● Faulty");
-    assert.equal(f.elements.kpiFaults.textContent, "1");
+    assert.equal(f.elements.kpiFaults.textContent, accepted ? "1" : "0");
+    assert.equal(f.elements.kpiOffline.textContent, accepted ? "0" : "1");
     assert.match(f.markerList[0].icon.html, /#EF4444/);
     assert.equal(f.service.timestampAge(timestamp).rawAgeMs, -skew);
     assert.deepEqual(f.writes, []);
@@ -444,7 +461,7 @@ test("transient null and future samples retain one coherent fresh reading and he
   }
   assert.deepEqual(f.writes, []);
 });
-test("telemetry read failure retains data briefly but never beyond the sample freshness window", async () => {
+test("telemetry read failure marks retained data STALE after 90s and expires beyond heartbeat timeout", async () => {
   const f = setup(); await f.dashboard(); await f.detail();
   const method = f.service.getLatestReadingEntry ? "getLatestReadingEntry" : "getLatestReading";
   const original = f.service[method];
@@ -452,16 +469,28 @@ test("telemetry read failure retains data briefly but never beyond the sample fr
   await f.intervals[0].fn();
   assert.equal(f.elements.detailConnection.textContent, "ONLINE");
   assert.equal(f.elements.detailLightStatus.textContent, "ON");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
+  // Past 90s while ONLINE: retained with explicit STALE label (not live)
   f.clock.now = Date.parse(CURRENT.timestamp) + 90001;
   await f.intervals[0].fn();
   assert.equal(f.elements.detailConnection.textContent, "ONLINE");
+  assert.equal(f.elements.detailLightStatus.textContent, "ON · STALE");
+  assert.equal(f.elements.detailCurrent.textContent, "1.27");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "flex");
+  // Past 10-minute heartbeat timeout: expires completely to "—"
+  f.clock.now = Date.parse(CURRENT.timestamp) + 600001;
+  await f.intervals[0].fn();
+  assert.equal(f.elements.detailConnection.textContent, "OFFLINE");
   assert.equal(f.elements.detailLightStatus.textContent, "—");
   assert.equal(f.elements.detailCurrent.textContent, "—");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
+  // Fresh reading arrives and replaces expired/stale state cleanly
   f.service[method] = original;
   f.store.sensor_reading[1].next = { ...CURRENT, timestamp: new Date(f.clock.now).toISOString(), current: 1.6 };
   await f.intervals[0].fn();
   assert.equal(f.elements.detailLightStatus.textContent, "ON");
   assert.equal(f.elements.detailCurrent.textContent, "1.60");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
 });
 test("streetlight request failure retains valid connection only until the configured timeout", async () => {
   const f = setup(); await f.dashboard(); await f.detail();
@@ -779,4 +808,255 @@ test("a retained-evidence render error cannot prevent subsequent recovery polls"
   assert.equal(reads, 2);
   assert.equal(f.errors.length, 1);
   assert.deepEqual(f.writes, []);
+});
+
+// ---------- Generic ONLINE Telemetry Retention & STALE Labeling (Stage 8 r_1542823_ac64367a) ----------
+const STAGE8_NODE2_READING = {
+  ambient_light: 1,
+  current: 1.137,
+  light_status: "ON",
+  power_consumption: 12.84,
+  reading_id: "r_1542823_ac64367a",
+  streetlight_id: 2,
+  timestamp: "2026-11-27T20:17:56.000Z",
+  voltage: 11.29
+};
+const STAGE8_NODE2 = {
+  streetlight_id: 2,
+  pole_number: "P-002",
+  barangay: "Guadalupe",
+  status: "Active",
+  last_seen: "2026-11-27T20:17:56.000Z",
+  latitude: 10.32286,
+  longitude: 123.88388
+};
+
+test("Stage 8 Node 2 record r_1542823_ac64367a honors exact boundaries at 89, 90, 91, 599, 600, and 601 seconds", async () => {
+  const baseMs = Date.parse(STAGE8_NODE2_READING.timestamp);
+  const cases = [
+    { sec: 89,  conn: "ONLINE",  state: "fresh", current: "1.14", voltage: "11", power: "12.8", ldr: "Night", light: "ON",          staleVisible: false },
+    { sec: 90,  conn: "ONLINE",  state: "fresh", current: "1.14", voltage: "11", power: "12.8", ldr: "Night", light: "ON",          staleVisible: false },
+    { sec: 91,  conn: "ONLINE",  state: "stale", current: "1.14", voltage: "11", power: "12.8", ldr: "Night", light: "ON · STALE",  staleVisible: true  },
+    { sec: 599, conn: "ONLINE",  state: "stale", current: "1.14", voltage: "11", power: "12.8", ldr: "Night", light: "ON · STALE",  staleVisible: true  },
+    { sec: 600, conn: "ONLINE",  state: "stale", current: "1.14", voltage: "11", power: "12.8", ldr: "Night", light: "ON · STALE",  staleVisible: true  },
+    { sec: 601, conn: "OFFLINE", state: "none",  current: "—",    voltage: "—",  power: "—",    ldr: "—",     light: "—",           staleVisible: false }
+  ];
+  for (const c of cases) {
+    const f = setup({});
+    f.store.streetlight = { 2: clone(STAGE8_NODE2) };
+    f.store.sensor_reading = { 2: { r_1542823_ac64367a: clone(STAGE8_NODE2_READING) } };
+    f.store.system_config.heartbeat_timeout_minutes = 10;
+    f.clock.now = baseMs + c.sec * 1000;
+    await f.dashboard();
+    await f.context.showNodeDetail("2");
+    const e = f.elements;
+    const view = vm.runInContext("nodeViews.get('2')", f.context);
+    assert.equal(view.telemetryState, c.state, `t+${c.sec}s telemetryState`);
+    assert.equal(e.detailConnection.textContent, c.conn, `t+${c.sec}s connection`);
+    assert.equal(e.detailStatus.textContent, "● Active", `t+${c.sec}s status unchanged`);
+    assert.equal(e.detailCurrent.textContent, c.current, `t+${c.sec}s current`);
+    assert.equal(e.detailVoltage.textContent, c.voltage, `t+${c.sec}s voltage`);
+    assert.equal(e.detailEnergy.textContent, c.power, `t+${c.sec}s power`);
+    assert.equal(e.detailAmbient.textContent, c.ldr, `t+${c.sec}s ldr`);
+    assert.equal(e.detailLightStatus.textContent, c.light, `t+${c.sec}s lightStatus`);
+    assert.equal(e.detailTelemetryFreshness.style.display, c.staleVisible ? "flex" : "none", `t+${c.sec}s banner`);
+    assert.equal(e.dashboardSensorGrid.classList.contains("is-stale"), c.staleVisible, `t+${c.sec}s grid is-stale`);
+    const formattedTs = f.context.formatDateTime(STAGE8_NODE2_READING.timestamp);
+    if (c.state === "fresh") {
+      assert.equal(e.detailLastUpdate.textContent, formattedTs, `t+${c.sec}s fresh Last Update`);
+      assert.doesNotMatch(f.markerList[0].popup, /STALE/);
+    } else if (c.state === "stale") {
+      assert.ok(e.detailLastUpdate.textContent.includes(formattedTs), `t+${c.sec}s stale preserves actual Last Update`);
+      assert.match(e.detailLastUpdate.textContent, /STALE/, `t+${c.sec}s stale badge on Last Update`);
+      assert.match(e.detailTelemetryFreshnessText.textContent, /Last Known Reading/);
+      assert.match(f.markerList[0].popup, /STALE · Last Known/);
+    } else {
+      assert.equal(e.detailLastUpdate.textContent, "—", `t+${c.sec}s expired Last Update`);
+      assert.doesNotMatch(f.markerList[0].popup, /STALE/);
+    }
+    assert.equal(e.detailLastSeen.textContent, formattedTs, `t+${c.sec}s Last Seen preserved`);
+    assert.deepEqual(f.writes, []);
+    assert.deepEqual(f.errors, []);
+  }
+});
+
+test("configurable heartbeat_timeout_minutes governs ONLINE stale telemetry retention window", async () => {
+  const baseMs = Date.parse(STAGE8_NODE2_READING.timestamp);
+  const timeoutCases = [
+    // 2 min (120s): fresh <=90s, stale 91..120s, expired >=121s
+    { minutes: 2, sec: 91,  conn: "ONLINE",  state: "stale", current: "1.14" },
+    { minutes: 2, sec: 120, conn: "ONLINE",  state: "stale", current: "1.14" },
+    { minutes: 2, sec: 121, conn: "OFFLINE", state: "none",  current: "—"    },
+    // 5 min (300s): fresh <=90s, stale 91..300s, expired >=301s
+    { minutes: 5, sec: 299, conn: "ONLINE",  state: "stale", current: "1.14" },
+    { minutes: 5, sec: 300, conn: "ONLINE",  state: "stale", current: "1.14" },
+    { minutes: 5, sec: 301, conn: "OFFLINE", state: "none",  current: "—"    },
+    // 1 min (60s < 90s): 90s freshness threshold preserved, no stale retention after 90s
+    { minutes: 1, sec: 60,  conn: "ONLINE",  state: "fresh", current: "1.14" },
+    { minutes: 1, sec: 61,  conn: "OFFLINE", state: "fresh", current: "1.14" },
+    { minutes: 1, sec: 91,  conn: "OFFLINE", state: "none",  current: "—"    }
+  ];
+  for (const c of timeoutCases) {
+    const f = setup({});
+    f.store.streetlight = { 2: clone(STAGE8_NODE2) };
+    f.store.sensor_reading = { 2: { r_1542823_ac64367a: clone(STAGE8_NODE2_READING) } };
+    f.store.system_config.heartbeat_timeout_minutes = c.minutes;
+    f.clock.now = baseMs + c.sec * 1000;
+    await f.dashboard();
+    await f.context.showNodeDetail("2");
+    const view = vm.runInContext("nodeViews.get('2')", f.context);
+    assert.equal(view.telemetryState, c.state, `${c.minutes}m @ +${c.sec}s state`);
+    assert.equal(f.elements.detailConnection.textContent, c.conn, `${c.minutes}m @ +${c.sec}s conn`);
+    assert.equal(f.elements.detailCurrent.textContent, c.current, `${c.minutes}m @ +${c.sec}s current`);
+  }
+});
+
+test("fresh telemetry replaces stale telemetry cleanly and malformed/missing/future inputs never poison retained state", async () => {
+  const baseMs = Date.parse(STAGE8_NODE2_READING.timestamp);
+  const f = setup({});
+  f.store.streetlight = { 2: clone(STAGE8_NODE2) };
+  f.store.sensor_reading = { 2: { r_1542823_ac64367a: clone(STAGE8_NODE2_READING) } };
+  f.clock.now = baseMs + 240000; // +4 min -> ONLINE + STALE
+  await f.dashboard();
+  await f.context.showNodeDetail("2");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "flex");
+  assert.equal(f.elements.detailLightStatus.textContent, "ON · STALE");
+  assert.equal(f.elements.detailCurrent.textContent, "1.14");
+
+  // Missing, malformed, and future-dated readings must NOT overwrite retained stale reading or turn it live
+  for (const bad of [
+    {},
+    { bad1: { ...STAGE8_NODE2_READING, timestamp: "not-a-timestamp", current: 9.99 } },
+    { bad2: { ...STAGE8_NODE2_READING, timestamp: "uptime-99999", current: 9.99 } },
+    { bad3: { ...STAGE8_NODE2_READING, timestamp: new Date(f.clock.now + 30000).toISOString(), current: 9.99 } }
+  ]) {
+    f.store.sensor_reading[2] = bad;
+    await f.intervals[0].fn();
+    assert.equal(f.elements.detailCurrent.textContent, "1.14");
+    assert.equal(f.elements.detailLightStatus.textContent, "ON · STALE");
+    assert.equal(f.elements.detailTelemetryFreshness.style.display, "flex");
+  }
+
+  // Fresh reading arrives -> immediately replaces stale reading and clears STALE labels
+  const freshTs = new Date(f.clock.now).toISOString();
+  f.store.streetlight[2].last_seen = freshTs;
+  f.store.sensor_reading[2] = {
+    r_fresh_2: { ...STAGE8_NODE2_READING, reading_id: "r_fresh_2", timestamp: freshTs, current: 1.50, voltage: 11.65, power_consumption: 17.48 }
+  };
+  await f.intervals[0].fn();
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
+  assert.equal(f.elements.dashboardSensorGrid.classList.contains("is-stale"), false);
+  assert.equal(f.elements.detailCurrent.textContent, "1.50");
+  assert.equal(f.elements.detailVoltage.textContent, "12");
+  assert.equal(f.elements.detailEnergy.textContent, "17.5");
+  assert.equal(f.elements.detailLightStatus.textContent, "ON");
+  assert.equal(f.elements.detailLastUpdate.textContent, f.context.formatDateTime(freshTs));
+  assert.doesNotMatch(f.elements.detailLastUpdate.textContent, /STALE/);
+  assert.doesNotMatch(f.markerList[0].popup, /STALE/);
+});
+
+test("Node 1 and Node 2 render independently and opt-in LUMINAGRID_DEBUG logs all nodes (not SID 1 only)", async () => {
+  const baseMs = Date.parse(STAGE8_NODE2_READING.timestamp);
+  const f = setup({});
+  f.clock.now = baseMs + 240000; // Node 2 is +4 min (STALE), Node 1 is +10s (FRESH)
+  const node1FreshTs = new Date(f.clock.now - 10000).toISOString();
+  f.store.streetlight = {
+    1: { streetlight_id: 1, pole_number: "P-001", status: "Active", last_seen: node1FreshTs, latitude: 10.32, longitude: 123.88 },
+    2: clone(STAGE8_NODE2)
+  };
+  f.store.sensor_reading = {
+    1: { r1: { ...CURRENT, timestamp: node1FreshTs, streetlight_id: 1, current: 1.48, voltage: 11.8, power_consumption: 17.46 } },
+    2: { r_1542823_ac64367a: clone(STAGE8_NODE2_READING) }
+  };
+  f.context.window.LUMINAGRID_DEBUG = true;
+  await f.dashboard();
+
+  // Debug logs emitted for BOTH SID 1 and SID 2
+  const loggedSids = f.logs.map(args => args[1]?.sid).sort();
+  assert.deepEqual(loggedSids, ["1", "2"]);
+  const log2 = f.logs.find(args => args[1]?.sid === "2")[1];
+  assert.equal(log2.telemetry_state, "stale");
+  assert.equal(log2.selected_reading_id, "r_1542823_ac64367a");
+
+  // Selecting Node 1 shows fresh live readings
+  await f.context.showNodeDetail("1");
+  assert.equal(f.elements.detailPoleNo.textContent, "P-001");
+  assert.equal(f.elements.detailCurrent.textContent, "1.48");
+  assert.equal(f.elements.detailLightStatus.textContent, "ON");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "none");
+
+  // Selecting Node 2 shows STALE retained Stage 8 reading
+  await f.context.showNodeDetail("2");
+  assert.equal(f.elements.detailPoleNo.textContent, "P-002");
+  assert.equal(f.elements.detailCurrent.textContent, "1.14");
+  assert.equal(f.elements.detailLightStatus.textContent, "ON · STALE");
+  assert.equal(f.elements.detailTelemetryFreshness.style.display, "flex");
+});
+
+test("Nodes 3 and 4 update while inactive Nodes 1, 2 and demo pole 5 count as Offline", async () => {
+  const f = setup({});
+  f.store.system_config = { heartbeat_timeout_minutes: 10 };
+  const old = new Date(f.clock.now - 600_001).toISOString();
+  const initial = new Date(f.clock.now - 10_000).toISOString();
+  f.store.streetlight = Object.fromEntries([1,2,3,4].map(id => [id, {
+    streetlight_id: id, pole_number: "P-00" + id, status: "Active",
+    last_seen: id <= 2 ? old : initial, latitude: 10.32, longitude: 123.88
+  }]));
+  f.store.streetlight[5] = { streetlight_id: 5, pole_number: "P-005", status: "Offline" };
+  f.store.sensor_reading = {
+    3: { r3: { ...CURRENT, streetlight_id: 3, timestamp: initial, current: 1.31 } },
+    4: { r4: { ...CURRENT, streetlight_id: 4, timestamp: initial, current: 1.42 } }
+  };
+  await f.dashboard();
+  f.clock.now += 45_000;
+  const fresh = new Date(f.clock.now).toISOString();
+  for (const [sid, current] of [[3, 1.35], [4, 1.44]]) {
+    f.store.streetlight[sid].last_seen = fresh;
+    f.store.sensor_reading[sid]["fresh" + sid] = { ...CURRENT, streetlight_id: sid, timestamp: fresh, current };
+  }
+  await f.context.refresh();
+  for (const sid of [1,2,3,4,5]) {
+    await f.context.showNodeDetail(String(sid));
+    assert.equal(f.elements.detailPoleNo.textContent, "P-00" + sid);
+    assert.equal(f.elements.detailConnection.textContent, sid === 3 || sid === 4 ? "ONLINE" : "OFFLINE");
+    if (sid === 3 || sid === 4) assert.equal(f.elements.detailCurrent.textContent, sid === 3 ? "1.35" : "1.44");
+  }
+  assert.equal(f.elements.kpiTotal.textContent, "5");
+  assert.equal(f.elements.kpiActive.textContent, "2");
+  assert.equal(f.elements.kpiOffline.textContent, "3");
+  assert.equal(f.elements.kpiFaults.textContent, "0");
+  f.clock.now += 600_001;
+  const pending = () => new Promise(() => {});
+  f.service.getStreetlights = pending;
+  void f.intervals[0].fn();
+  assert.equal(f.elements.kpiActive.textContent, "0");
+  assert.equal(f.elements.kpiOffline.textContent, "5");
+});
+
+test("RBAC restrictions keep telemetry and stale badges hidden for admin and finance roles", async () => {
+  const baseMs = Date.parse(STAGE8_NODE2_READING.timestamp);
+  for (const [role, allowed] of [["electrician", true], ["super", true], ["admin", false], ["finance", false]]) {
+    const f = setup({});
+    f.store.streetlight = { 2: clone(STAGE8_NODE2) };
+    f.store.sensor_reading = { 2: { r_1542823_ac64367a: clone(STAGE8_NODE2_READING) } };
+    f.clock.now = baseMs + 240000; // +4 min STALE while ONLINE
+    vm.runInContext(`requireRole = () => "${role}";`, f.context);
+    await f.dashboard();
+    await f.context.showNodeDetail("2");
+    assert.equal(f.elements.detailConnection.textContent, "ONLINE", role);
+    if (allowed) {
+      assert.equal(f.elements.detailCurrent.textContent, "1.14", role);
+      assert.equal(f.elements.detailLightStatus.textContent, "ON · STALE", role);
+      assert.equal(f.elements.detailTelemetryFreshness.style.display, "flex", role);
+      assert.match(f.markerList[0].popup, /STALE · Last Known/, role);
+    } else {
+      assert.equal(f.elements.dashboardSensorGrid.style.display, "none", role);
+      assert.equal(f.elements.detailTelemetryFreshness.style.display, "none", role);
+      assert.equal(f.elements.detailCurrent.textContent, "—", role);
+      assert.equal(f.elements.detailLightStatus.textContent, "—", role);
+      assert.equal(f.elements.detailLastUpdate.textContent, "—", role);
+      assert.doesNotMatch(f.markerList[0].popup, /Current|STALE/, role);
+      assert.equal(f.queries.filter(q => q.path.startsWith("sensor_reading/")).length, 0, `${role} must not query sensor_reading`);
+    }
+  }
 });

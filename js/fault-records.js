@@ -33,7 +33,9 @@ function reportDayKey(iso) {
   if (!iso) return "";
   const parsed = new Date(iso);
   if (!Number.isFinite(parsed.getTime())) return "";
-  return parsed.toISOString().slice(0, 10);
+  return typeof _manilaDayString === "function"
+    ? _manilaDayString(parsed)
+    : parsed.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
 }
 
 function updateClearButtonState(hasActiveFilters) {

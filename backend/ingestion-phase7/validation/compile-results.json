@@ -1,0 +1,12 @@
+{
+  "board": "esp32:esp32:esp32",
+  "firmware_compile_exit": 0,
+  "native_compile_exit": 0,
+  "flashed": false,
+  "hardware_executed": false,
+  "mbedtls_on_device_execution": "NOT VERIFIED",
+  "build_directory": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase7-Signing-build",
+  "native_test_exit": 0,
+  "native_passed": 14,
+  "native_failed": 0
+}

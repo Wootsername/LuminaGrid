@@ -1,0 +1,15 @@
+# Remaining zero-cost blockers and owner actions
+
+**Local readiness review complete. No public hosting, operational credential issuance, physical upload or SIM800L authentication was authorized or performed.**
+
+| Blocker | Minimum manual owner action | Evidence required |
+| --- | --- | --- |
+| Independent approval and Linux storage | Identify existing separately mounted ext4 devices and an independent current-head custodian/retention domain. Authorize the exact protected receipt unit and isolated snapshot. | Distinct mount devices and protected modes; current signed approval matching snapshot and binding; evidence an older snapshot cannot re-authorize a retired credential; actual dedicated unprivileged runtime, limits, localhost, egress and shutdown. Both required mount points are currently absent. |
+| Account and cost | Confirm own eligible free Personal use, included data, no payment or billing prompts, and approve use of the assigned FQDN. | Personal plan with zero due and no payment method/trial, plus included existing SIM data. Reject the account or defer if any new payment is required. |
+| Public certificate and route | Approve use of the name, certificate issuance and private-key custody. Name the owner of renewal. Approve the later exact raw 443 rule and verify its withdrawal. | Exact assigned FQDN/SAN, actual root fingerprint and chain, validated TLS 1.2 with the pinned BearSSL path, matched SNI and Host, one short external window, and a fresh public IPv4 if needed. |
+| Reversible board test | Choose supervised RAM-key prototype or prove existing compliant hardware. Approve building and reviewing the separate test artifact and restoration plan; later explicitly authorize provisioning and upload. | Measured board/slot/boot controls, reviewed artifact hash, fixture validation, verified no irreversible changes in the diagnostic, private one-time provisioning and authorized retirement. Temporary RAM-provider implementation and hardware test are still pending. |
+| Positive physical result | With the independent custodian and test operator, separately authorize the one-shot public window. Observe and shut down immediately. | Verified board TLS over SIM800L; exact receipt miss and matching safe event; before/after no SQLite changes and scoped no-Firebase evidence; withdrawn Funnel and closed service; retired or explicitly retained credential. |
+
+The owner may confirm the account and storage/custody availability first so the team avoids unnecessary provisioning work. If the required guarantees cannot be met with available resources, keep the physical test blocked at PHP 0. A private loopback result cannot close the public or device-authentication milestone.
+
+[Free route](FREE_FUNNEL_FEASIBILITY.md), [host readiness](WINDOWS_WSL_HOST_READINESS.md), [certificate procedure](TLS_CERTIFICATE_PROCEDURE.md), [temporary credential options](NODE1_LAB_CREDENTIAL_OPTIONS.md), [physical test runbook](FIRST_FREE_PHYSICAL_TEST_RUNBOOK.md), [validation and preservation](VALIDATION.md).

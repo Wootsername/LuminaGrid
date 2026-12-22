@@ -1,0 +1,61 @@
+{
+  "windows_to_wsl_verified_tls12": "PASS",
+  "windows_check_error_type": null,
+  "windows_post_shutdown_tls_unreachable": true,
+  "windows_post_shutdown_socket_observations": {
+    "relay": "forwarder_accepted_tcp_then_closed",
+    "origin": "forwarder_accepted_tcp_then_closed"
+  },
+  "windows_tcp_refusal_for_both_confirmed": false,
+  "local_wsl_integration": {
+    "verified": [
+      "origin_and_relay_loopback_only",
+      "receipt_only_policy",
+      "invalid_destination_profile",
+      "signed_tls12_receipt_through_wsl_raw_relay",
+      "strict_host_and_header_framing",
+      "safe_shutdown_closes_relay_and_origin",
+      "snapshot_hash_and_rows_unchanged"
+    ],
+    "runtime": {
+      "node": "24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "sqlite": "3.54.1",
+      "sqliteSourceId": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+      "databaseSync": true,
+      "authorizer": true,
+      "backup": true,
+      "executableSha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+    },
+    "host": {
+      "snapshot": {
+        "exists": false,
+        "filesystem": null
+      },
+      "authority": {
+        "exists": false,
+        "filesystem": null
+      },
+      "distinctDevices": null,
+      "tmpFilesystem": "ext4",
+      "windowsDriveFilesystem": "9p",
+      "nonRoot": true,
+      "init": "systemd",
+      "tunDevice": true,
+      "tailscaleCli": false
+    },
+    "certificate": "disposable intermediate chain; OpenSSL verification passed"
+  },
+  "relay_exit_code": 0,
+  "protected_suite": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "skipped": 0
+  },
+  "nonroot_ext4_read_only": true,
+  "protected_suite_exit_code": 0,
+  "actual_funnel_chain_and_physical_node1": "NOT VERIFIED",
+  "actual_independent_storage_and_approval_custody": "NOT VERIFIED"
+}

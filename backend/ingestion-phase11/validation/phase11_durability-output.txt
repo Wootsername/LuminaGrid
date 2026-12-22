@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: candidate reports pinned SQLite, source ID, statement binding and constraint behavior
+ok 1 - candidate reports pinned SQLite, source ID, statement binding and constraint behavior
+  ---
+  duration_ms: 2.1592
+  type: 'test'
+  ...
+# Subtest: independent WAL/FULL writers and checkpoints preserve an isolated read snapshot and every committed row
+ok 2 - independent WAL/FULL writers and checkpoints preserve an isolated read snapshot and every committed row
+  ---
+  duration_ms: 1148.4684
+  type: 'test'
+  ...
+# Subtest: writers can cycle a fully checkpointed WAL while another process requests RESTART
+ok 3 - writers can cycle a fully checkpointed WAL while another process requests RESTART
+  ---
+  duration_ms: 1378.8154
+  type: 'test'
+  ...
+# Subtest: a killed process leaves committed WAL frames recoverable and rolls back its open transaction
+ok 4 - a killed process leaves committed WAL frames recoverable and rolls back its open transaction
+  ---
+  duration_ms: 89.2193
+  type: 'test'
+  ...
+# Subtest: SQLITE_FULL rolls back Phase 7 admission and preserves the last successful durable state
+ok 5 - SQLITE_FULL rolls back Phase 7 admission and preserves the last successful durable state
+  ---
+  duration_ms: 20.0779
+  type: 'test'
+  ...
+# Subtest: consistent backup preserves pending/complete receipts and rejects an older valid ledger via the external pin
+ok 6 - consistent backup preserves pending/complete receipts and rejects an older valid ledger via the external pin
+  ---
+  duration_ms: 39.9676
+  type: 'test'
+  ...
+# Subtest: snapshot approval requires a quiescent single-file image and rejects stray sidecars
+ok 7 - snapshot approval requires a quiescent single-file image and rejects stray sidecars
+  ---
+  duration_ms: 18.4062
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2790.6213

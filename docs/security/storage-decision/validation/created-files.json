@@ -1,0 +1,237 @@
+{
+  "scope": "Architecture report + local experiments only",
+  "file_count": 46,
+  "self_hash_policy": "Manifest entry self-size/hash intentionally null",
+  "files": [
+    {
+      "path": "docs/security/storage-decision/ADR-STORAGE.md",
+      "bytes": 22068,
+      "sha256": "ddd525c61a7fa5e15fde1f04e6891e5e665f801f4b935124708b68b02c920a1e"
+    },
+    {
+      "path": "docs/security/storage-decision/CHANGED_FILES.md",
+      "bytes": 4334,
+      "sha256": "00cd3831b00efcedaf6bf62dbb83f80d6e87937a557b18e1a6bd011bbcec521a"
+    },
+    {
+      "path": "docs/security/storage-decision/COST_AND_CAPACITY.md",
+      "bytes": 6288,
+      "sha256": "b7462c03c4bd4638b4f6097c7c201bddd52a22b38c8ccdd932fe4d8eb71e7a10"
+    },
+    {
+      "path": "docs/security/storage-decision/FIREBASE_ALTERNATIVE.md",
+      "bytes": 12088,
+      "sha256": "d59880d553c2d794fe14a3efaf6a386c87a0b46b6ed5103f59ccac59368b1d21"
+    },
+    {
+      "path": "docs/security/storage-decision/IMPLEMENTATION_PLAN.md",
+      "bytes": 8663,
+      "sha256": "7d9337d68fc3ddb092e6dc48a1065cf354121be98f243c4f1463dddf172212d8"
+    },
+    {
+      "path": "docs/security/storage-decision/README.md",
+      "bytes": 2912,
+      "sha256": "883329512e2cd02e11100bdb427c50784966637609ab45012e36a0af5d79c1dd"
+    },
+    {
+      "path": "docs/security/storage-decision/TEST_EVIDENCE.md",
+      "bytes": 6170,
+      "sha256": "46fb602438ff04aff894f3b4f2bdcf74295ac68df760a73d473ac4190e2d8f83"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/capacity-estimates.json",
+      "bytes": 1786,
+      "sha256": "269637a00d8d6b4d859f8593bfa5be4f622f13cca2c95ff9482cb28a0636d6ed"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/created-files.json",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "docs/security/storage-decision/validation/database-debug.log",
+      "bytes": 73,
+      "sha256": "69fbb2314e91572e30dc4ea397b9262bfa3610e5017d44ca67cff136f254f478"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/experiment-observations.json",
+      "bytes": 715,
+      "sha256": "75aa4fcdeaa33377bd6b9c539f85e78f908082b6567fabe9d390ce644f2bdd05"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/experiments.test.cjs",
+      "bytes": 13997,
+      "sha256": "bef0cb3b49fff33d0fd4a3070e873a6b808d2bd504f7d7312bf5460cd29b79a8"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/finalize_evidence.py",
+      "bytes": 4013,
+      "sha256": "b9672b4c9e66c44ba6a99c29e585acabb423fd55e0c3fba4d99c2bc29ae7bd8c"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/initial-experiments-output.txt",
+      "bytes": 2774,
+      "sha256": "0a5af6569b10bc7d1cd91703c6422f66080720667e85aa4f1e5d3a3447ce0fcf"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/initial-run-results.json",
+      "bytes": 2410,
+      "sha256": "8ef2aa4df6f3e77238bf106ae7534b4c79eb7a04a784910b6c5be7aeff528faa"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/intermediate-experiments-output.txt",
+      "bytes": 8180,
+      "sha256": "e48eb6cec5af430ff8694bbbf9eec9c6077e732751956dda58652c8be0c9c990"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/intermediate-run-results.json",
+      "bytes": 2412,
+      "sha256": "d7bc89b98240c28d8085cb753f8564c8f1e38975ca98531dafa5bf51844c4d9d"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/lab-child.cjs",
+      "bytes": 424,
+      "sha256": "1cc869a3b0c28b49fb54338cb5781cdbf5bbb8bee7be58b3b7bb39f8e1c8ab6e"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/lab-model.cjs",
+      "bytes": 7722,
+      "sha256": "12da2061307f7440b8903877ef8fcde3373c6b294297d788a4b43c80c9042ada"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/lab.emulator.json",
+      "bytes": 381,
+      "sha256": "6ef37a8fa8f904a8aaf633b9099703917af16881d93c473e0997836aaddf4262"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/lab.rules.json",
+      "bytes": 4977,
+      "sha256": "7ad2eda7401b25e86f07a8b3eecd344b1604f1cf88506cc6e36c0b79ef02d6e0"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase10_receipt-output.txt",
+      "bytes": 12230,
+      "sha256": "578c5f4e77e53dc95aafc466ca18cfb9f7b65096bce542f83541dc7ace35bfc6"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase7-candidate.rules.json",
+      "bytes": 2785,
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase7.emulator.json",
+      "bytes": 394,
+      "sha256": "cfcba1bfb00ed64bed487cbccc07ca825f635ff261628ce7c23382238c712abd"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase7_emulator-output.txt",
+      "bytes": 6344,
+      "sha256": "c18e74e4944bcf6d0fe48ade56d8fd69a936d1fa67bc2f2a06b6d121f6be641c"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase7_https-output.txt",
+      "bytes": 2077,
+      "sha256": "9c0b2bcb522bfc3da588e82b681757de16624fbb535354f4a7e6699a95d1dacb"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase7_protocol-output.txt",
+      "bytes": 12290,
+      "sha256": "0ff385f61263b3f0ea3183792414f8e0b30e13ceeb3f66d2e77fda53aadb2dd9"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase8-candidate.rules.json",
+      "bytes": 2785,
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase8.emulator.json",
+      "bytes": 394,
+      "sha256": "37cb1935909e1e1b8fe35201bf20edbef9aa00ea9eb4e60c804a990cc7a5ff4d"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase8_emulator-output.txt",
+      "bytes": 7280,
+      "sha256": "4f32b0a46f18fba142f20dc34cd8518653603298b8dd3497479de70053bff088"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase8_native-output.txt",
+      "bytes": 1833,
+      "sha256": "747d79ea4648f8d4f26521d36744de026b0123520c60e2500b676131f7db4004"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/phase8_policy-output.txt",
+      "bytes": 1498,
+      "sha256": "9bbc5fad86d8f1f5ad434f806d1eb170557c7931c888b3709b9f2069e31a7192"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/preload.cjs",
+      "bytes": 520,
+      "sha256": "ab914dbc08e26a046a43ffa008993443be4dd2d92df63fc4ec3c0f5dd8c4b430"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/prepare_regression_tls.py",
+      "bytes": 1953,
+      "sha256": "dd9f0be60853e9de7a5c3b56ab3cfe3ffd788210d3e218c56799e756eb8786f2"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/prepare_report_data.py",
+      "bytes": 2358,
+      "sha256": "641bbb6e6cbb41e6f0132ef52c2b8d000e981c73bd68a59cee9018bc0a0572f4"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/prepare_tls.py",
+      "bytes": 1524,
+      "sha256": "86d12ff784d36f027562583cee79b87ffbf85d8a0b91c380bcd7db22eaefadf7"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/preservation-baseline.json",
+      "bytes": 293030,
+      "sha256": "feb61260f96dfc423123ddf0eaa92b6fd719069bb140858ae8b995ea06e69c72"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/preservation-report.json",
+      "bytes": 242,
+      "sha256": "5463adbadb46e0cdc469b23f6242e623f3515aade9b993556b5702f182ba2f41"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/preservation.py",
+      "bytes": 2174,
+      "sha256": "9e3b3b924fdd34647beec518e321060343c8e37925ae01caffa509cc66e4084d"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/run_validation.py",
+      "bytes": 6778,
+      "sha256": "2c14fee3fe8b10d9cefd11bea8389c8057d010bfac56be1f0b3f50990738e6c9"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/source-review-index.json",
+      "bytes": 10621,
+      "sha256": "151b0efbe9d45faee57279f2bd5c9be6ae270ab67ac6978d5ae67133903db7ff"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/static-checks.json",
+      "bytes": 101,
+      "sha256": "e6ad8f3c5056c69ca3893881d711715218aff8dbd0dd864255aaea7b21ff1df6"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/storage_experiments-output.txt",
+      "bytes": 7172,
+      "sha256": "bc28189ed9ab8c2facb9b87ad92cae95b2f66901d636f2c563fcf47781541eb2"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/test-results.json",
+      "bytes": 2411,
+      "sha256": "47edf5356ae47c7c2df472fbc4931cee70c48ef1d0305627b649057081e72b73"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/tls-fixture.json",
+      "bytes": 212,
+      "sha256": "606f759b0afd2497c2c215096ae2cb1d3209bb6bf7cdcc4718c384879b0a7172"
+    },
+    {
+      "path": "docs/security/storage-decision/validation/tls-fixtures.json",
+      "bytes": 363,
+      "sha256": "3e3ab021ed908f688d602dd070e371ebb9b68dacebf08cdd8fb7dddf06fdea46"
+    }
+  ]
+}

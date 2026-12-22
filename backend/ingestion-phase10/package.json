@@ -1,0 +1,13 @@
+{
+  "name": "luminagrid-receipt-only-phase10",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=tap test/phase10.test.cjs",
+    "start": "node src/cli.cjs"
+  }
+}

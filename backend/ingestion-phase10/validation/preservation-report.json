@@ -1,0 +1,33 @@
+{
+  "original_files_checked": 1177,
+  "original_files_unchanged": 1177,
+  "changed_original_files": [],
+  "missing_original_files": [],
+  "unexpected_new_files_outside_phase10": [],
+  "preexisting_git_entries_preserved": true,
+  "production_firmware": {
+    "checked": 1,
+    "unchanged": 1
+  },
+  "verified_phase5": {
+    "checked": 528,
+    "unchanged": 528
+  },
+  "phase8_firmware": {
+    "checked": 435,
+    "unchanged": 435
+  },
+  "phase7_source_and_evidence": {
+    "checked": 43,
+    "unchanged": 43
+  },
+  "phase8_source_and_evidence": {
+    "checked": 35,
+    "unchanged": 35
+  },
+  "phase9_reports_and_evidence": {
+    "checked": 44,
+    "unchanged": 44
+  },
+  "passed": true
+}

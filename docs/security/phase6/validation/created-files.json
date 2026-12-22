@@ -1,0 +1,120 @@
+{
+  "scope": "New review artifacts only; no existing files modified",
+  "exceptions": [
+    "node_modules installed test dependencies",
+    "regenerated debug .log files",
+    "manifest recursive self-hash"
+  ],
+  "files": [
+    {
+      "path": "DEVICE_AUTHENTICATION_REVIEW.md",
+      "sha256": "32048fb3b41210bca3a94afbb6a6533cd12df2c180c29ece7e697b264133111a",
+      "bytes": 34943
+    },
+    {
+      "path": "README.md",
+      "sha256": "4fa3880675ff9c8032749fd73976fe926f8ac48ee219d5a0940b966424778a05",
+      "bytes": 1968
+    },
+    {
+      "path": "candidate-direct-auth.rules.json",
+      "sha256": "0130baf06a2eea19906a4d7e5a2d522289e0b380c5aef1e93f814ed0cb8463b0",
+      "bytes": 12094
+    },
+    {
+      "path": "candidate-ingress-boundary.rules.json",
+      "sha256": "0ed7be8f850466c0b2d902d5c86a45ceef0920f6a622b86ad96e1ea05d6435c9",
+      "bytes": 12212
+    },
+    {
+      "path": "firebase.emulator.json",
+      "sha256": "c49f62d06d008603530638e9bfd641849d4e4c8770caed565f67c6b8d2686087",
+      "bytes": 400
+    },
+    {
+      "path": "ingress-authorization-policy.json",
+      "sha256": "97ba4d5eb358c4ec2d69fb2a41d789746eed1466ecf21cc7bd493cfbc6ccc113",
+      "bytes": 3483
+    },
+    {
+      "path": "validation\\finalize_review.py",
+      "sha256": "296c5bd102354dc8be256d51477862f0e7e2b21f5c9b2ac92c561535b8add3ac",
+      "bytes": 4552
+    },
+    {
+      "path": "validation\\initial-config-rejected.json.txt",
+      "sha256": "55df3032ea6555bd91fdc10cdf756c7dfbc61560b86fa98d551f6ce1367dbe62",
+      "bytes": 402
+    },
+    {
+      "path": "validation\\package-lock.json",
+      "sha256": "401295b43b034c64c17e91f6a5952f93e5b2487c0964389cbb9c1819f1b38c06",
+      "bytes": 349119
+    },
+    {
+      "path": "validation\\package.json",
+      "sha256": "db8b57147590b8ab42f5c27aedad85fc203ffdc567d0b67c03121eaf8738ee48",
+      "bytes": 327
+    },
+    {
+      "path": "validation\\policy-model-output.txt",
+      "sha256": "13aeef87df15e79a322c8ce0023a816dded1841181e2fa4e70ae42169a6bed2d",
+      "bytes": 2921
+    },
+    {
+      "path": "validation\\policy-model-result.json",
+      "sha256": "457289638bdfd1e4ee6cba2761a9f5ed938904fc6bb03c2f1e1abcdbffab634d",
+      "bytes": 202
+    },
+    {
+      "path": "validation\\policy-model.mjs",
+      "sha256": "b0256cb8258a25751d6fad6e26ae1b834955055f8ccd1afd440cd954ed9dc579",
+      "bytes": 4353
+    },
+    {
+      "path": "validation\\policy-model.test.mjs",
+      "sha256": "408a66fe8b0c0af847062ba9641d272d86a93ccd45e670f71ae705aff9bb9c9c",
+      "bytes": 6311
+    },
+    {
+      "path": "validation\\preservation-baseline.json",
+      "sha256": "2571faf40e82ac5e79cab5a702a014c182c1360a8eb875f125e64bdf6b2f2848",
+      "bytes": 128478
+    },
+    {
+      "path": "validation\\preservation-results.json",
+      "sha256": "b67bfb4421b9feab850b7a7e4ff1044f8b514ff5bc4cc4735103f1997357b7d6",
+      "bytes": 233
+    },
+    {
+      "path": "validation\\report-template.md",
+      "sha256": "257876aefed8bbb8973edaea86bac73dc88a0d10f71dd3d9e2a241060654aaf1",
+      "bytes": 33831
+    },
+    {
+      "path": "validation\\review-results.json",
+      "sha256": "b6ace3c1115b20528986808e7f146b5fee85d0b241cda4f1c2fb3e8a40862b9a",
+      "bytes": 1231
+    },
+    {
+      "path": "validation\\rules-emulator-output.txt",
+      "sha256": "4956d9ac5ca2f25317dcdb86720e74c5d186af7d43ef479ce088cc539150516b",
+      "bytes": 63901
+    },
+    {
+      "path": "validation\\rules-emulator-result.json",
+      "sha256": "08ecdd6da3274e97adbf9cb917309b7515bde9b38cf43e07367be23becc3c5eb",
+      "bytes": 279
+    },
+    {
+      "path": "validation\\rules.test.mjs",
+      "sha256": "369b71ac91763ca76cbb129829b4ac435fcdf9d9da36d2eadeb7a4e3bdef4d34",
+      "bytes": 10436
+    },
+    {
+      "path": "validation\\run_emulator.py",
+      "sha256": "e92868dc337778de4acf5dc6f1236cf79580a0c1e214187d23c3f218d2d58b38",
+      "bytes": 1641
+    }
+  ]
+}

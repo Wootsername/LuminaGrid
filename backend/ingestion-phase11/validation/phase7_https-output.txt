@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: HTTPS default local binding and Node1 authentication commit
+ok 1 - HTTPS default local binding and Node1 authentication commit
+  ---
+  duration_ms: 63.3054
+  type: 'test'
+  ...
+# Subtest: HTTPS Node3 authentication and bidirectional cross-node denial
+ok 2 - HTTPS Node3 authentication and bidirectional cross-node denial
+  ---
+  duration_ms: 37.7919
+  type: 'test'
+  ...
+# Subtest: real TLS rejects wrong hostname without an insecure fallback
+ok 3 - real TLS rejects wrong hostname without an insecure fallback
+  ---
+  duration_ms: 26.1801
+  type: 'test'
+  ...
+# Subtest: real TLS rejects missing CA trust
+ok 4 - real TLS rejects missing CA trust
+  ---
+  duration_ms: 23.0584
+  type: 'test'
+  ...
+# Subtest: unauthenticated HTTPS request denied
+ok 5 - unauthenticated HTTPS request denied
+  ---
+  duration_ms: 23.5432
+  type: 'test'
+  ...
+# Subtest: request route, headers, duplicates and body limits rejected safely
+ok 6 - request route, headers, duplicates and body limits rejected safely
+  ---
+  duration_ms: 37.7848
+  type: 'test'
+  ...
+# Subtest: connection drop after durable completion safely returns same receipt on retry
+ok 7 - connection drop after durable completion safely returns same receipt on retry
+  ---
+  duration_ms: 32.1953
+  type: 'test'
+  ...
+# Subtest: bounded processing response cannot falsely acknowledge a hung engine
+ok 8 - bounded processing response cannot falsely acknowledge a hung engine
+  ---
+  duration_ms: 59.663
+  type: 'test'
+  ...
+# Subtest: logs contain only event/status, never test keys, signatures, request or response body
+ok 9 - logs contain only event/status, never test keys, signatures, request or response body
+  ---
+  duration_ms: 40.2535
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 450.3502

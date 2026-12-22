@@ -1,0 +1,14 @@
+{
+  "native_compile_exit": 0,
+  "native_executable": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase8-build\\client-native.exe",
+  "hardware_flashed": false,
+  "hardware_executed": false,
+  "native_test_exit": 0,
+  "native_passed": 47,
+  "native_failed": 0,
+  "esp32_compile_exit": 0,
+  "board": "esp32:esp32:esp32",
+  "core": "3.3.12",
+  "flash_bytes": 484776,
+  "global_ram_bytes": 65484
+}

@@ -1,0 +1,21 @@
+{
+  "node": "v24.14.0",
+  "suites": [
+    {
+      "suite": "protocol_and_disk_model",
+      "exit_code": 0,
+      "tests": 59,
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "actual_localhost_https",
+      "exit_code": 0,
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

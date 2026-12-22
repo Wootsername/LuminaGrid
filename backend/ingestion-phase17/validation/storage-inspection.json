@@ -1,0 +1,35 @@
+{
+    "scope":  "Windows metadata and NTFS root DACL only, WSL mount metadata, existing Tailscale local status",
+    "online_nonboot_usb_with_media_count":  1,
+    "ntfs_volume_observations":  [
+                                     {
+                                         "windows_filesystem":  "NTFS",
+                                         "windows_root_available":  true,
+                                         "root_dacl_available":  true,
+                                         "root_dacl_protected_from_inheritance":  false,
+                                         "root_ace_count":  8,
+                                         "broad_allow_ace_count":  4,
+                                         "broad_write_or_modify_ace_count":  2,
+                                         "broad_write_applies_to_root_ace_count":  1,
+                                         "broad_write_inherit_only_ace_count":  1,
+                                         "wsl_mount":  {
+                                                           "filesystem":  "9p",
+                                                           "read_write":  true,
+                                                           "metadata_option_present":  false
+                                                       }
+                                     }
+                                 ],
+    "wsl_distinct_mounted_ext4_devices":  1,
+    "phase12_snapshot_exact_mount":  null,
+    "phase12_authority_exact_mount":  null,
+    "wsl_8443_listener_count":  0,
+    "windows_tailscale":  {
+                              "client_installed":  true,
+                              "version":  "1.104.7",
+                              "daemon_running":  true,
+                              "active_local_funnel_allowances":  0,
+                              "eligible_free_account":  "OWNER VERIFICATION REQUIRED"
+                          },
+    "independent_custody_and_effective_dedicated_folder_acl":  "NOT VERIFIED",
+    "physical_removal_restore_and_media_health":  "NOT VERIFIED"
+}

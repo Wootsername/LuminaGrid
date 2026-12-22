@@ -1,0 +1,23 @@
+{
+  "database": {
+    "rules": "lab.rules.json"
+  },
+  "emulators": {
+    "database": {
+      "host": "127.0.0.1",
+      "port": 19300
+    },
+    "hub": {
+      "host": "127.0.0.1",
+      "port": 14430
+    },
+    "logging": {
+      "host": "127.0.0.1",
+      "port": 14530
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

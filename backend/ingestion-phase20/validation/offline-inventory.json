@@ -1,0 +1,19 @@
+{
+    "approved_physical_access":  false,
+    "serial_port_opened":  false,
+    "windows_serial_registry_entry_count":  5,
+    "owner_confirmed_board_port":  "NOT VERIFIED",
+    "windows_esptool_and_espefuse":  "5.3.1",
+    "original_source_sha256":  "64da03090d2a4604426bdda276a02f55e459fca2a94967b32f895ee1bbe3bdcd",
+    "original_matches_phase19":  true,
+    "phase19_offline_image":  {
+                                  "present":  true,
+                                  "relation_to_node1":  "Lab artifact only",
+                                  "chip_header_is_esp32":  true,
+                                  "flash_header_2mb_dio_40mhz":  true,
+                                  "checksum_and_embedded_hash_valid":  true,
+                                  "artifact_sha_matches_phase19":  true
+                              },
+    "actual_flash_partition_security_and_backup":  "NOT VERIFIED",
+    "hardware_upload":  "BLOCKED"
+}

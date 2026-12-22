@@ -66,6 +66,25 @@ assert(planOf({ node: node(), reading: rd(0, 12, 0.8), pending: [] }).hw === nul
   assert(svc.computeDesiredStatus({ node: never, pending: [], heartbeatTimeoutMin: 10, nowMs: NOW, hasReading: false }) === "Offline",
     "23 unprovisioned node status stays Offline");
 }
+{
+  // Uncommissioned & demo nodes with stale historical last_seen MUST NOT create automatic offline/hw faults
+  // and MUST remain Offline (never marked Active or fabricated heartbeats).
+  const staleIso = new Date(NOW - 30 * 60000).toISOString();
+  const uncomm = { streetlight_id: "2", pole_number: "P-002", deployment_status: "uncommissioned", status: "Offline", last_seen: staleIso };
+  const demo = { streetlight_id: "5", pole_number: "P-005", deployment_status: "demo", status: "Offline", last_seen: new Date(NOW - 1000).toISOString() };
+  const commOffline = { streetlight_id: "1", pole_number: "P-001", deployment_status: "commissioned", status: "Active", last_seen: staleIso };
+  assert(svc.nodeDeploymentCategory(uncomm) === "uncommissioned", "uncommissioned metadata classified");
+  assert(svc.nodeDeploymentCategory(demo) === "demo", "demo metadata classified");
+  assert(svc.nodeDeploymentCategory(commOffline) === "commissioned", "commissioned metadata classified");
+  const pUncomm = planOf({ node: uncomm, reading: rd(1, 2.0, 0.0), pending: [] });
+  assert(pUncomm.offline === null && pUncomm.hw === null, "uncommissioned node creates zero automatic faults even with stale last_seen");
+  assert(svc.computeDesiredStatus({ node: uncomm, pending: [], heartbeatTimeoutMin: 10, nowMs: NOW }) === "Offline", "uncommissioned node remains Offline");
+  const pDemo = planOf({ node: demo, reading: rd(1, 2.0, 0.0), pending: [] });
+  assert(pDemo.offline === null && pDemo.hw === null, "demo node creates zero automatic faults even with fresh timestamp");
+  assert(svc.computeDesiredStatus({ node: demo, pending: [], heartbeatTimeoutMin: 10, nowMs: NOW }) === "Offline", "demo node never marked Active");
+  const pComm = planOf({ node: commOffline, reading: null, pending: [] });
+  assert(pComm.offline === "create", "genuinely offline commissioned node creates Node Offline");
+}
 assert(planOf({ node: node(new Date(NOW - 11 * 60000).toISOString()), reading: rd(1, 12, 0.8), pending: [] }).offline === "create",
   "24 heartbeat timeout -> create Node Offline");
 {

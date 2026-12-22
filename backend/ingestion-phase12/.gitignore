@@ -1,0 +1,6 @@
+*.key
+*.pem
+*.sqlite*
+*.lock
+approval.sig
+current.json

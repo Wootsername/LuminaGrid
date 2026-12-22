@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "board_target": "esp32",
+  "idf": "5.5.5",
+  "arduino": "3.3.12",
+  "checks": {
+    "core_dump_none": true,
+    "silent_panic": true,
+    "debugger_aware_panic_off": true,
+    "runtime_and_panic_gdb_off": true,
+    "dump_and_stub_symbols_absent": true,
+    "sketch_and_bearssl_linked": true,
+    "hardware_guard_macro_in_compile": true,
+    "scratch_interpreter_no_home_link": true
+  },
+  "phase18_sources_byte_identical": true,
+  "app_binary": "/var/tmp/luminagrid-phase19-sdk/phase19-project/build/luminagrid_phase19.bin",
+  "app_sha256": "dd1cc2b08eec1f9045ea3e05fc418614ff7627ef2e711cf10aa77115b051cf31",
+  "sdkconfig_sha256": "4210687211f8f63e5f25cb33de2bd5c6bd810dc17be2b943bc861a0f64f5f1de",
+  "binary_bytes": 403952,
+  "build_defaults_only": "2 MB, single app partition",
+  "upload_performed": false,
+  "real_device": "NOT VERIFIED"
+}

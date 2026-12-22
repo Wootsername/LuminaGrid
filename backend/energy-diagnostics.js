@@ -1,6 +1,16 @@
 // Pure input validation and allowlisted diagnostics. No Firebase or environment reads.
 const { timestampAge } = require("../js/telemetry-time");
 
+// Explicit validated noise handling for kWh energy integration ONLY:
+// Raw sensor_reading.power_consumption is NEVER modified in Firebase.
+// When a reading carries verified hardware state light_status === "OFF",
+// residual sensor noise (e.g. ~0.04 W daylight OFF residual) contributes 0 W
+// to accumulated kWh. Legacy rows without light_status keep power_consumption.
+function effectiveEnergyPowerW(reading) {
+  if (reading && reading.light_status === "OFF") return 0;
+  return typeof reading?.power_consumption === "number" ? reading.power_consumption : reading?.power;
+}
+
 const scalar = value => value == null ? null :
   ["string", "number", "boolean"].includes(typeof value) ? value : "[non-scalar]";
 
@@ -47,16 +57,17 @@ function inspectEnergyInputs(state, readings, nowMs, maxGapMs) {
   let prevTs = stateUsable ? stateTime.parsedMs : null;
   let prevPower = stateUsable ? state.last_power_w : null;
   for (const r of valid) {
+    const rPower = effectiveEnergyPowerW(r);
     if (Number.isFinite(stateTime.parsedMs) && r.ts > stateTime.parsedMs) fields.new_readings_after_cursor++;
     if (prevTs !== null) {
       if (r.ts <= prevTs) { fields.duplicate_or_old_count++; continue; }
       if (r.ts - prevTs > maxGapMs) fields.gap_over_60s_count++;
-      else if (prevPower === 0 && r.power_consumption === 0) fields.zero_energy_interval_count++;
+      else if (prevPower === 0 && rPower === 0) fields.zero_energy_interval_count++;
     }
     prevTs = r.ts;
-    prevPower = r.power_consumption;
+    prevPower = rPower;
   }
   return { stateUsable, stateTime, valid, fields };
 }
 
-module.exports = { inspectEnergyInputs };
+module.exports = { inspectEnergyInputs, effectiveEnergyPowerW };

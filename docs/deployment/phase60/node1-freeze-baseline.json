@@ -1,0 +1,140 @@
+{
+    "recordedUtc":  "2026-11-25T10:18:46.9643768+00:00",
+    "purpose":  "Phase 60 Part A - Frozen Node 1 Baseline Hashes and Rollback Reference",
+    "firmware":  {
+                     "phase49App":  {
+                                        "sha256":  "a4faf7a8414078f5323020ce6f2a678401c31a6b9d8c77f771cbf97a5218abef",
+                                        "path":  "docs/deployment/phase49/node1-phase49-ntp-fallback-app.bin"
+                                    },
+                     "phase42Rollback":  {
+                                             "sha256":  "18b0cd75d121061e2f3fc976ed1d39440993d7535b8d3d00f729795de90cec17",
+                                             "path":  "docs/deployment/phase42/node1-phase42-cf-cadence-app.bin"
+                                         }
+                 },
+    "persistentNodeRuntime":  {
+                                  "path":  "%LOCALAPPDATA%\\LuminaGrid\\tools\\node-24.22.3\\node.exe",
+                                  "sha256":  "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6",
+                                  "version":  "v24.22.3"
+                              },
+    "phase58bManifestCount":  38,
+    "phase58bManifestSha256":  "00998f85ffc7130dc836175a237a1d4a3f1c4039aa5d829560020d21b128ac49",
+    "phase59Files":  [
+                         {
+                             "path":  "docs/deployment/phase59/activate-phase59.ps1",
+                             "sha256":  "d7ffa2cb95b2dc79ea5770611b42ebbe573fa32572cbde9688f588acd6f4b968",
+                             "bytes":  34029
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/check-phase59.ps1",
+                             "sha256":  "f8b2e29885bf04fc0e68b3275042d39d3a3bbecd26a21136b95775f347f09777",
+                             "bytes":  13516
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/check-prehttp-admission.cjs",
+                             "sha256":  "fbba324a21ab0c2f391a477891130f891f71cc7596e6d6ff1cb304ed4c59f352",
+                             "bytes":  3821
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/cloudflared-discovery.cjs",
+                             "sha256":  "410c56e5f02ad4029370ead5d21abc44b4e8a29dafbdf6e425a2282363f31fde",
+                             "bytes":  10645
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/phase59-lib.ps1",
+                             "sha256":  "e25dad92ed6681cec514193cab9edd13bc1c6fb64d3aae0bd57dae67d5c6125e",
+                             "bytes":  25161
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/pilot-runtime-59.cjs",
+                             "sha256":  "46372ffbd9f7030db96cd26fd35b9b86e300cba798e7d813f8b22798d4bfa90c",
+                             "bytes":  16675
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/recovery-policy.cjs",
+                             "sha256":  "28f3666d4eb9023b6cce0fdb8f777fb59f0d19ace4e9c5a933f80f3ad38a0550",
+                             "bytes":  15908
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/STANDALONE-DEMO-GUIDE.md",
+                             "sha256":  "d91da07abc377e828e4db347493f60fd6db0fb32f8a99ab0e276a98210ce75e0",
+                             "bytes":  8361
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/stop-phase59.ps1",
+                             "sha256":  "3198eacc580ba4806c0fa10f8ae545e7767207839934dce83f2b9bea9ad333ef",
+                             "bytes":  8981
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/test-phase59b-standalone.cjs",
+                             "sha256":  "65c992b69ba1f7de7b4dffa06b3d6008b3f3d6c290b6d9ac490da4fa556bff4d",
+                             "bytes":  22548
+                         },
+                         {
+                             "path":  "docs/deployment/phase59/test-phase59-validation.cjs",
+                             "sha256":  "c0d41c5d613fd8dff33b55ddc471a931c9fbeefa69af6addb1781fae1724fc2a",
+                             "bytes":  21250
+                         }
+                     ],
+    "rootLaunchers":  [
+                          {
+                              "path":  "START_LUMINAGRID.cmd",
+                              "sha256":  "c7d912417b800a8abc9bd49920639c3116d87dfbb404bc50c0bbbb94a3d071d4",
+                              "bytes":  835
+                          },
+                          {
+                              "path":  "STOP_LUMINAGRID.cmd",
+                              "sha256":  "2d91055d86ac048d54d3d76145ac254e6533fc35d54e8f0c4f7f6959d74c6377",
+                              "bytes":  806
+                          },
+                          {
+                              "path":  "CHECK_LUMINAGRID.cmd",
+                              "sha256":  "f31af18a330167526a19372cc110cc200254077a16e501af08851846f68ca863",
+                              "bytes":  815
+                          }
+                      ],
+    "firebaseBaseline":  {
+                             "counter":  {
+                                             "fault":  577,
+                                             "notification":  399
+                                         },
+                             "sensorReadingCounts":  {
+                                                         "2":  292,
+                                                         "4":  1,
+                                                         "1":  1260,
+                                                         "3":  1
+                                                     },
+                             "energyMonthly":  {
+                                                   "2026-11":  {
+                                                                   "node1_kwh":  0.003014,
+                                                                   "total_kwh":  0.003014
+                                                               },
+                                                   "2026-10":  {
+                                                                   "total_kwh":  0.011075,
+                                                                   "node2_kwh":  0.002638,
+                                                                   "node1_kwh":  0.008437
+                                                               }
+                                               },
+                             "notificationCount":  378,
+                             "node2PendingFaults":  [
+                                                        "f569",
+                                                        "f570"
+                                                    ],
+                             "node2LastSeen":  "2026-10-23T09:18:30Z",
+                             "node1LatestReadingId":  "r_1481539_c8282c31",
+                             "auditedUtc":  "2026-11-25T10:04:54Z",
+                             "deviceAuthzUids":  {
+                                                     "node002":  "AUTxrmpmUka9R9w0SX42AlMdAc42",
+                                                     "node001":  "4FpRdaZ4QzSJhEYTqWAZHVrJ4fH2",
+                                                     "unassignedExistingUids":  [
+                                                                                    "DMSNaGGlVlXi9YEfSQ6LuSIIqBv1",
+                                                                                    "zT8cq05weaPxqYiXUla4QxhVwRZ2"
+                                                                                ]
+                                                 },
+                             "faultReportCounts":  {
+                                                       "2":  18,
+                                                       "1":  52,
+                                                       "3":  2
+                                                   },
+                             "node1LastSeen":  "2026-11-25T09:16:59.000Z"
+                         }
+}

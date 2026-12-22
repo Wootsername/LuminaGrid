@@ -1,0 +1,96 @@
+"""Check preserved originals and write a manifest of Phase 11 additions."""
+from hashlib import sha256
+from pathlib import Path
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+
+here = Path(__file__).resolve().parent
+root = here.parents[2]
+backend = here.parent
+docs = root / "docs/security/phase11"
+subprocess.run([sys.executable, str(here / "preservation.py")], check=True)
+preservation = json.loads((here / "preservation-report.json").read_text())
+assert preservation["passed"]
+windows = json.loads((here / "test-results.json").read_text())
+linux = json.loads((here / "linux-results.json").read_text())
+assert windows["all_passed"] and windows["failed"] == 0 and windows["skipped"] == 0
+assert linux["exit_code"] == 0 and not any(linux["tap_fail_counts"]) and not any(linux["tap_skip_counts"])
+assert all(linux[key] for key in ["non_root_read_only", "systemd_static", "filesystem_enospc"])
+trace = (here / "linux-sync-output.txt").read_text(encoding="utf-16")
+sync = next(json.loads(line) for line in trace.splitlines() if line.startswith('{"filesystem"'))
+assert sync["result"] == "PASS" and sync["wal_sync_success"] and sync["main_db_sync_success"]
+
+node = Path(os.environ["LOCALAPPDATA"]) / "Temp/LuminaGrid-Phase11-Node-24.22.3/node.exe"
+pin = json.loads((backend / "runtime-pin.json").read_text())
+assert sha256(node.read_bytes()).hexdigest() == pin["windows_x64"]["sha256"]
+js = sorted(backend.rglob("*.cjs"))
+python = sorted(backend.rglob("*.py"))
+for file in js:
+    subprocess.run([str(node), "--check", str(file)], capture_output=True, check=True)
+for file in python:
+    ast.parse(file.read_text(encoding="utf-8"))
+shell = sorted(backend.rglob("*.sh"))
+for file in shell:
+    mapped = subprocess.check_output(
+        ["wsl.exe", "--distribution", "Ubuntu", "--exec", "wslpath", "-a", str(file)], text=True
+    ).strip()
+    subprocess.run(
+        ["wsl.exe", "--distribution", "Ubuntu", "--exec", "bash", "-n", mapped], check=True
+    )
+
+listing = docs / "CHANGED_FILES.md"
+manifest = here / "created-files.json"
+for file in [listing, manifest]:
+    if not file.exists():
+        file.touch()
+for file in [*docs.glob("*.md"), backend / "README.md"]:
+    for target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
+        if not target.startswith(("http://", "https://", "#")):
+            assert (file.parent / target.split("#")[0]).exists(), (file, target)
+
+checks = {
+    "new_cjs_syntax_passed": len(js),
+    "new_python_parse_passed": len(python),
+    "new_shell_syntax_passed": len(shell),
+    "local_doc_links": "PASS",
+    "linux_sync": sync,
+}
+(here / "static-checks.json").write_text(json.dumps(checks, indent=2) + "\n")
+
+files = sorted(
+    (f for scope in [backend, docs] for f in scope.rglob("*")
+     if f.is_file() and "__pycache__" not in f.parts),
+    key=lambda f: f.relative_to(root).as_posix(),
+)
+originals = preservation["original_files_checked"]
+lines = [
+    "# Phase 11 exact changed-file and preservation evidence",
+    "",
+    f"Phase 11 added {len(files)} files across backend/ingestion-phase11 and docs/security/phase11.",
+    f"SHA-256 verified {originals} existing files across the repository and "
+    f"{preservation['protected_arduino_directories']} LuminaGrid Arduino directories.",
+    "All baseline files match. The check found no missing files or additions outside Phase 11, "
+    "and the previous Git status entries remain present.",
+    "",
+    "The baseline excludes .git, node_modules and __pycache__. Runtime binaries and "
+    "disposable databases and certificates were kept in lab temporary directories.",
+    "The manifest has SHA-256 and byte counts for the new paths. Its self-hash is omitted.",
+    "",
+    "## Added files",
+    "",
+    *["- " + file.relative_to(root).as_posix() for file in files],
+]
+listing.write_text("\n".join(lines) + "\n", encoding="utf-8")
+entries = [
+    {"path": file.relative_to(root).as_posix(),
+     "bytes": None if file == manifest else file.stat().st_size,
+     "sha256": None if file == manifest else sha256(file.read_bytes()).hexdigest()}
+    for file in files
+]
+manifest.write_text(json.dumps({"file_count": len(entries), "files": entries}, indent=2) + "\n")
+print(json.dumps({"new_files": len(entries), "unchanged": originals, "windows_pass": windows["passed"],
+                  "linux_tap_pass": sum(linux["tap_pass_counts"]), **checks}, indent=2))

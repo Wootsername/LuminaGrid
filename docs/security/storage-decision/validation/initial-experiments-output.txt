@@ -1,0 +1,47 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-luminagrid-storage-review", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: node --test --test-reporter=tap "C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\docs\security\storage-decision\validation\experiments.test.cjs"
+TAP version 13
+# C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\storage-decision\\validation\\experiments.test.cjs:114
+#  const h=require(path.join(m.root,'backend/ingestion-phase7/test/helpers.cjs')),f=h.make({storage:{ensureReading:async()=>{throw Error('offline');},ensureHeartbeat:async()=>{throw Error('offline');}}),r=h.request();try{
+#                                                                                                                                                                                                        ^
+# SyntaxError: Unexpected token ')'
+#     at wrapSafe (node:internal/modules/cjs/loader:1743:18)
+#     at Module._compile (node:internal/modules/cjs/loader:1786:20)
+#     at Object..js (node:internal/modules/cjs/loader:1943:10)
+#     at Module.load (node:internal/modules/cjs/loader:1533:32)
+#     at Module._load (node:internal/modules/cjs/loader:1335:12)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+#     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+#     at node:internal/main/run_main_module:33:47
+# Node.js v24.14.0
+# Subtest: C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\storage-decision\\validation\\experiments.test.cjs
+not ok 1 - C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\storage-decision\\validation\\experiments.test.cjs
+  ---
+  duration_ms: 66.3361
+  type: 'test'
+  location: 'C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\storage-decision\\validation\\experiments.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.9246
+!  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+!  Database Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "node --test --test-reporter=tap "C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\docs\security\storage-decision\validation\experiments.test.cjs"" exited with code 1

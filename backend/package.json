@@ -6,11 +6,15 @@
   "type": "commonjs",
   "license": "ISC",
   "scripts": {
+    "api": "node api-server.js",
+    "offline-watcher": "node offline-watcher.js --watch",
     "energy": "node energy-worker.js",
     "energy:watch": "node energy-worker.js --watch",
     "fault": "node fault-worker.js",
     "fault:watch": "node fault-worker.js --watch",
-    "test": "node test/energy-service.test.js && node test/energy-worker.test.js && node --test test/energy-timestamps.test.js && node test/fault-service.test.js && node --test test/fault-worker.test.js ../test/fault-ui.test.js && node ../test/node-registration.test.js && node ../test/thresholds-settings.test.js && node --test ../test/dashboard-telemetry.test.js",
+    "test:rules": "node --test test/rtdb-rules.emulator.test.js",
+    "test:api": "node --test test/api-server.test.js",
+    "test": "node test/energy-service.test.js && node test/energy-worker.test.js && node --test test/energy-timestamps.test.js && node test/fault-service.test.js && node --test test/fault-worker.test.js test/api-server.test.js test/rtdb-rules.emulator.test.js test/calibration-registry.test.js test/calibration-serial-compat.test.js test/iterative-calibration.test.js ../test/fault-ui.test.js && node ../test/node-registration.test.js && node ../test/thresholds-settings.test.js && node --test ../test/dashboard-telemetry.test.js",
     "test:browser": "node --test ../test/dashboard-connection-browser.test.js"
   },
   "dependencies": {

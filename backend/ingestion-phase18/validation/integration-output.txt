@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: native frame parser accepts exactly one bound frame and refuses public, partial, extra, zero-ID and wrong-scope input
+ok 1 - native frame parser accepts exactly one bound frame and refuses public, partial, extra, zero-ID and wrong-scope input
+  ---
+  duration_ms: 861.2946
+  type: 'test'
+  ...
+# Subtest: native firmware signing and pinned BearSSL over raw relay authenticate a miss with RSA
+ok 2 - native firmware signing and pinned BearSSL over raw relay authenticate a miss with RSA
+  ---
+  duration_ms: 101.187
+  type: 'test'
+  ...
+# Subtest: native firmware signing and pinned BearSSL over raw relay authenticate a miss with ECDSA and intermediate
+ok 3 - native firmware signing and pinned BearSSL over raw relay authenticate a miss with ECDSA and intermediate
+  ---
+  duration_ms: 42.7103
+  type: 'test'
+  ...
+# Subtest: private frame input rejects truncation, trailing bytes and timeout
+ok 4 - private frame input rejects truncation, trailing bytes and timeout
+  ---
+  duration_ms: 22.1416
+  type: 'test'
+  ...
+# Subtest: missing key, wrong scope and public fixture key fail closed
+ok 5 - missing key, wrong scope and public fixture key fail closed
+  ---
+  duration_ms: 27.7309
+  type: 'test'
+  ...
+# Subtest: invalid HMAC, expired timestamp, wrong device, wrong key version and wrong SID are denied
+ok 6 - invalid HMAC, expired timestamp, wrong device, wrong key version and wrong SID are denied
+  ---
+  duration_ms: 33.5161
+  type: 'test'
+  ...
+# Subtest: generic route 404, wrong Host, forwarding header and oversized or modified body cannot authenticate
+ok 7 - generic route 404, wrong Host, forwarding header and oversized or modified body cannot authenticate
+  ---
+  duration_ms: 34.299
+  type: 'test'
+  ...
+# Subtest: wrong CA and wrong origin SNI reject TLS before signed HTTP
+ok 8 - wrong CA and wrong origin SNI reject TLS before signed HTTP
+  ---
+  duration_ms: 46.3431
+  type: 'test'
+  ...
+# Subtest: concurrent signed attempts produce one successful miss and a replay is explicitly rejected
+ok 9 - concurrent signed attempts produce one successful miss and a replay is explicitly rejected
+  ---
+  duration_ms: 17.9449
+  type: 'test'
+  ...
+# Subtest: expiry and explicit retirement deny the previously valid request
+ok 10 - expiry and explicit retirement deny the previously valid request
+  ---
+  duration_ms: 87.2187
+  type: 'test'
+  ...
+# Subtest: native BearSSL verifies hostname independently when a TLS server accepts arbitrary SNI
+ok 11 - native BearSSL verifies hostname independently when a TLS server accepts arbitrary SNI
+  ---
+  duration_ms: 29.002
+  type: 'test'
+  ...
+# Subtest: native firmware observes truncated response as ambiguous and does not classify a receipt miss
+ok 12 - native firmware observes truncated response as ambiguous and does not classify a receipt miss
+  ---
+  duration_ms: 23.9796
+  type: 'test'
+  ...
+# Subtest: native firmware observes timeout as ambiguous and does not classify a receipt miss
+ok 13 - native firmware observes timeout as ambiguous and does not classify a receipt miss
+  ---
+  duration_ms: 2022.0506
+  type: 'test'
+  ...
+# Subtest: native firmware observes connection loss as ambiguous and does not classify a receipt miss
+ok 14 - native firmware observes connection loss as ambiguous and does not classify a receipt miss
+  ---
+  duration_ms: 28.5096
+  type: 'test'
+  ...
+# Subtest: graceful stop is idempotent, drains an incomplete socket and releases the listener
+ok 15 - graceful stop is idempotent, drains an incomplete socket and releases the listener
+  ---
+  duration_ms: 107.9789
+  type: 'test'
+  ...
+# Subtest: short overall lifetime shuts down even while disarmed
+ok 16 - short overall lifetime shuts down even while disarmed
+  ---
+  duration_ms: 187.9204
+  type: 'test'
+  ...
+# Subtest: abrupt child shutdown loses the grant, releases loopback and starts the next process disarmed
+ok 17 - abrupt child shutdown loses the grant, releases loopback and starts the next process disarmed
+  ---
+  duration_ms: 255.7392
+  type: 'test'
+  ...
+# Subtest: profile rejects absent certificates, unsafe scopes, nonlocal fixture hostname and Firebase destination
+ok 18 - profile rejects absent certificates, unsafe scopes, nonlocal fixture hostname and Firebase destination
+  ---
+  duration_ms: 1.8553
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4120.8707

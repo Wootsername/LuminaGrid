@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=notif-read-status">
+  <link rel="stylesheet" href="css/style.css?v=notif-sent-time">
 </head>
 
 <body>
@@ -126,7 +126,7 @@
           <thead>
             <tr>
               <th class="notif-icon-col">Read</th>
-              <th>Date</th>
+              <th aria-sort="descending">Sent at</th>
               <th>Node ID</th>
               <th>Pole ID</th>
               <th>Address</th>
@@ -169,8 +169,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/notifications.js?v=notif-read-status"></script>
+  <script>openProtectedPage("notifications.html", ["js/profile.js", "js/notifications.js"]);</script>
 </body>
 
 </html>

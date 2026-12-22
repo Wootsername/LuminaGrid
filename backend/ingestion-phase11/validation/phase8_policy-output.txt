@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: receipt-only is default and missing receipt performs zero storage/nonce/outbox writes
+ok 1 - receipt-only is default and missing receipt performs zero storage/nonce/outbox writes
+  ---
+  duration_ms: 25.5543
+  type: 'test'
+  ...
+# Subtest: unknown policy and invalid concurrency fail closed
+ok 2 - unknown policy and invalid concurrency fail closed
+  ---
+  duration_ms: 0.3514
+  type: 'test'
+  ...
+# Subtest: write mode requires explicit local-emulator authorization
+ok 3 - write mode requires explicit local-emulator authorization
+  ---
+  duration_ms: 0.1307
+  type: 'test'
+  ...
+# Subtest: listener requires explicit DNS endpoint identity
+ok 4 - listener requires explicit DNS endpoint identity
+  ---
+  duration_ms: 0.3068
+  type: 'test'
+  ...
+# Subtest: shutdown refuses new operations without touching storage
+ok 5 - shutdown refuses new operations without touching storage
+  ---
+  duration_ms: 16.608
+  type: 'test'
+  ...
+# Subtest: receipt lookup has fresh auth window without changing historical measurement
+ok 6 - receipt lookup has fresh auth window without changing historical measurement
+  ---
+  duration_ms: 16.0937
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.9304

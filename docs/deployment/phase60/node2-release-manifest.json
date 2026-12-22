@@ -1,0 +1,119 @@
+{
+  "release": "Phase 60A Independent Node 2 Firmware Candidate",
+  "builtUtc": "2026-11-25T10:50:58.280339+00:00",
+  "builtSlot": 2,
+  "flashed": false,
+  "uploadPerformed": false,
+  "comPortAccessed": false,
+  "expectedBootIdentity": {
+    "slot": 2,
+    "logicalNode": "node002",
+    "deviceId": "lg22-node002",
+    "sid": "2",
+    "streetlightId": 2,
+    "poleNumber": "P-002",
+    "keyId": "k_node002_v1",
+    "keyVersion": "1",
+    "existingFirebaseAuthUid": "AUTxrmpmUka9R9w0SX42AlMdAc42"
+  },
+  "hardwareProfile": {
+    "voltageAdcPin": 34,
+    "currentAdcPin": 35,
+    "ldrDigitalPin": 27,
+    "relayControlPin": -1,
+    "relayControlMode": "HARDWARE_LDR_CONTROL",
+    "sim800RxPin": 16,
+    "sim800TxPin": 17,
+    "sim800Baud": 115200,
+    "cellularApn": "internet",
+    "acs712Variant": "5A_nominal_10k_20k_divider",
+    "nominalVoltageDividerRatio": 5.0,
+    "nominalZeroMv": 1666.667,
+    "nominalSensitivityMvPerA": 123.3333,
+    "benchVerified": false,
+    "gprsDefaultArmed": false,
+    "smsDefaultArmed": false
+  },
+  "application": {
+    "file": "node2-phase60a-app.bin",
+    "bytes": 500448,
+    "sectorRoundedBytes": 503808,
+    "sha256": "ca35f98fff6f9b7dcf24a8085518cdd4176934f366b7d9c727fdb56fc3cacacc",
+    "offset": "0x10000",
+    "fitsApp0Partition": true,
+    "programStorageBytes": 500303,
+    "programStoragePct": 38,
+    "globalRamBytes": 71324,
+    "globalRamPct": 21
+  },
+  "flashPartitionLayout": {
+    "scheme": "default (4MB flash)",
+    "bootloader": {
+      "file": "node2-phase60a-bootloader.bin",
+      "offset": "0x1000",
+      "bytes": 24992,
+      "sha256": "47bbbfca119fe87190f63a67af9d85adff6433bcf3812ec92a9b9c9416a53ad1"
+    },
+    "partitions": {
+      "file": "node2-phase60a-partitions.bin",
+      "offset": "0x8000",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    },
+    "bootApp0": {
+      "file": "node2-phase60a-boot_app0.bin",
+      "offset": "0xe000",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
+    "app0": {
+      "file": "node2-phase60a-app.bin",
+      "offset": "0x10000",
+      "maxBytes": 1310720
+    },
+    "nvs": {
+      "label": "nvs",
+      "offset": "0x9000",
+      "size": "0x5000",
+      "note": "Preserved by EraseFlash=none; private Node 2 NVS keys provisioned separately via Serial commands"
+    }
+  },
+  "compiler": {
+    "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none",
+    "extraFlags": "-DLUMINAGRID_NODE_SLOT=2",
+    "esp32Core": "3.3.12",
+    "tinyGsm": "0.12.0",
+    "espSslClient": "3.1.3",
+    "esptool": "5.3.1",
+    "warningCount": 0
+  },
+  "compileTimeFailClosed": {
+    "slot3": true,
+    "slot4": true,
+    "slot5": true
+  },
+  "sourceModifications": [
+    {
+      "path": "backend/ingestion-phase22n/firmware/LuminaGrid_Phase22N_Standalone_Node/NodeProfiles.h",
+      "sha256": "142f136e9a01ba6be6dcd72c6f1f901478bea2f24181b0a928997920eab2c6bc",
+      "summary": "Updated node2ProvisionalProfile() with confirmed hardware (ACS712 5A nominal 10k/20k divider 1666.667mV / 123.3333mV/A, benchVerified=false, Smart APN internet, 115200 baud, HARDWARE_LDR_CONTROL, GPIO26 unused). Node 1/3/4 profiles unchanged."
+    },
+    {
+      "path": "backend/ingestion-phase22n/firmware/LuminaGrid_Phase22N_Standalone_Node/LuminaGrid_Phase22N_Standalone_Node.ino",
+      "sha256": "d96baccaaf4e87d40685771c597bbcda0e108944eaa83b53b87da3ab9dc7227d",
+      "summary": "Generalized 8 gProfile.slot == 1 cadence/telemetry gates to gProfile.slot >= 1 && gProfile.slot <= 4 so Node 2 uses the validated Phase 49 7-stage cellular path, 45s nominal cadence, 20s modem quiet interval, and 20s->40s->60s exponential backoff."
+    },
+    {
+      "path": "backend/ingestion-phase22n/test/phase22a-native.cpp",
+      "sha256": "de67717e8a0b7dd482cc89d988e32b5e2568fe24510acacfd834f00a15fe5390",
+      "summary": "Updated Node 2 APN assertion and added testNode2UncalibratedProductionArmingRejection() verifying uncalibrated/unprovisioned arming rejection and sid=2 canonical payload generation."
+    }
+  ],
+  "frozenNode1Reference": {
+    "file": "docs/deployment/phase49/node1-phase49-ntp-fallback-app.bin",
+    "sha256": "a4faf7a8414078f5323020ce6f2a678401c31a6b9d8c77f771cbf97a5218abef",
+    "matchesPhase49FrozenHash": true
+  },
+  "esptoolVerified": true,
+  "flashReadyForSeparateAuthorization": true
+}

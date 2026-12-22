@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: candidate reports pinned SQLite, source ID, statement binding and constraint behavior
+ok 1 - candidate reports pinned SQLite, source ID, statement binding and constraint behavior
+  ---
+  duration_ms: 2.2766
+  type: 'test'
+  ...
+# Subtest: independent WAL/FULL writers and checkpoints preserve an isolated read snapshot and every committed row
+not ok 2 - independent WAL/FULL writers and checkpoints preserve an isolated read snapshot and every committed row
+  ---
+  duration_ms: 164.8304
+  type: 'test'
+  location: 'C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\backend\\ingestion-phase11\\test\\durability.test.cjs:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Error: UNIQUE constraint failed: samples.value
+        at Object.<anonymous> (C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase11\test\ledger-child.cjs:29:13)
+        at Module._compile (node:internal/modules/cjs/loader:1929:14)
+        at Object..js (node:internal/modules/cjs/loader:2060:10)
+        at Module.load (node:internal/modules/cjs/loader:1651:32)
+        at Module._load (node:internal/modules/cjs/loader:1443:12)
+        at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+        at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+        at node:internal/main/run_main_module:33:47 {
+      code: 'ERR_SQLITE_ERROR',
+      errcode: 2067,
+      errstr: 'constraint failed'
+    }
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    Object.<anonymous> (C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase11\test\ledger-child.cjs:29:13)
+    Module._compile (node:internal/modules/cjs/loader:1929:14)
+    Object..js (node:internal/modules/cjs/loader:2060:10)
+    Module.load (node:internal/modules/cjs/loader:1651:32)
+    Module._load (node:internal/modules/cjs/loader:1443:12)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    node:internal/main/run_main_module:33:47 {
+    TestContext.<anonymous> (C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase11\test\durability.test.cjs:91:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a killed process leaves committed WAL frames recoverable and rolls back its open transaction
+ok 3 - a killed process leaves committed WAL frames recoverable and rolls back its open transaction
+  ---
+  duration_ms: 106.2853
+  type: 'test'
+  ...
+# Subtest: SQLITE_FULL rolls back Phase 7 admission and preserves the last successful durable state
+ok 4 - SQLITE_FULL rolls back Phase 7 admission and preserves the last successful durable state
+  ---
+  duration_ms: 20.4323
+  type: 'test'
+  ...
+# Subtest: consistent backup preserves pending/complete receipts and rejects an older valid ledger via the external pin
+not ok 5 - consistent backup preserves pending/complete receipts and rejects an older valid ledger via the external pin
+  ---
+  duration_ms: 39.3594
+  type: 'test'
+  location: 'C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\backend\\ingestion-phase11\\test\\durability.test.cjs:163:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    503 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 503
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase11\test\durability.test.cjs:206:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: snapshot approval requires a quiescent single-file image and rejects stray sidecars
+ok 6 - snapshot approval requires a quiescent single-file image and rejects stray sidecars
+  ---
+  duration_ms: 18.4511
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 4
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 477.5988

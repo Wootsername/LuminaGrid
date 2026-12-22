@@ -1,0 +1,2 @@
+signing-core.cpp
+NATIVE CANONICALIZATION: passed=14 failed=0; cryptography is NOT executed by this native test

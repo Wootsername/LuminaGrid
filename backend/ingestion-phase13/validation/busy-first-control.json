@@ -1,0 +1,3412 @@
+{
+  "scope": "Windows pinned runtime, existing Phase7 test and test-only databases",
+  "runtime": {
+    "node": "v24.22.3",
+    "os": "win32",
+    "arch": "x64",
+    "logicalCpus": 16,
+    "tempOnDriveLetter": true,
+    "memoryGiB": 16,
+    "sqlite": "3.54.1"
+  },
+  "groups": [
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "planned": 36,
+      "overlap_cap": 3,
+      "passed": 36,
+      "failed": 0,
+      "child_closes": 72,
+      "child_nonzero_exit": 0,
+      "median_ms": 513.87,
+      "max_ms": 695.453
+    }
+  ],
+  "lockControl": null,
+  "trials": [
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 1,
+      "pass": true,
+      "testExit": 0,
+      "ms": 515.53,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 182.541,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 182.82,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.549,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.07,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.24,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.037,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 173.142,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 173.2,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 12.162,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.062,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 8.166,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.021,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 2,
+      "pass": true,
+      "testExit": 0,
+      "ms": 514.969,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 183.98,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 184.317,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.703,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.091,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.152,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.021,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 174.632,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 174.706,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 9.292,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.064,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.329,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.028,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 3,
+      "pass": true,
+      "testExit": 0,
+      "ms": 516.751,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 170.275,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 170.595,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 9.74,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.066,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 8.248,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.021,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 181.893,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 181.946,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.247,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.096,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 0.99,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.022,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 4,
+      "pass": true,
+      "testExit": 0,
+      "ms": 530.236,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 157.983,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 158.3,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.634,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.082,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.278,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.032,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 169.421,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 169.469,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.511,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.103,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.294,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.034,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 5,
+      "pass": true,
+      "testExit": 0,
+      "ms": 531.16,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 154.133,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 154.423,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.09,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.093,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.172,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.027,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 162.327,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 162.443,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.504,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.067,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.056,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.025,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 6,
+      "pass": true,
+      "testExit": 0,
+      "ms": 527.985,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 168.236,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 168.552,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.533,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.06,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.914,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.023,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 158.433,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 158.497,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.147,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.179,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 11.205,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.03,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 7,
+      "pass": true,
+      "testExit": 0,
+      "ms": 452.314,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 168.33,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 168.659,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 9.143,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.089,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 8.651,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.03,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 158.551,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 158.631,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.741,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.07,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 0.933,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.029,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 8,
+      "pass": true,
+      "testExit": 0,
+      "ms": 450.983,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 160.739,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 161.049,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 8.17,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.08,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.292,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.027,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 171.991,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 172.044,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.542,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.077,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.115,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.022,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 9,
+      "pass": true,
+      "testExit": 0,
+      "ms": 450.025,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 169.086,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 169.416,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.89,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.109,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.202,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.023,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 160.422,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 160.505,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 14.796,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.097,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.444,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.026,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 10,
+      "pass": true,
+      "testExit": 0,
+      "ms": 453.606,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 175.262,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 175.561,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.282,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.116,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.277,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.034,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.46,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.52,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 9.108,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.068,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 10.671,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.027,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 11,
+      "pass": true,
+      "testExit": 0,
+      "ms": 453.309,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 162.892,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 163.237,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 9.69,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.068,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.353,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.028,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 172.3,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 172.369,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.684,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.086,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.591,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.027,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 12,
+      "pass": true,
+      "testExit": 0,
+      "ms": 453.47,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 165.958,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.273,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.764,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.095,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.267,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.033,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 175.806,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 175.864,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.029,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.105,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.071,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.022,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 13,
+      "pass": true,
+      "testExit": 0,
+      "ms": 513.733,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 195.336,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 195.758,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 4.339,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.235,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.646,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.046,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 205.393,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 205.563,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 15.593,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.14,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.539,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.031,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 14,
+      "pass": true,
+      "testExit": 0,
+      "ms": 515.69,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 204.731,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 205.175,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 4.724,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.092,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.352,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.033,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 192.564,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 192.662,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 11.082,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.075,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.443,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.031,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 15,
+      "pass": true,
+      "testExit": 0,
+      "ms": 512.754,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 193.715,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 194.075,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 8.44,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.099,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 9.076,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.033,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 207.66,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 207.755,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 4.662,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.092,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.668,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.042,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 16,
+      "pass": true,
+      "testExit": 0,
+      "ms": 623.771,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 236.334,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 236.808,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 7.592,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.124,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 4.835,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.041,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 223.646,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 223.75,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 14.93,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.15,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.905,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.033,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 17,
+      "pass": true,
+      "testExit": 0,
+      "ms": 620.623,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 230.104,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 230.659,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.351,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.112,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.941,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.034,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 239.423,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 239.608,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 16.342,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.097,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.628,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.107,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 18,
+      "pass": true,
+      "testExit": 0,
+      "ms": 618.883,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 257.611,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 258.041,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.311,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.095,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.016,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.036,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 244.258,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 244.36,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 24.616,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.15,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.465,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.031,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 19,
+      "pass": true,
+      "testExit": 0,
+      "ms": 692.533,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 232.873,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 233.386,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 13.346,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.434,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.266,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.031,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 246.697,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 246.804,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 4.003,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.114,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.141,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.07,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 20,
+      "pass": true,
+      "testExit": 0,
+      "ms": 695.453,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 245.894,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 246.526,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.693,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.098,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.722,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.043,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 233.902,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 233.996,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 14.285,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.083,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.651,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.075,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 21,
+      "pass": true,
+      "testExit": 0,
+      "ms": 689.032,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 248.365,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 249.002,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 4.007,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.11,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.89,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.071,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 235.511,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 235.682,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 12.274,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.146,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.391,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.028,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 22,
+      "pass": true,
+      "testExit": 0,
+      "ms": 568.1,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 199.431,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 199.91,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.407,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.238,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.693,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.028,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 188.265,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 188.347,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 11.864,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.091,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 9.955,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.031,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 23,
+      "pass": true,
+      "testExit": 0,
+      "ms": 568.737,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 199.607,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 200.085,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.706,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.084,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.711,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.038,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 188.543,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 188.627,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 12.069,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.066,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.09,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.035,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 24,
+      "pass": true,
+      "testExit": 0,
+      "ms": 564.359,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 190.673,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 191.077,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.548,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.069,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.26,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.031,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 179.021,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 179.106,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 10.605,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.099,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 18.509,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.026,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 25,
+      "pass": true,
+      "testExit": 0,
+      "ms": 482.883,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 185.371,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 185.705,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 10.741,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.092,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.391,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.034,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 197.158,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 197.231,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.804,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.102,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.551,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.092,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 26,
+      "pass": true,
+      "testExit": 0,
+      "ms": 485.042,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 198.546,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 199.016,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.09,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.1,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.129,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.032,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 187.581,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 187.674,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 11.971,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.086,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.18,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.03,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 27,
+      "pass": true,
+      "testExit": 0,
+      "ms": 481.367,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 196.314,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 196.633,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 4.365,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.11,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.513,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.046,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 185.666,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 185.74,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 11.985,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.083,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.348,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.024,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 28,
+      "pass": true,
+      "testExit": 0,
+      "ms": 459.933,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 175.546,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 175.949,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.363,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.107,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.499,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.036,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.793,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.907,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 13.022,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.106,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.628,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.027,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 29,
+      "pass": true,
+      "testExit": 0,
+      "ms": 461.518,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 174.279,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 174.61,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.875,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.16,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.668,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.028,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.258,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 166.314,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 11.604,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.088,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.468,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.034,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 30,
+      "pass": true,
+      "testExit": 0,
+      "ms": 457.617,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 161.136,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 161.42,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 13.761,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.09,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.043,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.022,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 171.69,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 171.754,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.383,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.095,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.381,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.037,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 31,
+      "pass": true,
+      "testExit": 0,
+      "ms": 514.346,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 211.422,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 211.864,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 5.137,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.076,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.956,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.036,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 202.269,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 202.356,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.83,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.097,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 9.201,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.028,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 32,
+      "pass": true,
+      "testExit": 0,
+      "ms": 514.01,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 201.608,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 202.028,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 5.15,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.091,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 2.078,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.032,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 212.162,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 212.244,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.789,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.183,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 7.809,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.053,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 33,
+      "pass": true,
+      "testExit": 0,
+      "ms": 513.559,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 199.015,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 199.465,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 10.48,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.082,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.446,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.022,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 209.748,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 209.828,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 3.771,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.111,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.524,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.024,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 34,
+      "pass": true,
+      "testExit": 0,
+      "ms": 436.827,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 145.417,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 145.773,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 12.094,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.111,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.289,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.019,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 155.183,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 155.242,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.274,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.087,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.44,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.024,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 35,
+      "pass": true,
+      "testExit": 0,
+      "ms": 435.817,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 144.527,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 144.941,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.128,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.087,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.429,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.023,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 134.137,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 134.229,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 10.311,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.088,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.099,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.021,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "busy_first_same_5000ms_three_parallel",
+      "index": 36,
+      "pass": true,
+      "testExit": 0,
+      "ms": 434.656,
+      "originalParentChildFailed": false,
+      "children": [
+        {
+          "type": "exit",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 136.615,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 2,
+          "code": 0,
+          "signal": null,
+          "ms": 136.9,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 10.228,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.051,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 0.831,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.017,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "type": "exit",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 148.131,
+          "stdoutStatus": 202
+        },
+        {
+          "type": "close",
+          "ordinal": 1,
+          "code": 0,
+          "signal": null,
+          "ms": 148.187,
+          "stdoutStatus": 202,
+          "events": [
+            {
+              "type": "sql",
+              "stage": "ledger_startup_pragmas",
+              "ms": 2.009,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "ledger_schema",
+              "ms": 0.07,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "storage_model_startup_pragmas",
+              "ms": 1.193,
+              "ok": true
+            },
+            {
+              "type": "sql",
+              "stage": "begin_immediate",
+              "ms": 0.023,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

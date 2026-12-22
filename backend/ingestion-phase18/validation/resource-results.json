@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "compile_application_sha256_verified": true,
+  "flash_bytes": 468712,
+  "static_global_ram_bytes": 63644,
+  "build_default_flags_not_board_inventory": "--flash-mode dio --flash-freq 80m --flash-size 4MB",
+  "stock_sdk_flash_core_dump_enabled": true,
+  "loop_task_stack_bytes": 8192,
+  "tls_static_buffers_bytes": {
+    "receive": 16709,
+    "send": 16469
+  },
+  "minimum_free_heap_before_tls_bytes": 100000,
+  "credential_binary_frame_bytes": 84,
+  "firmware_wire_request_limit_bytes": 1536,
+  "firmware_response_limit_bytes": 2304,
+  "firmware_response_body_limit_bytes": 256,
+  "build_guard_cases": {
+    "stock_profile_disabled": true,
+    "armed_flash_dump_rejected": true,
+    "armed_uart_dump_rejected": true,
+    "armed_gdb_stub_rejected": true,
+    "armed_no_dump_header_configuration_allowed": true
+  },
+  "verified_actual_board_stack_heap_and_flash_layout": "NOT VERIFIED"
+}

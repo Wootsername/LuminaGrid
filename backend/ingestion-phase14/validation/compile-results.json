@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "build_directory": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase14-build-917d8a1q",
+  "board": "esp32:esp32:esp32",
+  "core": "3.3.12",
+  "upload_performed": false,
+  "flash_bytes": 434524,
+  "global_ram_bytes": 62940,
+  "application_binary": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase14-build-917d8a1q\\LuminaGrid_Phase14_Receipt_Only.ino.bin",
+  "application_sha256": "a3cbeb3568b5b40ff1faec28322f59fb610974ebd0c09b290d52fe03ee166eac"
+}

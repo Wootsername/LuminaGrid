@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "counts": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "skipped": 0
+  },
+  "scope": "Native BearSSL and actual Windows localhost TLS only; no Funnel or modem"
+}

@@ -1,179 +1,94 @@
-~# LuminaGrid — Web Dashboard
+# LuminaGrid
 
-Web-based monitoring dashboard for **LuminaGrid: An IoT-Based Smart Streetlight
-Monitoring and Fault Detection System via GSM Network for Local Government
-Units in Cebu City** (Capstone 2, University of Cebu – Main).
+**LuminaGrid: An IoT-Based Smart Streetlight Monitoring and Fault Detection System via GSM Network for Local Government Units in Cebu City**  
+*University of Cebu – Main Campus | College of Computer Studies (BSIT Capstone 42)*
 
-The static dashboard uses Firebase Authentication and Realtime Database through
-`js/data-service.js`. Trusted Node.js workers handle automatic faults and interval
-energy accounting. The dashboard shows worker-owned operational status alongside
-device heartbeat and sensor data.
+LuminaGrid monitors streetlight voltage, current, power consumption, ambient light (LDR), and real-time operational faults across barangay poles using ESP32 + SIM800L GSM/GPRS nodes, an authenticated Node.js ingestion and worker backend, Firebase Realtime Database & Authentication, and a role-based web operations dashboard.
 
-## Folder structure
+---
 
-```
-luminagrid-dashboard/
-├── index.html               Secured Login Portal
-├── dashboard.html            Interactive Telemetry Dashboard / Main Map View
-├── energy-analytics.html     Energy Analytics Workspace (Super, Finance)
-├── energy_data.html          Energy Data View (Super, Finance)
-├── fault-records.html        Fault History & Resolve (Super, Electrician)
-├── maintenance.html          Maintenance Management (Super, Electrician)
-├── node-management.html      Register / configure monitoring nodes (Super, Admin)
-├── super-admin.html          Super Administrator entry (passphrase + Firebase sign in)
-├── super-admin-dashboard.html Super Administrator Control Panel (all modules)
-├── system-logs.html          Combined audit feed (Super, Admin)
-├── user-management.html      Manage all user accounts (Super, Admin)
-│
-├── css/
-│   └── style.css              shared styling for every module card and layout
-│
-├── js/
-│   ├── firebase-config.js     Firebase project config (active — wired in)
-│   ├── data-service.js         ★ single data-access layer — every page calls this
-│   ├── utils.js                requireRole(), role labels, user chip, logout, date formatting
-│   ├── auth.js                 login only — no self-registration (see below)
-│   ├── dashboard.js
-│   ├── energy-analytics.js
-│   ├── energy-data.js
-│   ├── fault-records.js
-│   ├── maintenance.js
-│   ├── node-management.js
-│   ├── notifications.js
-│   ├── profile.js
-│   ├── super-admin.js          Super Admin passphrase gate + Firebase sign in
-│   ├── super-admin-dashboard.js Super Admin panel: create/deactivate users, user list
-│   ├── system-logs.js
-│   └── user-management.js
-│
-└── assets/icons/               (empty — favicon, map pin icons, etc.)
-```
+## Quick Start for Windows (No Git or Terminal Required)
 
-## Why no register.html
+> **Internet requirement:** Installing Node.js packages (`npm ci`) requires internet access on first setup. **Demonstration Mode** then runs locally with synthetic data (no Firebase credentials or ESP32 hardware required). **Full Deployment Mode** requires internet access for Firebase and Cloudflare Tunnel.
 
-Per the confirmed Use Case Diagrams, there's no self-service sign-up for any role:
+1. **Download LuminaGrid v1.0.0** from the official GitHub Release:
+   - **Release Page:** https://github.com/Wootsername/LuminaGrid/releases/tag/v1.0.0
+   - **Direct Windows Package Download:** https://github.com/Wootsername/LuminaGrid/releases/download/v1.0.0/LuminaGrid-Windows.zip
+   - *(Or extract `LuminaGrid-Source.zip` from the Capstone 42 submission media.)*
+2. **Extract the ZIP file** to a folder such as `C:\LuminaGrid\`.
+3. **Install Node.js 24 LTS** (`>= 24.14.0, < 25`) from [nodejs.org](https://nodejs.org/) if not already installed.
+4. Double-click **`INSTALL_LUMINAGRID.cmd`** and choose:
+   - **`[1] Demonstration Mode`** — instant local dashboard with isolated synthetic telemetry & fault simulation (recommended for panelists and evaluators).
+   - **`[2] Full Deployment Mode`** — installs backend & ingestion dependencies from verified lockfiles for Firebase/Cloudflare/hardware operation.
+5. Double-click **`CONFIGURE_LUMINAGRID.cmd`** to review or enter your configuration.
+6. Double-click **`CHECK_LUMINAGRID.cmd`** to verify prerequisites and readiness.
+7. Launch LuminaGrid:
+   - **Demonstration Mode:** Double-click **`START_DEMO.cmd`** (stop cleanly with **`STOP_DEMO.cmd`**).
+   - **Full Deployment Mode:** Commission calibrated hardware with **`CALIBRATE_LUMINAGRID.cmd`**, then launch using the production launchers (`START_EXHIBIT.cmd` / `START_LUMINAGRID.cmd`, stop with `STOP_EXHIBIT.cmd` / `STOP_LUMINAGRID.cmd`).
 
-- The **Super Administrator** (dev team, accessed via `super-admin.html`) creates accounts for all roles
-  (Super, Administrator, Electrician, Finance) through the Super Administrator Control Panel.
-- That **Administrator** then creates **Maintenance Electrician** and **Budget/Finance Officer**
-  accounts in `user-management.html`.
+---
 
-## Super Administrator access
+## Included Windows Launchers
 
-Super Administrator entry is a two-step gate on `super-admin.html`:
+| Launcher | Mode | Purpose |
+|---|---|---|
+| `INSTALL_LUMINAGRID.cmd` | All | Prerequisite check + lockfile-based dependency install (safe to rerun, standard user) |
+| `CONFIGURE_LUMINAGRID.cmd` | All | Guided Demo or Full Deployment configuration (`.env` created from `.env.example`, never overwrites ledgers) |
+| `CHECK_LUMINAGRID.cmd` | All | Read-only verification of Node.js, dependencies, core files, and active mode readiness |
+| `START_DEMO.cmd` / `STOP_DEMO.cmd` | Demo | Start/stop isolated local Demonstration Mode (`http://127.0.0.1:8090`, simulated data only) |
+| `UNINSTALL_LUMINAGRID.cmd` | All | Clean rollback of local demo state and optional `node_modules` (preserves `.env`, SQLite, and calibration) |
+| `CALIBRATE_LUMINAGRID.cmd` | Full | Guided multimeter sensor calibration, verification, and HMAC-signed calibration registry |
+| `START_BACKEND_API.cmd` / `STOP_BACKEND_API.cmd` | Full | Start/stop local Management REST API (`127.0.0.1:8787`) |
+| `START_EXHIBIT.cmd` / `START_EXHIBIT_2NODE.cmd` / `STOP_EXHIBIT.cmd` / `CHECK_EXHIBIT.cmd` | Full | Controlled multi-node exhibit operation, health snapshot, and safe node disarming |
+| `START_LUMINAGRID.cmd` / `STOP_LUMINAGRID.cmd` | Full | Production multi-node ingestion host, readiness check, and replay snapshot utility |
 
-1. **Developer passphrase** — an extra security step before the sign-in form appears. Change
-   `SUPER_ADMIN_PASSPHRASE` in `js/super-admin.js` before deployment.
-2. **Firebase Authentication** — sign in with a Super Administrator email/password. The profile's
-   `role` must be exactly `"super"` and status `"Active"`.
+---
 
-After sign in, you land on `super-admin-dashboard.html`, which exposes all 24 module-points:
-Dashboard, Energy Data, Energy Analytics, Fault Records, Maintenance, Notifications, Node
-Management, System Logs, and User Management (account create/deactivate for all roles).
-
-## Roles enforced by `requireRole()` (in `utils.js`)
-
-Role keys: `super` = Super Administrator, `admin` = Barangay/LGU Administrator,
-`electrician` = Maintenance Electrician, `finance` = Budget/Finance Officer.
-
-| Page | super | admin | electrician | finance |
-|---|---|---|---|---|
-| dashboard.html | ✔ | — | ✔ | ✔ (map status + node details only; no sensor readings) |
-| energy-analytics.html | ✔ | — | — | ✔ |
-| energy_data.html | ✔ | — | — | ✔ |
-| fault-records.html | ✔ | — | ✔ | — |
-| maintenance.html | ✔ | — | ✔ | — |
-| notifications.html | ✔ | — | ✔ | — |
-| node-management.html | ✔ | ✔ | — | — |
-| system-logs.html | ✔ | ✔ | — | — |
-| user-management.html | ✔ | ✔ | — | — |
-| super-admin-dashboard.html | ✔ | — | — | — |
-
-The nav bar itself also hides links a role can't use (`data-roles` attribute
-on each `<a>`, checked by `gateNavByRole()` in `utils.js`, which every page
-loads).
-
-## Data model (Firebase Realtime Database)
-
-Object-keyed by ID, matching the confirmed ERD field names exactly
-(`fault_id`, `detected_at`, `resolved_at`, `description`, `severity`,
-`ambient_light`, `power_consumption`, `light_status`, `repair_date`,
-`repair_status`, `remarks`, `barangay`):
+## System Architecture
 
 ```
-user/{user_id}                           first_name, last_name, email, role, contact_number, created_at
-streetlight/{streetlight_id}             pole_number, barangay, latitude, longitude, installation_date, status
-sensor_reading/{streetlight_id}/{reading_id}    current, voltage, ambient_light, power_consumption, light_status, timestamp
-fault_report/{fault_id}                  streetlight_id, reading_id, fault_type, description, severity, status, detected_at, resolved_at
-maintenance_record/{maintenance_id}      fault_id, user_id, repair_date, repair_status, remarks
-notification/{notification_id}           fault_id, user_id, notification_type, status, sent_at
-system_config                            energy_rate_per_kwh, thresholds, LDR dusk/dawn, heartbeat_timeout_minutes
-energy_monthly/{YYYY-MM}                 month, total_kwh, cost
+[ESP32 + SIM800L Nodes] --(2G GPRS TLS 1.2 + HMAC-SHA256)--> [Cloudflare Named Tunnel]
+        |                                                              |
+   (Direct 2G SMS)                                          [Windows Ingestion Host :8443]
+        v                                                    |   SQLite Receipt Ledger
+[Electrician Phone]                                          |   Embedded Fault & Energy Workers
+                                                             v
+                                              [Firebase Realtime Database & Auth]
+                                                             ^
+                                                             |
+                                 [Firebase Hosting Web Dashboard] <--> [Management API :8787]
 ```
 
-Sign in with a Firebase Authentication account and role assigned by the project owner.
+### Supported User Roles (RBAC)
 
-## Running it locally
+| Role | Default Page | Access Scope |
+|---|---|---|
+| **Super Administrator** (`super`) | `dashboard.html` | Full access to Dashboard, Energy, Notifications, Reports, History, Maintenance, Admin, System Logs, and Super Admin provisioning |
+| **Barangay / LGU Administrator** (`admin`) | `user-management.html` | Node Management, User Management, and System Logs |
+| **Maintenance Electrician** (`electrician`) | `dashboard.html` | Live Dashboard/Map, Notifications, Fault History, and Maintenance Records |
+| **Budget / Finance Officer** (`finance`) | `dashboard.html` | Map/Status overview, Energy Data, and Energy Analytics Reports & Exports |
 
-Static site, no build step. From inside this folder:
+---
 
-```
-python -m http.server 8080 --bind 127.0.0.1
-```
+## Verified Functionality vs. Known Hardware Limitations
 
-Then open `http://localhost:8080`. (Must be served over `http://`, not
-opened as `file://` — the Firebase SDK needs a real origin.) The checked-in web
-configuration points to the project database. Use team-approved test Firebase
-configuration and accounts when testing actions that write data. Keep Admin
-credentials outside the web root. For shared hosting, publish only the HTML,
-`js/`, `css/`, and `assets/` files.
+- **Verified:** Role-based web dashboard (12 pages), Leaflet live map, real-time status synchronization, priority fault banner (`Power Fault > Bulb Fault > Node Offline`), automatic Fault & Energy workers, CSV/PDF/DOCX exports, HMAC-SHA256 + replay-protected ingestion, SQLite receipt ledger with fail-closed proofs, guided multimeter calibration (`cal-node3-v7`, `cal-node4-v3`), and live 2-node GSM telemetry/SMS on **Nodes 3 and 4 (`P-003`, `P-004`)**.
+- **Known Hardware/Firmware Limitations (Capstone 42 Prototype):**
+  - **2 of 4 physical nodes active in final exhibit:** Node 1 (`P-001`) experienced a SIM800L UART `AT_TIMEOUT` hardware fault; Node 2 (`P-002`) was excluded/disarmed for the 2-node exhibit after intermittent modem/SIM issues.
+  - **Single-zero relay-ON PCB offset (Bulb Fault):** Energizing the load relay on the Node 3/4 PCBs induces a `+42.7 mV` to `+54.1 mV` shift on the ACS712 channel, causing unloaded nighttime readings (`0.59–0.65 A`) to exceed the `0.50 A` Bulb Fault threshold under single-zero calibration. Power Fault (`< 3.0 V`), restoration, SMS, and loaded current accuracy (`≤ 0.50%` error) remain verified. A post-exhibit dual-zero calibration design is documented in `docs/deployment/phase60/POST-EXHIBIT-DUAL-ZERO-PLAN.md`.
+  - **Indoor 2G cellular latency:** Concrete indoor venues can drop 2G GPRS TLS handshakes (`READ_TIMEOUT_0B`), requiring antenna positioning near open areas and automatic firmware retries.
 
-## Development checks
+---
 
-Run from the repository root with Node.js and npm. The suites use local fixtures
-and Firebase doubles and run without Firebase credentials.
+## Running Automated Regression Tests
 
-```text
+From the project root (no Firebase credentials required):
+
+```powershell
 npm ci --prefix backend
 npm test --prefix backend
-npm run test:browser --prefix backend
 ```
 
-The browser smoke test uses local Chromium. Set `LUMINAGRID_TEST_BROWSER` to its
-executable path if needed. Review `git status` before committing and keep
-credentials, device captures, and local experiments out of shared branches.
+## Security Notice
 
-## What's real vs. what's stubbed
-
-**Working now, against Firebase Realtime Database + Authentication:**
-login (Email/Password, role-based redirect), live map with status-colored
-markers and node popups, KPI counters, fault alerts, resolving faults,
-energy charts + CSV export, user account management, full fault history,
-and a merged system-log feed.
-
-**Node registration:** writes the registered node and its coordinates to
-Firebase. The dashboard reads telemetry and automatic fault status from Firebase.
-
-**Known simplifications, flagged in code comments:**
-- `DataService.addUser()` creates the Firebase Auth credential through a
-  secondary "UserCreator" Firebase app instance — a client-side prototype
-  convenience; an admin-only server boundary would need the Admin SDK /
-  Cloud Functions.
-- Energy totals come from the trusted worker interval aggregates. Offline
-  checks do not exercise the live worker deployment.
-- `SUPER_ADMIN_PASSPHRASE` in `js/super-admin.js` is hardcoded for prototype
-  use — change it before deployment.
-
-## Next steps
-
-1. Verify the deployed Firebase Realtime Database rules against the team role
-   and write-access requirements before deployment. Rules must recognize the
-   four role keys (`super`, `admin`, `electrician`, `finance`).
-2. Replace the placeholder map center in `dashboard.js` with the real GPS
-   coordinates of the four installed nodes.
-3. Create the first Super Administrator account: add a Firebase Auth user with
-   role `"super"` in `/user` and `/authz`, then sign in via `super-admin.html`.
-4. Decide whether `super-admin.html`'s other Use Case items (deploy
-   firmware, configure DB/backend settings, monitor system health) need
-   actual UI, or stay as manual dev-team tasks — flagged as an open
-   assumption in the page itself.
+Never commit `.env`, `serviceAccountKey.json`, Cloudflare Tunnel tokens, HMAC signing keys, calibration signing keys, or production `*.sqlite` receipt ledgers to GitHub. Keep all credentials in local gitignored files or outside the repository root.

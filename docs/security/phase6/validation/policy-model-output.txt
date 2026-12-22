@@ -1,0 +1,48 @@
+âœ” all four independently bound identities write only their registry sid (4.1681ms)
+âœ” cross-node matrix rejected including valid MAC from compromised node (1.7848ms)
+âœ” missing credentials denied (0.1833ms)
+âœ” spoofing another device ID with node001 key fails (0.2395ms)
+âœ” revoked registry denies requests immediately in model (0.2576ms)
+âœ” rotated key version invalidates old requests (0.2078ms)
+âœ” fixed ingress route rejects /user/u1 (0.1903ms)
+âœ” fixed ingress route rejects /authz/node001 (0.1699ms)
+âœ” fixed ingress route rejects /maintenance_record/m1 (0.1722ms)
+âœ” fixed ingress route rejects /backend_state/fault (0.1984ms)
+âœ” fixed ingress route rejects /energy_monthly (0.1686ms)
+âœ” fixed ingress route rejects /v1/device/telemetry?sid=2 (0.1457ms)
+âœ” ingress method cannot select GET (0.2518ms)
+âœ” ingress method cannot select PUT (0.1342ms)
+âœ” ingress method cannot select PATCH (0.109ms)
+âœ” ingress method cannot select DELETE (0.107ms)
+âœ” payload tampering invalidates MAC (0.192ms)
+âœ” challenge and nonce belong to exact device (0.1991ms)
+âœ” new request with consumed challenge rejected (0.279ms)
+âœ” expiry boundary rejects new submission (0.1905ms)
+âœ” authenticated identical retry returns receipt without heartbeat refresh (0.2487ms)
+âœ” request ID reuse for different signed body denied (0.2954ms)
+âœ” new request cannot overwrite an existing reading (0.2693ms)
+âœ” invalid schema/value/time rejected extra true (0.2093ms)
+âœ” invalid schema/value/time rejected current 1.8 (0.1383ms)
+âœ” invalid schema/value/time rejected voltage -1 (0.1475ms)
+âœ” invalid schema/value/time rejected voltage 31 (0.1441ms)
+âœ” invalid schema/value/time rejected current 11 (0.1669ms)
+âœ” invalid schema/value/time rejected ambient_light 2 (0.1624ms)
+âœ” invalid schema/value/time rejected power_consumption 301 (0.1351ms)
+âœ” invalid schema/value/time rejected power_consumption 20 (0.1964ms)
+âœ” invalid schema/value/time rejected light_status OFF (0.1463ms)
+âœ” invalid schema/value/time rejected timestamp uptime-1 (0.1646ms)
+âœ” invalid schema/value/time rejected timestamp 2099-02-31T00:0 (0.1713ms)
+âœ” invalid schema/value/time rejected timestamp 2026-11-18T00:0 (0.1565ms)
+âœ” invalid schema/value/time rejected timestamp 2026-11-17T23:5 (0.1649ms)
+âœ” invalid schema/value/time rejected reading_id ../user (0.1946ms)
+âœ” oversized body rejected before side effects (0.1683ms)
+âœ” backdated accepted sample cannot regress heartbeat (0.2472ms)
+âœ” unchanged payload contract works with actual fault/energy pure functions (15.5563ms)
+â„¹ tests 40
+â„¹ suites 0
+â„¹ pass 40
+â„¹ fail 0
+â„¹ cancelled 0
+â„¹ skipped 0
+â„¹ todo 0
+â„¹ duration_ms 145.4121

@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "counts": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "skipped": 0
+  },
+  "scope": "Offline native BearSSL, no Funnel or modem"
+}

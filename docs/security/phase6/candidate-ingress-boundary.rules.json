@@ -1,0 +1,139 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "device_authz": {
+      ".read": false,
+      ".write": false
+    },
+    "authz": {
+      "$uid": {
+        ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "user": {
+      ".read": "(auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'admin')",
+      "$id": {
+        ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('user_id').val() === $id",
+        ".write": false
+      }
+    },
+    "sensor_reading": {
+      ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance')",
+      "$sid": {
+        ".indexOn": [
+          "timestamp"
+        ],
+        "$rid": {
+          ".write": "(auth != null && auth.uid === 'ingress-service' && auth.token.service === 'telemetry-ingress' && auth.token.device !== true) && $sid.matches(/^[1-9][0-9]*$/) && $rid.matches(/^r_[0-9]+_[a-f0-9]+$/) && root.child('streetlight').child($sid).exists() && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['current','voltage','ambient_light','power_consumption','light_status','timestamp','reading_id','streetlight_id'])",
+          "current": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+          },
+          "voltage": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 30"
+          },
+          "ambient_light": {
+            ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+          },
+          "power_consumption": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"
+          },
+          "light_status": {
+            ".validate": "newData.val() === 'ON' || newData.val() === 'OFF'"
+          },
+          "timestamp": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{3})?Z$/)"
+          },
+          "reading_id": {
+            ".validate": "newData.isString() && newData.val() === $rid && newData.val().length <= 64"
+          },
+          "streetlight_id": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999999 && newData.val()+'' === $sid"
+          },
+          "$other": {
+            ".validate": false
+          },
+          ".read": "auth != null && auth.uid === 'ingress-service' && auth.token.service === 'telemetry-ingress' && auth.token.device !== true"
+        }
+      }
+    },
+    "streetlight": {
+      ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance')",
+      "$sid": {
+        "last_seen": {
+          ".write": "(auth != null && auth.uid === 'ingress-service' && auth.token.service === 'telemetry-ingress' && auth.token.device !== true) && data.parent().exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{3})?Z$/)",
+          ".read": "auth != null && auth.uid === 'ingress-service' && auth.token.service === 'telemetry-ingress' && auth.token.device !== true"
+        }
+      }
+    },
+    "fault_report": {
+      ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance')",
+      ".write": false
+    },
+    "backend_state": {
+      ".read": false,
+      ".write": false
+    },
+    "energy_monthly": {
+      ".read": "(auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'admin') || (auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'finance')",
+      ".write": false
+    },
+    "maintenance_record": {
+      ".read": "(auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'admin') || (auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'electrician')",
+      "$id": {
+        ".write": "((auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'admin') || ((auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'electrician') && newData.child('user_id').val() === root.child('authz').child(auth.uid).child('user_id').val())) && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['maintenance_id','fault_id','user_id','repair_status'])",
+        "maintenance_id": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "fault_id": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "user_id": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "repair_date": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "repair_status": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "remarks": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "acknowledged_at": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "notification": {
+      ".indexOn": [
+        "user_id"
+      ],
+      ".read": "(auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'admin') || (auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && query.orderByChild === 'user_id' && query.equalTo === root.child('authz').child(auth.uid).child('user_id').val())",
+      "$id": {
+        ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && data.child('user_id').val() === root.child('authz').child(auth.uid).child('user_id').val()",
+        "status": {
+          ".write": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && data.parent().child('user_id').val() === root.child('authz').child(auth.uid).child('user_id').val() && data.val() === 'Unread' && newData.val() === 'Read'"
+        }
+      }
+    },
+    "system_config": {
+      ".read": "auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance')",
+      "heartbeat_timeout_minutes": {
+        ".write": "(auth != null && auth.token.device !== true && root.child('authz').child(auth.uid).child('status').val() === 'Active' && (root.child('authz').child(auth.uid).child('role').val() === 'admin' || root.child('authz').child(auth.uid).child('role').val() === 'electrician' || root.child('authz').child(auth.uid).child('role').val() === 'finance') && root.child('authz').child(auth.uid).child('role').val() === 'admin')",
+        ".validate": "newData.isNumber() && newData.val() >= 0.25 && newData.val() <= 60"
+      }
+    },
+    "counter": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

@@ -1,0 +1,100 @@
+version: "3.9"
+
+services:
+  luminagrid-ingestion:
+    build:
+      context: ../..
+      dockerfile: deploy/linux-24x7/Dockerfile
+    container_name: luminagrid-ingestion
+    restart: unless-stopped
+    stop_grace_period: 35s
+    command: ["node", "backend/ingestion-phase22n/src/phase22n-https-ingress.cjs", "--mode", "staging", "--port", "8443"]
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/luminagrid-workers-sa.json
+      FIREBASE_DATABASE_URL: https://luminagrid-cf8c4-default-rtdb.asia-southeast1.firebasedatabase.app
+      LUMINAGRID_LOG_DIR: /var/lib/luminagrid/logs
+      LUMINAGRID_LEDGER_DIR: /var/lib/luminagrid/ledgers
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - luminagrid_state:/var/lib/luminagrid
+      - ${LUMINAGRID_SECRETS_DIR:?Set LUMINAGRID_SECRETS_DIR containing worker SA, node HMAC keys & device auth}:/run/secrets:ro
+
+  luminagrid-api:
+    build:
+      context: ../..
+      dockerfile: deploy/linux-24x7/Dockerfile
+    container_name: luminagrid-api
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/luminagrid-workers-sa.json
+      FIREBASE_DATABASE_URL: https://luminagrid-cf8c4-default-rtdb.asia-southeast1.firebasedatabase.app
+      LUMINAGRID_API_HOST: 0.0.0.0
+      LUMINAGRID_API_PORT: "8787"
+      LUMINAGRID_LOG_DIR: /var/lib/luminagrid/logs
+      LUMINAGRID_CALIBRATION_DIR: /var/lib/luminagrid/calibration
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - luminagrid_state:/var/lib/luminagrid
+      - ${LUMINAGRID_SECRETS_DIR:?Set LUMINAGRID_SECRETS_DIR}:/run/secrets:ro
+
+  luminagrid-fault-worker:
+    build:
+      context: ../..
+      dockerfile: deploy/linux-24x7/Dockerfile
+    container_name: luminagrid-fault-worker
+    restart: unless-stopped
+    stop_grace_period: 20s
+    command: ["node", "backend/fault-worker.js", "--watch"]
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/luminagrid-workers-sa.json
+      FIREBASE_DATABASE_URL: https://luminagrid-cf8c4-default-rtdb.asia-southeast1.firebasedatabase.app
+      FAULT_POLL_INTERVAL_MS: "5000"
+    volumes:
+      - ${LUMINAGRID_SECRETS_DIR:?Set LUMINAGRID_SECRETS_DIR}:/run/secrets:ro
+
+  luminagrid-energy-worker:
+    build:
+      context: ../..
+      dockerfile: deploy/linux-24x7/Dockerfile
+    container_name: luminagrid-energy-worker
+    restart: unless-stopped
+    stop_grace_period: 20s
+    command: ["node", "backend/energy-worker.js", "--watch"]
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/luminagrid-workers-sa.json
+      FIREBASE_DATABASE_URL: https://luminagrid-cf8c4-default-rtdb.asia-southeast1.firebasedatabase.app
+    volumes:
+      - ${LUMINAGRID_SECRETS_DIR:?Set LUMINAGRID_SECRETS_DIR}:/run/secrets:ro
+
+  luminagrid-offline-watcher:
+    build:
+      context: ../..
+      dockerfile: deploy/linux-24x7/Dockerfile
+    container_name: luminagrid-offline-watcher
+    restart: unless-stopped
+    stop_grace_period: 15s
+    command: ["node", "backend/offline-watcher.js", "--watch", "--sids=1,2,3,4", "--interval-ms=30000"]
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/luminagrid-workers-sa.json
+      FIREBASE_DATABASE_URL: https://luminagrid-cf8c4-default-rtdb.asia-southeast1.firebasedatabase.app
+      LUMINAGRID_LOG_DIR: /var/lib/luminagrid/logs
+    volumes:
+      - luminagrid_state:/var/lib/luminagrid
+      - ${LUMINAGRID_SECRETS_DIR:?Set LUMINAGRID_SECRETS_DIR}:/run/secrets:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: luminagrid-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - luminagrid-ingestion
+      - luminagrid-api
+
+volumes:
+  luminagrid_state:

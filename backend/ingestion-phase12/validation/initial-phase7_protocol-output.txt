@@ -1,0 +1,372 @@
+TAP version 13
+# Subtest: Node1 owner intent is represented by synthetic A -> node001 -> sid1; B -> node003 -> sid3
+ok 1 - Node1 owner intent is represented by synthetic A -> node001 -> sid1; B -> node003 -> sid3
+  ---
+  duration_ms: 1.694
+  type: 'test'
+  ...
+# Subtest: synthetic identity 0 to sid 1 expected 200
+ok 2 - synthetic identity 0 to sid 1 expected 200
+  ---
+  duration_ms: 26.7607
+  type: 'test'
+  ...
+# Subtest: synthetic identity 0 to sid 3 expected 403
+ok 3 - synthetic identity 0 to sid 3 expected 403
+  ---
+  duration_ms: 15.9637
+  type: 'test'
+  ...
+# Subtest: synthetic identity 1 to sid 3 expected 200
+ok 4 - synthetic identity 1 to sid 3 expected 200
+  ---
+  duration_ms: 20.5885
+  type: 'test'
+  ...
+# Subtest: synthetic identity 1 to sid 1 expected 403
+ok 5 - synthetic identity 1 to sid 1 expected 403
+  ---
+  duration_ms: 16.1138
+  type: 'test'
+  ...
+# Subtest: credentials are not persisted in SQLite provisioning metadata
+ok 6 - credentials are not persisted in SQLite provisioning metadata
+  ---
+  duration_ms: 14.7163
+  type: 'test'
+  ...
+# Subtest: device binding cannot be silently reassigned; pilot can add nodes2 and4
+ok 7 - device binding cannot be silently reassigned; pilot can add nodes2 and4
+  ---
+  duration_ms: 16.1625
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata deviceId is rejected
+ok 8 - tampering signed metadata deviceId is rejected
+  ---
+  duration_ms: 14.952
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata keyId is rejected
+ok 9 - tampering signed metadata keyId is rejected
+  ---
+  duration_ms: 15.3731
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata version is rejected
+ok 10 - tampering signed metadata version is rejected
+  ---
+  duration_ms: 15.083
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata nonce is rejected
+ok 11 - tampering signed metadata nonce is rejected
+  ---
+  duration_ms: 14.6749
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata timestamp is rejected
+ok 12 - tampering signed metadata timestamp is rejected
+  ---
+  duration_ms: 15.4217
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata requestId is rejected
+ok 13 - tampering signed metadata requestId is rejected
+  ---
+  duration_ms: 15.7624
+  type: 'test'
+  ...
+# Subtest: tampering signed metadata signature is rejected
+ok 14 - tampering signed metadata signature is rejected
+  ---
+  duration_ms: 16.3765
+  type: 'test'
+  ...
+# Subtest: invalid or empty secret provider cannot authenticate a known zero dummy MAC
+ok 15 - invalid or empty secret provider cannot authenticate a known zero dummy MAC
+  ---
+  duration_ms: 14.9788
+  type: 'test'
+  ...
+# Subtest: missing authentication and malformed types fail closed
+ok 16 - missing authentication and malformed types fail closed
+  ---
+  duration_ms: 14.4841
+  type: 'test'
+  ...
+# Subtest: payload modification without resigning denied
+ok 17 - payload modification without resigning denied
+  ---
+  duration_ms: 14.8549
+  type: 'test'
+  ...
+# Subtest: revocation and key rotation deny old requests
+ok 18 - revocation and key rotation deny old requests
+  ---
+  duration_ms: 30.2933
+  type: 'test'
+  ...
+# Subtest: unauthorized path /user/admin denied before storage
+ok 19 - unauthorized path /user/admin denied before storage
+  ---
+  duration_ms: 14.8185
+  type: 'test'
+  ...
+# Subtest: unauthorized path /authz/x denied before storage
+ok 20 - unauthorized path /authz/x denied before storage
+  ---
+  duration_ms: 14.3106
+  type: 'test'
+  ...
+# Subtest: unauthorized path /maintenance_record/m1 denied before storage
+ok 21 - unauthorized path /maintenance_record/m1 denied before storage
+  ---
+  duration_ms: 14.9787
+  type: 'test'
+  ...
+# Subtest: unauthorized path /fault_report/f1 denied before storage
+ok 22 - unauthorized path /fault_report/f1 denied before storage
+  ---
+  duration_ms: 16.1483
+  type: 'test'
+  ...
+# Subtest: unauthorized path /energy_monthly denied before storage
+ok 23 - unauthorized path /energy_monthly denied before storage
+  ---
+  duration_ms: 15.8576
+  type: 'test'
+  ...
+# Subtest: unauthorized path /backend_state/fault denied before storage
+ok 24 - unauthorized path /backend_state/fault denied before storage
+  ---
+  duration_ms: 14.3728
+  type: 'test'
+  ...
+# Subtest: unauthorized path /v1/device/telemetry?sid=3 denied before storage
+ok 25 - unauthorized path /v1/device/telemetry?sid=3 denied before storage
+  ---
+  duration_ms: 14.8339
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"current":1.80
+ok 26 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"current":1.80
+  ---
+  duration_ms: 15.3909
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"voltage":12.0
+ok 27 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"voltage":12.0
+  ---
+  duration_ms: 14.6891
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"ambient_light
+ok 28 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"ambient_light
+  ---
+  duration_ms: 14.5701
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"power_consump
+ok 29 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"power_consump
+  ---
+  duration_ms: 15.7867
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('2026-11-18T00:
+ok 30 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('2026-11-18T00:
+  ---
+  duration_ms: 15.1493
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('2026-11-18','2
+ok 31 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('2026-11-18','2
+  ---
+  duration_ms: 14.675
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"streetlight_i
+ok 32 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"streetlight_i
+  ---
+  duration_ms: 15.3405
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"current":1.80
+ok 33 - signed invalid/duplicate/noncanonical payload rejected s=>s.replace('"current":1.80
+  ---
+  duration_ms: 14.9101
+  type: 'test'
+  ...
+# Subtest: signed invalid/duplicate/noncanonical payload rejected s=>' '+s
+ok 34 - signed invalid/duplicate/noncanonical payload rejected s=>' '+s
+  ---
+  duration_ms: 16.13
+  type: 'test'
+  ...
+# Subtest: excessive payload and stale/new future timestamps rejected
+ok 35 - excessive payload and stale/new future timestamps rejected
+  ---
+  duration_ms: 18.9606
+  type: 'test'
+  ...
+# Subtest: nonce replay survives complete process-level database reopen
+ok 36 - nonce replay survives complete process-level database reopen
+  ---
+  duration_ms: 34.011
+  type: 'test'
+  ...
+# Subtest: changed body reusing request identifier conflicts
+ok 37 - changed body reusing request identifier conflicts
+  ---
+  duration_ms: 26.0186
+  type: 'test'
+  ...
+# Subtest: duplicate delayed request returns durable receipt without refreshing heartbeat
+ok 38 - duplicate delayed request returns durable receipt without refreshing heartbeat
+  ---
+  duration_ms: 27.1168
+  type: 'test'
+  ...
+# Subtest: concurrent same request has one durable outbox record and no double append
+ok 39 - concurrent same request has one durable outbox record and no double append
+  ---
+  duration_ms: 27.6219
+  type: 'test'
+  ...
+# Subtest: concurrent different request IDs cannot reuse one reading
+ok 40 - concurrent different request IDs cannot reuse one reading
+  ---
+  duration_ms: 22.4588
+  type: 'test'
+  ...
+# Subtest: out-of-order measurement cannot regress or renew heartbeat
+ok 41 - out-of-order measurement cannot regress or renew heartbeat
+  ---
+  duration_ms: 46.4402
+  type: 'test'
+  ...
+# Subtest: ambiguous after_reading never reports success; safe recovery
+ok 42 - ambiguous after_reading never reports success; safe recovery
+  ---
+  duration_ms: 32.7033
+  type: 'test'
+  ...
+# Subtest: ambiguous after_heartbeat never reports success; safe recovery
+ok 43 - ambiguous after_heartbeat never reports success; safe recovery
+  ---
+  duration_ms: 38.6091
+  type: 'test'
+  ...
+# Subtest: ambiguous after_complete_commit never reports success; safe recovery
+ok 44 - ambiguous after_complete_commit never reports success; safe recovery
+  ---
+  duration_ms: 18.4333
+  type: 'test'
+  ...
+# Subtest: revoked queued credential does not dispatch after restart
+ok 45 - revoked queued credential does not dispatch after restart
+  ---
+  duration_ms: 16.4035
+  type: 'test'
+  ...
+# Subtest: SQLite transaction interrupted before COMMIT rolls back nonce and request
+ok 46 - SQLite transaction interrupted before COMMIT rolls back nonce and request
+  ---
+  duration_ms: 110.6132
+  type: 'test'
+  ...
+# Subtest: actual child process exit at after_accept_commit recovers persisted state
+ok 47 - actual child process exit at after_accept_commit recovers persisted state
+  ---
+  duration_ms: 133.3109
+  type: 'test'
+  ...
+# Subtest: actual child process exit at after_reading recovers persisted state
+ok 48 - actual child process exit at after_reading recovers persisted state
+  ---
+  duration_ms: 128.3033
+  type: 'test'
+  ...
+# Subtest: actual child process exit at after_heartbeat recovers persisted state
+ok 49 - actual child process exit at after_heartbeat recovers persisted state
+  ---
+  duration_ms: 126.7336
+  type: 'test'
+  ...
+# Subtest: actual child process exit at before_complete_commit recovers persisted state
+ok 50 - actual child process exit at before_complete_commit recovers persisted state
+  ---
+  duration_ms: 148.8158
+  type: 'test'
+  ...
+# Subtest: actual child process exit at after_complete_commit recovers persisted state
+ok 51 - actual child process exit at after_complete_commit recovers persisted state
+  ---
+  duration_ms: 148.6476
+  type: 'test'
+  ...
+# Subtest: adapter forbids production, arbitrary HTTP hosts and implicit staging access
+ok 52 - adapter forbids production, arbitrary HTTP hosts and implicit staging access
+  ---
+  duration_ms: 0.5351
+  type: 'test'
+  ...
+# Subtest: accepted eight fields remain compatible with actual fault and energy code
+ok 53 - accepted eight fields remain compatible with actual fault and energy code
+  ---
+  duration_ms: 49.2664
+  type: 'test'
+  ...
+# Subtest: two actual processes atomically accept one durable request and nonce
+not ok 54 - two actual processes atomically accept one durable request and nonce
+  ---
+  duration_ms: 104.7808
+  type: 'test'
+  location: 'C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\backend\\ingestion-phase7\\test\\unit.test.cjs:87:1'
+  failureType: 'testCodeFailure'
+  error: 'child failed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    ChildProcess.<anonymous> (C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase7\test\unit.test.cjs:89:289)
+    ChildProcess.emit (node:events:514:28)
+    ChildProcess._handle.onexit (node:internal/child_process:324:12)
+  ...
+# Subtest: compromise recovery advances key version without changing Node1 binding
+ok 55 - compromise recovery advances key version without changing Node1 binding
+  ---
+  duration_ms: 27.1201
+  type: 'test'
+  ...
+# Subtest: secret-provider failure or stall returns bounded failure without storage
+ok 56 - secret-provider failure or stall returns bounded failure without storage
+  ---
+  duration_ms: 52.2725
+  type: 'test'
+  ...
+# Subtest: local launcher refuses implicit startup and non-local emulator
+ok 57 - local launcher refuses implicit startup and non-local emulator
+  ---
+  duration_ms: 3.6913
+  type: 'test'
+  ...
+# Subtest: staging approval cannot override known production project aliases
+ok 58 - staging approval cannot override known production project aliases
+  ---
+  duration_ms: 0.2076
+  type: 'test'
+  ...
+# Subtest: staging branch enforces ID-token project/type and restricts mocked REST paths
+ok 59 - staging branch enforces ID-token project/type and restricts mocked REST paths
+  ---
+  duration_ms: 18.3354
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 58
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2001.9434

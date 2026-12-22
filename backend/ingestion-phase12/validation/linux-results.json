@@ -1,0 +1,33 @@
+{
+  "scope": "Ubuntu WSL ext4, original receipt and SQLite tests plus integrated Phase12 TLS",
+  "runtime": {
+    "node": "24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "sqlite": "3.54.1",
+    "sqliteSourceId": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+    "databaseSync": true,
+    "authorizer": true,
+    "backup": true,
+    "executableSha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+  },
+  "tap_pass_counts": [
+    7,
+    63,
+    17
+  ],
+  "tap_fail_counts": [
+    0,
+    0,
+    0
+  ],
+  "tap_skip_counts": [
+    0,
+    0,
+    0
+  ],
+  "non_root_read_only": true,
+  "systemd_static": true,
+  "exit_code": 0,
+  "cloud_durability": "NOT VERIFIED"
+}

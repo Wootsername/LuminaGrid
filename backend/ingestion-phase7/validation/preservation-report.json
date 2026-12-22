@@ -1,0 +1,40 @@
+{
+  "original_files_checked": 608,
+  "original_files_unchanged": 605,
+  "authorized_original_changes": [
+    {
+      "path": "C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\phase6\\DEVICE_AUTHENTICATION_REVIEW.md",
+      "before_sha256": "32048fb3b41210bca3a94afbb6a6533cd12df2c180c29ece7e697b264133111a",
+      "after_sha256": "e7479927febd14a36c24ec49584db6c88ad5fdf7a1695a08b96ba51643077ad3",
+      "authorized": true
+    },
+    {
+      "path": "C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\phase6\\README.md",
+      "before_sha256": "4fa3880675ff9c8032749fd73976fe926f8ac48ee219d5a0940b966424778a05",
+      "after_sha256": "7f809f917ae6c1c127d62f50974811268b06728f617d7cf101ab4c253217c16e",
+      "authorized": true
+    },
+    {
+      "path": "C:\\Users\\ASUS\\OneDrive\\Desktop\\luminagrid-dashboard\\docs\\security\\phase6\\validation\\report-template.md",
+      "before_sha256": "257876aefed8bbb8973edaea86bac73dc88a0d10f71dd3d9e2a241060654aaf1",
+      "after_sha256": "f04c80b5f882865673026cb705a819d92e5af43eb791e13e2f45ace5b4b5502e",
+      "authorized": true
+    }
+  ],
+  "unexpected_original_changes": [],
+  "missing_original_files": [],
+  "unexpected_new_files_outside_phase7": [],
+  "preexisting_git_entries_preserved": true,
+  "production_firmware": {
+    "baseline_files": 1,
+    "changed_or_missing": [],
+    "all_bytes_preserved": true
+  },
+  "verified_phase5_directory": {
+    "baseline_files": 528,
+    "changed_or_missing": [],
+    "all_bytes_preserved": true
+  },
+  "scope": "Repository excluding dependency/.git internals plus entire production firmware and verified Phase5 directories, as captured before Phase7",
+  "passed": true
+}

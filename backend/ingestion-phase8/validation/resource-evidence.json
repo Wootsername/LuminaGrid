@@ -1,0 +1,50 @@
+{
+  "combined_binary_present": true,
+  "linked_implementation_symbols": {
+    "br_ssl_client_reset": true,
+    "BoardSecurePath::tlsConnect": true,
+    "IngestionApplication::send": true,
+    "MbedCrypto::hmac": true
+  },
+  "linked_global_object_bytes": {
+    "secure": 37360,
+    "operation": 767,
+    "modemSerial": 76
+  },
+  "tinygsm_version": "0.12.0",
+  "esp_sslclient_version": "3.1.3",
+  "mbedtls_hmac_version": "3.6.6",
+  "bearssl_version": "vendored snapshot inside pinned ESP_SSLClient; independent release tag NOT VERIFIED",
+  "copied_library_files": 424,
+  "library_copy_mismatches": [],
+  "hostname_buffer_bytes": 254,
+  "max_endpoint_hostname_bytes": 253,
+  "phase7_signing_core_identical": true,
+  "phase7_vectors_identical": true,
+  "static_tls_record_buffers_bytes": 33178,
+  "minimum_pre_tls_free_heap_guard_bytes": 100000,
+  "tls_dynamic_heap_peak": "NOT VERIFIED",
+  "heap_fragmentation_and_stack_peak": "NOT VERIFIED",
+  "bounds": {
+    "request_bytes": 1536,
+    "canonical_body_bytes": 512,
+    "canonical_signing_buffer_bytes": 768,
+    "response_wire_bytes": 2304,
+    "response_header_bytes": 2048,
+    "response_line_bytes": 256,
+    "response_body_bytes": 256,
+    "journal_slots": 2
+  },
+  "timeouts_seconds": {
+    "tcp": 75,
+    "tls_handshake": 90,
+    "tls_wrapper_io": 15,
+    "application_receive_total": 45,
+    "at_default": 5,
+    "gprs_activation": 90,
+    "packet_attach": 80,
+    "gprs_cleanup": 65,
+    "operator_ipv4_max_age_before_dial": 120
+  },
+  "physical_execution": false
+}

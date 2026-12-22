@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "build_directory": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase18-build-o1k51l2_",
+  "board": "esp32:esp32:esp32",
+  "core": "3.3.12",
+  "upload_performed": false,
+  "flash_bytes": 468712,
+  "global_ram_bytes": 63644,
+  "application_binary": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase18-build-o1k51l2_\\LuminaGrid_GPRS_Node1_RAM_Lab_Test.ino.bin",
+  "application_sha256": "c45ad54f8981810f7261221c08d5d2745f47dcf12972ccde0920bf2e15558af0"
+}

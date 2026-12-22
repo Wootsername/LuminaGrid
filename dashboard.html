@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -48,162 +48,216 @@
     </aside>
 
     <main class="app-content">
-    <div class="page-wrap dashboard-page">
-    <header class="dashboard-page-header">
-      <div>
-        <h1>Streetlight Operations Dashboard</h1>
-        <p class="subtitle">Monitor streetlight status, electrical performance, and fault alerts across the barangay.</p>
-      </div>
-    </header>
-    <!-- Fault alert banner -->
-    <div class="fault-banner fault-banner-hidden" id="faultBanner">
-      <div class="banner-text">
-        <span class="warn-icon">⚠️</span>
-        <span id="bannerText">—</span>
-      </div>
-      <div class="banner-actions">
-        <button class="btn-view" id="bannerViewBtn">View Node</button>
-        <button class="btn-resolve" id="bannerResolveBtn">Resolve</button>
-      </div>
-    </div>
-
-    <!-- Visual wrapper groups the existing status widgets without changing their IDs. -->
-    <section class="dashboard-status-grid" aria-label="System status">
-    <div class="kpi-row">
-      <div class="kpi-card total">
-        <div class="kpi-icon">💡</div>
-        <div class="kpi-info">
-          <div class="label">Total Nodes</div>
-          <div class="value" id="kpiTotal">—</div>
-        </div>
-      </div>
-      <div class="kpi-card active">
-        <div class="kpi-icon">✅</div>
-        <div class="kpi-info">
-          <div class="label">Working</div>
-          <div class="value" id="kpiActive">—</div>
-        </div>
-      </div>
-      <div class="kpi-card fault">
-        <div class="kpi-icon">⚠️</div>
-        <div class="kpi-info">
-          <div class="label">Faulty</div>
-          <div class="value" id="kpiFaults">—</div>
-        </div>
-      </div>
-      <div class="kpi-card energy">
-        <div class="kpi-icon">📡</div>
-        <div class="kpi-info">
-          <div class="label">Offline</div>
-          <div class="value" id="kpiOffline">—</div>
-        </div>
-      </div>
-    </div>
-    </section>
-
-    <!-- Visual wrapper groups the existing map and node panel without changing their IDs. -->
-    <section class="dashboard-monitoring-grid" aria-label="Streetlight monitoring">
-    <!-- Main area: map + side panel -->
-    <div class="main-area">
-      <div id="map"></div>
-
-      <!-- Side panel: node list + detail -->
-      <div class="side-panel" id="sidePanel">
-        <!-- Node list view -->
-        <div id="nodeListView">
-          <div class="side-panel-header">
-            <h3>Streetlight Nodes</h3>
+      <div class="page-wrap dashboard-page">
+        <header class="dashboard-page-header">
+          <div>
+            <h1>Streetlight Operations Dashboard</h1>
+            <p class="subtitle">Monitor streetlight status, electrical performance, and fault alerts across the barangay.</p>
           </div>
-          <div class="node-list" id="nodeList">
-            <div class="empty-state"><strong>Loading...</strong></div>
+        </header>
+
+        <!-- Fault alert banner -->
+        <div class="fault-banner fault-banner-hidden" id="faultBanner">
+          <div class="banner-text">
+            <span class="warn-icon">⚠️</span>
+            <span id="bannerText">—</span>
+          </div>
+          <div class="banner-actions">
+            <button class="btn-view" id="bannerViewBtn">View Node</button>
+            <button class="btn-resolve" id="bannerResolveBtn">Resolve</button>
           </div>
         </div>
 
-        <!-- Node detail view (shown when a node is selected) -->
-        <div id="nodeDetailView" class="node-detail">
-          <div class="node-detail-header">
-            <div class="node-detail-header-content">
-              <div class="node-detail-title-row">
-                <h3 id="detailNodeId">—</h3>
-                <p class="node-detail-location" id="detailLocation">—</p>
+        <!-- Visual wrapper groups the existing status widgets without changing their IDs. -->
+        <section class="dashboard-status-grid" aria-label="System status">
+          <div class="kpi-row">
+            <div class="kpi-card total">
+              <div class="kpi-icon">💡</div>
+              <div class="kpi-info">
+                <div class="label">Total Nodes</div>
+                <div class="value" id="kpiTotal">—</div>
               </div>
             </div>
-            <div class="node-detail-header-right">
-              <span class="status-pill" id="detailStatus">—</span>
-              <button type="button" class="close-detail" id="closeDetailBtn" aria-label="Close node details"><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-            </div>
-          </div>
-
-          <div class="node-detail-body">
-            <div class="sensor-grid">
-              <div class="sensor-item">
-                <div class="sensor-label">Current Draw</div>
-                <div class="sensor-value" id="detailCurrent">—</div>
-                <div class="sensor-unit">A</div>
-              </div>
-              <div class="sensor-item">
-                <div class="sensor-label">Voltage</div>
-                <div class="sensor-value" id="detailVoltage">—</div>
-                <div class="sensor-unit">V</div>
-              </div>
-              <div class="sensor-item">
-                <div class="sensor-label">Power</div>
-                <div class="sensor-value" id="detailEnergy">—</div>
-                <div class="sensor-unit">W</div>
-              </div>
-              <div class="sensor-item sensor-item-ldr">
-                <div class="sensor-label">Digital LDR</div>
-                <div class="sensor-value" id="detailAmbient">—</div>
-                <div class="sensor-unit" id="detailAmbientCode">0 = Daylight · 1 = Night</div>
+            <div class="kpi-card active">
+              <div class="kpi-icon">✅</div>
+              <div class="kpi-info">
+                <div class="label">Working</div>
+                <div class="value" id="kpiActive">—</div>
               </div>
             </div>
-
-            <table class="node-info-table">
-              <tr>
-                <td>Node ID</td>
-                <td id="detailNodeIdInfo">—</td>
-              </tr>
-              <tr>
-                <td>Pole No.</td>
-                <td id="detailPoleNo">—</td>
-              </tr>
-              <tr>
-                <td>Location</td>
-                <td id="detailLocationInfo">—</td>
-              </tr>
-              <tr>
-                <td>Coordinates</td>
-                <td id="detailCoords">—</td>
-              </tr>
-              <tr>
-                <td>Connection</td>
-                <td id="detailConnection"><span class="status-pill offline">OFFLINE</span></td>
-              </tr>
-              <tr>
-                <td>Light Status</td>
-                <td id="detailLightStatus">—</td>
-              </tr>
-              <tr>
-                <td>Last Update</td>
-                <td id="detailLastUpdate">—</td>
-              </tr>
-              <tr>
-                <td>Last Seen (Heartbeat)</td>
-                <td id="detailLastSeen">—</td>
-              </tr>
-            </table>
+            <div class="kpi-card fault">
+              <div class="kpi-icon">⚠️</div>
+              <div class="kpi-info">
+                <div class="label">Faulty</div>
+                <div class="value" id="kpiFaults">—</div>
+              </div>
+            </div>
+            <div class="kpi-card energy">
+              <div class="kpi-icon">📡</div>
+              <div class="kpi-info">
+                <div class="label">Offline</div>
+                <div class="value" id="kpiOffline">—</div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div class="node-detail-actions">
-            <button type="button" class="btn-locate" id="locateOnMapBtn">Locate on Map</button>
-            <button type="button" class="btn-resolve-fault" id="resolveFaultBtn" style="display:none;">Resolve Fault</button>
+        <!-- Visual wrapper groups the existing map and node panel without changing their IDs. -->
+        <section class="dashboard-monitoring-grid" aria-label="Streetlight monitoring">
+          <!-- Main area: map + side panel -->
+          <div class="main-area">
+            <div id="map"></div>
+
+            <!-- Side panel: node list + detail -->
+            <div class="side-panel" id="sidePanel">
+              <!-- Node list view -->
+              <div id="nodeListView">
+                <div class="side-panel-header">
+                  <h3>Streetlight Nodes</h3>
+                </div>
+                <div class="node-list" id="nodeList">
+                  <div class="empty-state"><strong>Loading...</strong></div>
+                </div>
+              </div>
+
+              <!-- Node detail view (shown when a node is selected) -->
+              <div id="nodeDetailView" class="node-detail">
+                <div class="node-detail-header">
+                  <div class="node-detail-header-content">
+                    <div class="node-detail-title-row">
+                      <h3 id="detailNodeId">—</h3>
+                      <p class="node-detail-location" id="detailLocation">—</p>
+                    </div>
+                  </div>
+                  <div class="node-detail-header-right">
+                    <span class="status-pill" id="detailStatus">—</span>
+                    <button type="button" class="close-detail" id="closeDetailBtn" aria-label="Close node details"><svg class="close-x-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                  </div>
+                </div>
+
+                <div class="node-detail-body">
+                  <!-- Stale telemetry freshness banner (shown only while node is ONLINE with last-known reading > 90s old) -->
+                  <div class="telemetry-stale-banner" id="detailTelemetryFreshness" style="display:none;" role="status" aria-live="polite">
+                    <span class="status-pill stale">STALE</span>
+                    <span class="telemetry-stale-text" id="detailTelemetryFreshnessText">Last Known Reading · Older than 90s</span>
+                  </div>
+
+                  <div class="sensor-grid" id="dashboardSensorGrid">
+                    <div class="sensor-item">
+                      <div class="sensor-label">Current Draw</div>
+                      <div class="sensor-value" id="detailCurrent">—</div>
+                      <div class="sensor-unit">A</div>
+                    </div>
+                    <div class="sensor-item">
+                      <div class="sensor-label">Voltage</div>
+                      <div class="sensor-value" id="detailVoltage">—</div>
+                      <div class="sensor-unit">V</div>
+                    </div>
+                    <div class="sensor-item">
+                      <div class="sensor-label">Power</div>
+                      <div class="sensor-value" id="detailEnergy">—</div>
+                      <div class="sensor-unit">W</div>
+                    </div>
+                    <div class="sensor-item sensor-item-ldr">
+                      <div class="sensor-label">Digital LDR</div>
+                      <div class="sensor-value" id="detailAmbient">—</div>
+                      <div class="sensor-unit" id="detailAmbientCode">0 = Daylight · 1 = Night</div>
+                    </div>
+                  </div>
+
+                  <!-- Isolated Node 1 (P-001) Cellular Engineering Preview (local ingress only; never writes Firebase) -->
+                  <section class="eng-detail-preview" id="engineeringPreviewPanel" style="display:none;"
+                    aria-label="Cellular Engineering Preview">
+                    <div class="eng-detail-header">
+                      <div class="eng-detail-title-row">
+                        <h4>Cellular Engineering Preview</h4>
+                        <span class="status-pill waiting" id="engPreviewConnBadge">WAITING</span>
+                      </div>
+                      <div class="eng-detail-badges">
+                        <span class="eng-badge eng-badge-uncalibrated" id="engPreviewCalBadge">UNCALIBRATED</span>
+                        <span class="eng-badge eng-badge-isolated">LOCAL PREVIEW, NOT FIREBASE</span>
+                      </div>
+                      <div class="eng-preview-conn-detail" id="engPreviewConnDetail">Waiting for local preview ingress…</div>
+                    </div>
+
+                    <div class="eng-detail-grid">
+                      <div class="eng-metric-card">
+                        <div class="eng-metric-label">Digital LDR</div>
+                        <div class="eng-metric-value" id="engPreviewLdr">—</div>
+                        <div class="eng-metric-sub" id="engPreviewLdrSub">0 = Daylight · 1 = Night</div>
+                      </div>
+                      <div class="eng-metric-card">
+                        <div class="eng-metric-label">Voltage <span class="eng-metric-tag">UNCALIBRATED</span></div>
+                        <div class="eng-metric-value" id="engPreviewVoltage">—</div>
+                        <div class="eng-metric-sub" id="engPreviewVoltageSub">GPIO34 raw ADC: —</div>
+                      </div>
+                      <div class="eng-metric-card">
+                        <div class="eng-metric-label">Current <span class="eng-metric-tag">UNCALIBRATED</span></div>
+                        <div class="eng-metric-value" id="engPreviewCurrent">—</div>
+                        <div class="eng-metric-sub" id="engPreviewCurrentSub">GPIO35 raw ADC: —</div>
+                      </div>
+                      <div class="eng-metric-card">
+                        <div class="eng-metric-label">Power <span class="eng-metric-tag">UNCALIBRATED</span></div>
+                        <div class="eng-metric-value" id="engPreviewPower">—</div>
+                        <div class="eng-metric-sub" id="engPreviewPowerSub">V_est × I_est (unverified)</div>
+                      </div>
+                    </div>
+
+                    <div class="eng-detail-meta">
+                      <div class="eng-meta-row"><span>Last Cellular UTC</span><span><span id="engPreviewLastUtc">—</span> <span
+                            id="engPreviewAge"></span></span></div>
+                      <div class="eng-meta-row"><span>Zero Ref</span><span id="engPreviewZeroMode">—</span></div>
+                      <div class="eng-meta-row"><span>Packets · Receipt</span><span><span id="engPreviewPackets">0</span> ·
+                          <code id="engPreviewReceipt">—</code></span></div>
+                    </div>
+                  </section>
+
+                  <table class="node-info-table">
+                    <tr>
+                      <td>Node ID</td>
+                      <td id="detailNodeIdInfo">—</td>
+                    </tr>
+                    <tr>
+                      <td>Pole No.</td>
+                      <td id="detailPoleNo">—</td>
+                    </tr>
+                    <tr>
+                      <td>Location</td>
+                      <td id="detailLocationInfo">—</td>
+                    </tr>
+                    <tr>
+                      <td>Coordinates</td>
+                      <td id="detailCoords">—</td>
+                    </tr>
+                    <tr>
+                      <td>Connection</td>
+                      <td id="detailConnection"><span class="status-pill offline">OFFLINE</span></td>
+                    </tr>
+                    <tr>
+                      <td>Light Status</td>
+                      <td id="detailLightStatus">—</td>
+                    </tr>
+                    <tr>
+                      <td>Last Update</td>
+                      <td id="detailLastUpdate">—</td>
+                    </tr>
+                    <tr>
+                      <td>Last Seen (Heartbeat)</td>
+                      <td id="detailLastSeen">—</td>
+                    </tr>
+                  </table>
+                </div>
+
+                <div class="node-detail-actions">
+                  <button type="button" class="btn-locate" id="locateOnMapBtn">Locate on Map</button>
+                  <button type="button" class="btn-resolve-fault" id="resolveFaultBtn" style="display:none;">Resolve Fault</button>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
       </div>
-    </div>
-    </section>
-
-    </div>
     </main>
 
   </div>
@@ -216,8 +270,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script>openProtectedPage("dashboard.html", ["js/profile.js","js/engineering-preview.js","js/dashboard.js"]);</script>
 </body>
 
 </html>

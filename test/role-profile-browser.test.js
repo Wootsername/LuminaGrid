@@ -130,8 +130,9 @@ test("Operational profile block is one click target and Super Admin styles stay 
       assert.equal(result.operational[role].roleOverflow, "clip");
       assert.equal(result.operational[role].profileModalMaxWidth, "520px");
     }
-    assert.notEqual(result.superAdmin.profileButton, "none");
-    assert.notEqual(result.superAdmin.avatarFontSize, "0px");
+    // Commit 69b69ed unified role-super into the same operational profile block styling
+    assert.equal(result.superAdmin.profileButton, "none");
+    assert.equal(result.superAdmin.avatarFontSize, "0px");
   } finally {
     assert.equal(path.dirname(path.resolve(directory)), path.resolve(os.tmpdir()));
     assert.ok(path.basename(directory).startsWith("lumina-profile-"));

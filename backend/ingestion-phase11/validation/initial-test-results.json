@@ -1,0 +1,104 @@
+{
+  "scope": "Phase11 candidate Windows validation",
+  "suites": [
+    {
+      "suite": "phase10_receipt",
+      "exit_code": 0,
+      "tests": 63,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual localhost TLS1.2/TLS1.3, synthetic HMAC, read-only SQLite, child process, lock and shutdown"
+    },
+    {
+      "suite": "phase9_readiness",
+      "exit_code": 0,
+      "tests": 36,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Unchanged Phase9 security and token-model tests"
+    },
+    {
+      "suite": "phase7_protocol",
+      "exit_code": 0,
+      "tests": 59,
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Original protocol, disk model, failure and worker-contract tests"
+    },
+    {
+      "suite": "phase7_https",
+      "exit_code": 0,
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual original localhost HTTPS with new temporary certificate"
+    },
+    {
+      "suite": "phase8_policy",
+      "exit_code": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Original policy and concurrency"
+    },
+    {
+      "suite": "phase7_emulator",
+      "exit_code": 0,
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual local RTDB Rules/REST + process-kill recovery"
+    },
+    {
+      "suite": "phase8_emulator",
+      "exit_code": 0,
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual local RTDB Rules/REST + real HTTPS/native receipt integration"
+    },
+    {
+      "suite": "phase8_native",
+      "exit_code": 0,
+      "tests": 47,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Existing native C++ signing/parser/journal/mocked transport binary; no ESP32 hardware"
+    },
+    {
+      "suite": "phase11_durability",
+      "exit_code": 1,
+      "tests": 6,
+      "passed": 4,
+      "failed": 2,
+      "skipped": 0,
+      "scope": "Disposable SQLite WAL, crash, backup, rollback seal and failure tests"
+    }
+  ],
+  "runtime": {
+    "node": "24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "sqlite": "3.54.1",
+    "sqliteSourceId": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+    "databaseSync": true,
+    "authorizer": true,
+    "backup": true
+  },
+  "passed": 265,
+  "failed": 2,
+  "skipped": 0,
+  "all_passed": false,
+  "cloud_tests": "NOT VERIFIED",
+  "hardware_tests": "NOT PERFORMED",
+  "live_database_operations": 0,
+  "prior_source_or_validation_outputs_modified": "Checked separately by preservation verifier"
+}

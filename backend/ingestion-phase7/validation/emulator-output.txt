@@ -1,0 +1,52 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-luminagrid-phase7", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: node --test test/emulator.test.cjs
+(node:332404) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+âœ” real REST/Rules pipeline commits Node1 only to sid1 and Node3 only to sid3 (814.1484ms)
+âœ” real pipeline rejects Node1->3 and Node3->1 without any records (138.4438ms)
+[2026-11-18T08:19:23.415Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+[2026-11-18T08:19:23.484Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/last_seen failed: permission_denied 
+[2026-11-18T08:19:23.527Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/last_seen failed: permission_denied 
+âœ” real ordinary client has no unauthenticated or per-device database write grant (236.0028ms)
+[2026-11-18T08:19:23.669Z]  @firebase/database: FIREBASE WARNING: set at /user/admin/role failed: permission_denied 
+[2026-11-18T08:19:23.672Z]  @firebase/database: FIREBASE WARNING: set at /authz/admin failed: permission_denied 
+[2026-11-18T08:19:23.675Z]  @firebase/database: FIREBASE WARNING: set at /maintenance_record/m1 failed: permission_denied 
+[2026-11-18T08:19:23.677Z]  @firebase/database: FIREBASE WARNING: set at /fault_report/f1 failed: permission_denied 
+[2026-11-18T08:19:23.678Z]  @firebase/database: FIREBASE WARNING: set at /energy_monthly/2026-11 failed: permission_denied 
+[2026-11-18T08:19:23.681Z]  @firebase/database: FIREBASE WARNING: set at /backend_state/fault failed: permission_denied 
+[2026-11-18T08:19:23.683Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/status failed: permission_denied 
+[2026-11-18T08:19:23.685Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/3/latitude failed: permission_denied 
+âœ” restricted service cannot access protected records or metadata (160.0685ms)
+[2026-11-18T08:19:23.797Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+[2026-11-18T08:19:23.842Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+[2026-11-18T08:19:23.890Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+âœ” service UID/claims/environment must all match (378.5681ms)
+[2026-11-18T08:19:24.193Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+[2026-11-18T08:19:24.195Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_1_abcd failed: permission_denied 
+[2026-11-18T08:19:24.198Z]  @firebase/database: FIREBASE WARNING: set at /sensor_reading/1/r_2_abcd failed: permission_denied 
+âœ” actual Rules prohibit overwrite, delete and non-eight-field telemetry (132.7198ms)
+âœ” real create-only ETag conflicts preserve an existing foreign value (183.5656ms)
+âœ” real conditional races and concurrent requests cannot overwrite or double append (147.496ms)
+âœ” out-of-order and duplicate delivery never regress/renew real heartbeat (178.6786ms)
+âœ” lost remote PUT acknowledgement is ambiguous until safe verified retry (187.4364ms)
+âœ” revoked accepted request cannot later dispatch to real database (139.9201ms)
+âœ” actual process crash with real emulator at after_reading recovers (283.795ms)
+âœ” actual process crash with real emulator at after_heartbeat recovers (300.4752ms)
+âœ” actual process crash with real emulator at before_complete_commit recovers (296.3083ms)
+âœ” opaque admin/database secrets are rejected before any emulator fetch (137.4885ms)
+â„¹ tests 15
+â„¹ suites 0
+â„¹ pass 15
+â„¹ fail 0
+â„¹ cancelled 0
+â„¹ skipped 0
+â„¹ todo 0
+â„¹ duration_ms 4018.7411
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+!  Database Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

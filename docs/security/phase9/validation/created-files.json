@@ -1,0 +1,181 @@
+{
+  "files": [
+    {
+      "path": "docs/security/phase9/CHANGED_FILES.md",
+      "sha256": null
+    },
+    {
+      "path": "docs/security/phase9/FIREBASE_RULES_COMPARISON.md",
+      "sha256": "8e19f0a6a86ef271f50f6a157752fbde3b2e881e3186bd0f3ea810729ca6f7c3"
+    },
+    {
+      "path": "docs/security/phase9/FIRST_STAGING_WRITE_BLOCKERS.md",
+      "sha256": "02c4467b90ad9a3e1372335a6fef04b46b88cc256f06a0f95f6cba73aadbaf4e"
+    },
+    {
+      "path": "docs/security/phase9/HOSTING_AND_DURABILITY_DECISION.md",
+      "sha256": "414726e2e9ae984cc8a442f31a49466b650574c03ba4ea7034a2a7e420e52f95"
+    },
+    {
+      "path": "docs/security/phase9/NODE1_TEST_CREDENTIAL_PROVISIONING_RUNBOOK.md",
+      "sha256": "e601815a541581f7cb2a7e8602a2c443461c3c6bc7a533a90d1fdf540dd68397"
+    },
+    {
+      "path": "docs/security/phase9/NON_WRITING_HARDWARE_TEST_CHECKLIST.md",
+      "sha256": "cd2b750bd0004c17ffe9979ed853aec8c26066751700555295d958d451f16428"
+    },
+    {
+      "path": "docs/security/phase9/PHASE9_STAGING_READINESS_REPORT.md",
+      "sha256": "39c99d54e97608913a25d945e441936e30e5effe6dbc315ff13a4c55aac0bcc2"
+    },
+    {
+      "path": "docs/security/phase9/README.md",
+      "sha256": "684e859803f3c4bcbd675dd3d52506b0c434dd156f1ff5d87fa74f81f09b6422"
+    },
+    {
+      "path": "docs/security/phase9/STAGING_CLOUD_INVENTORY.md",
+      "sha256": "61cea799ebd09351d8277f84be9fcf8bfe40e18edb91cd3f650d0f91f7f3af09"
+    },
+    {
+      "path": "docs/security/phase9/STAGING_TLS_ENDPOINT_PROFILE.md",
+      "sha256": "7e48ee20ad5960a376d8a2f08c679ca25b38231dfe66561d64a70cac7cb4e58e"
+    },
+    {
+      "path": "docs/security/phase9/templates/staging-profile.json",
+      "sha256": "f15db3ae4267b9c2090f8d7486fdbff24f27602587d29508231d10b92b03d7cf"
+    },
+    {
+      "path": "docs/security/phase9/TOKEN_ISSUER_AND_REFRESH_DESIGN.md",
+      "sha256": "24c6166a60fc18b73e574128f426a811b6a15782fca8334efca02c4835b2ebce"
+    },
+    {
+      "path": "docs/security/phase9/validation/cloud-inventory.json",
+      "sha256": "9df654e0549ab7e6deee67e5ee707fafc865ab2552c48b8fd68e4229e4b157fb"
+    },
+    {
+      "path": "docs/security/phase9/validation/created-files.json",
+      "sha256": null
+    },
+    {
+      "path": "docs/security/phase9/validation/database-debug.log",
+      "sha256": "38e205e74839d7c61ae2d95f89504bc70eed756bb4c505f7a3c514003e2ff917"
+    },
+    {
+      "path": "docs/security/phase9/validation/initial-wrapper-error.json",
+      "sha256": "1256ff339f3a699fd67a265de05081565f7baa3c1ad8a008b6d3f0f7a0946051"
+    },
+    {
+      "path": "docs/security/phase9/validation/inventory.py",
+      "sha256": "7543514a02fe1419f98f85b2af101faa8c61561a2a819b109780620bd984a969"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase7-candidate.rules.json",
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase7.emulator.json",
+      "sha256": "cfcba1bfb00ed64bed487cbccc07ca825f635ff261628ce7c23382238c712abd"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase7_emulator-output.txt",
+      "sha256": "683ecd9db25cf051e28bbdf12b8655532abf369327f3c9e361bba74100d2d7b6"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase7_https-output.txt",
+      "sha256": "2249e3ad8450143b588c42bff1acd0a84aff0958135c51f396bcf4931a39bf84"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase7_protocol-output.txt",
+      "sha256": "bd59b9c62864a1b49dc57cf20a0a3374743c275d8eeb0a350c5db2e1eabafa25"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase8-candidate.rules.json",
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase8.emulator.json",
+      "sha256": "37cb1935909e1e1b8fe35201bf20edbef9aa00ea9eb4e60c804a990cc7a5ff4d"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase8_emulator-output.txt",
+      "sha256": "f9fbb871da3f16ec3754f3ec57df27bb0acfdcdf353ac3dbff1704c39e6198b9"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase8_native-output.txt",
+      "sha256": "747d79ea4648f8d4f26521d36744de026b0123520c60e2500b676131f7db4004"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase8_policy-output.txt",
+      "sha256": "9c5de21a99f0c4d5753d90bcc493963c48237be9ebdd8748597cd6d71d83867f"
+    },
+    {
+      "path": "docs/security/phase9/validation/phase9_readiness-output.txt",
+      "sha256": "e15665b4546be6267ef9bd22235aaa9d09a48c0d56251a7d39854e456195378a"
+    },
+    {
+      "path": "docs/security/phase9/validation/preload.cjs",
+      "sha256": "02be57d2406fbb1a359409fcde31e0d7c7065a3fa7e40b808e718696b6204c1b"
+    },
+    {
+      "path": "docs/security/phase9/validation/prepare_tls.py",
+      "sha256": "0e173f7d9981ca87a770be4ddbd2e73d5d545c0a2acf0f4eca54da606b1db008"
+    },
+    {
+      "path": "docs/security/phase9/validation/preservation-baseline.json",
+      "sha256": "13dbe83328c6f6e1dc142b1f85951d4988a65300bb78e7bf1332a0ecef381f90"
+    },
+    {
+      "path": "docs/security/phase9/validation/preservation-report.json",
+      "sha256": "f27992b8fdae6424de7f8fa8425860e78633a5dba4b9a3572ddd453d5050e151"
+    },
+    {
+      "path": "docs/security/phase9/validation/read-only-receipts.cjs",
+      "sha256": "b49965d9df8a8378f10f859f9a29a47142e2f799eb2f1b8083a874e55cc33d58"
+    },
+    {
+      "path": "docs/security/phase9/validation/readiness.cjs",
+      "sha256": "101258c8b78a741957ba9205688583746d9f407fdd602d8abd0522be75020e00"
+    },
+    {
+      "path": "docs/security/phase9/validation/readiness.test.cjs",
+      "sha256": "ced51cb18a4fb5c80543be83f17776f24003f13ecf75fffeac475c2a56885a6d"
+    },
+    {
+      "path": "docs/security/phase9/validation/rules-comparison.json",
+      "sha256": "432bb0c8949d70ef788ee7a4426978771381cda8bb51a51ab2d83e3025aaabdf"
+    },
+    {
+      "path": "docs/security/phase9/validation/rules_audit.py",
+      "sha256": "3aa2a4d81ae3c4bfda2a35614b95b2511781ab4834915b8fd29361aeeed8e59f"
+    },
+    {
+      "path": "docs/security/phase9/validation/run_validation.py",
+      "sha256": "63d51e3b1352317272a43b669cba8e192f04dfb913d4576bb1f309158134322b"
+    },
+    {
+      "path": "docs/security/phase9/validation/source-review-index.json",
+      "sha256": "691e6f71ef1246c691096cc38e9b6f885f1a5df4b60893aafa85aeec9ba17a89"
+    },
+    {
+      "path": "docs/security/phase9/validation/test-results.json",
+      "sha256": "40eca32d4dcf16a75f4a88d4b97f19d0401d02098a34a989c3de774fb237569f"
+    },
+    {
+      "path": "docs/security/phase9/validation/tls-fixtures.json",
+      "sha256": "cdcfbe2e0e5a9217fa730d98a979a5cea8734378af8f092635a00de88eb6b5a8"
+    },
+    {
+      "path": "docs/security/phase9/validation/token-lease-model.cjs",
+      "sha256": "77048dcaecef77a0f44e2ea9841ea6bd1de6e120cbf18ebaeb57b410078448f7"
+    },
+    {
+      "path": "docs/security/phase9/validation/update_readiness.py",
+      "sha256": "225c03e202bd9042e2b17e2246a6d85c23dac5e0a5b2374462aa62f25b8ddbe7"
+    },
+    {
+      "path": "docs/security/phase9/validation/verify_preservation.py",
+      "sha256": "02eb65d17f4e915f92f91dd79bc3109ba2afe0f3a692643c973aee4f8f352c11"
+    }
+  ],
+  "notes": "All new files confined to docs/security/phase9; generated manifest self-hashes null; sanitized emulator debug logs included."
+}

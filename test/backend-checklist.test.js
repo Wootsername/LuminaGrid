@@ -6,24 +6,31 @@ const vm = require("node:vm");
 
 const readJs = (name) => fs.readFileSync(path.join(__dirname, "../js", name + ".js"), "utf8");
 const readHtml = (name) => fs.readFileSync(path.join(__dirname, "..", name + ".html"), "utf8");
+const readRoot = (name) => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 
-test("1. Super Admin portal has no hard-coded client passphrase", () => {
+test("1. Super Admin portal and docs have no hard-coded client passphrase gate", () => {
   const js = readJs("super-admin");
   const html = readHtml("super-admin");
-  assert.doesNotMatch(js, /SUPER_ADMIN_PASSPHRASE|LuminaGridSuper2026|passphraseForm/i);
-  assert.doesNotMatch(html, /id="passphraseForm"|id="superPassphrase"/i);
+  const readme = readRoot("README.md");
+  assert.doesNotMatch(js, /SUPER_ADMIN_PASSPHRASE|passphraseForm|superPassphrase/i);
+  assert.doesNotMatch(html, /id="passphraseForm"|id="superPassphrase"|Developer Passphrase/i);
+  assert.doesNotMatch(readme, /SUPER_ADMIN_PASSPHRASE|Enter the developer passphrase/i);
+  assert.match(js, /resolveSessionProfile/);
+  assert.match(js, /profile\.role\s*!==\s*"super"/);
 });
 
-test("2. _enforceFirebaseSession reconciles tampered sessionStorage role with authoritative profile", async () => {
+test("2. _enforceFirebaseSession reconciles tampered role and rejects deactivated authz", async () => {
   const storage = new Map([
     ["luminagrid_role", "super"],
     ["luminagrid_user_id", "u002"]
   ]);
   const windowObj = { location: { href: "" } };
   let authCallback = null;
+  let signedOut = 0;
+  let authzState = { user_id: "u002", role: "electrician", status: "Active" };
   const auth = {
     onAuthStateChanged: (cb) => { authCallback = cb; },
-    signOut: async () => {}
+    signOut: async () => { signedOut++; }
   };
   const context = vm.createContext({
     auth,
@@ -35,7 +42,7 @@ test("2. _enforceFirebaseSession reconciles tampered sessionStorage role with au
       clear: () => storage.clear()
     },
     DataService: {
-      getAuthz: async () => ({ user_id: "u002", role: "electrician", status: "Active" }),
+      getAuthz: async () => authzState,
       getUserById: async () => ({ user_id: "u002", role: "electrician", status: "Active" })
     },
     alert: () => {},
@@ -49,10 +56,55 @@ test("2. _enforceFirebaseSession reconciles tampered sessionStorage role with au
   await authCallback({ uid: "fb-uid-2", email: "elec@luminagrid.example" });
   assert.equal(storage.get("luminagrid_role"), "electrician");
   assert.equal(windowObj.location.href, "dashboard.html");
+
+  // Deactivated authz must reject even if /user profile still reads Active
+  authzState = { user_id: "u002", role: "electrician", status: "Deactivated" };
+  await authCallback({ uid: "fb-uid-2", email: "elec@luminagrid.example" });
+  assert.equal(signedOut, 1);
+  assert.equal(windowObj.location.href, "index.html");
+  assert.equal(storage.size, 0);
 });
 
-test("3. Node editor preserves worker-owned operational status", async () => {
-  const saved = [];
+test("3. Node editor uses partial metadata update, preserves concurrent worker updates, and validates inputs", async () => {
+  const dbStore = {
+    streetlight: {
+      "1": {
+        streetlight_id: 1, node_id: "LG-01", pole_number: "P-001",
+        location: "Main St", barangay: "Guadalupe", latitude: 10.31, longitude: 123.89,
+        status: "Active", last_seen: "2026-12-02T01:00:00.000Z"
+      },
+      "2": {
+        streetlight_id: 2, node_id: "LG-02", pole_number: "P-002",
+        location: "Other St", latitude: 10.32, longitude: 123.90,
+        status: "Active", last_seen: "2026-12-02T01:00:00.000Z"
+      }
+    },
+    fault_report: {}, system_config: {}, notification: {}
+  };
+  const writeOps = [];
+  const db = {
+    ref(p) {
+      const parts = p.split("/").filter(Boolean);
+      const getVal = () => parts.reduce((acc, k) => acc?.[k], dbStore) ?? null;
+      return {
+        async once() {
+          const v = getVal();
+          return { val: () => (v ? JSON.parse(JSON.stringify(v)) : null), exists: () => v !== null };
+        },
+        async set(val) {
+          writeOps.push({ op: "set", path: p });
+          let cur = dbStore;
+          for (let i = 0; i < parts.length - 1; i++) cur = (cur[parts[i]] ||= {});
+          cur[parts[parts.length - 1]] = JSON.parse(JSON.stringify(val));
+        },
+        async update(patch) {
+          writeOps.push({ op: "update", path: p, keys: Object.keys(patch) });
+          Object.assign(getVal(), JSON.parse(JSON.stringify(patch)));
+        }
+      };
+    }
+  };
+
   const elements = {};
   const makeEl = (id) => (elements[id] ||= {
     id, value: "", textContent: "", innerHTML: "", hidden: false, disabled: false,
@@ -62,13 +114,14 @@ test("3. Node editor preserves worker-owned operational status", async () => {
     reset() {}
   });
   const context = vm.createContext({
-    window: {},
+    db, console, window: {}, setTimeout: () => {},
+    sessionStorage: { getItem: (k) => (k === "luminagrid_role" ? "admin" : "u001") },
     document: {
       getElementById: makeEl,
+      querySelector: () => null,
       createElement: () => ({ className: "", setAttribute() {}, textContent: "", remove() {} }),
       body: { appendChild() {} }
     },
-    setTimeout: () => {},
     requireRole: () => "admin",
     paintUserChip: () => {},
     wireLogout: () => {},
@@ -76,110 +129,125 @@ test("3. Node editor preserves worker-owned operational status", async () => {
     escapeHtml: (s) => String(s ?? ""),
     htmlStringArgument: (s) => JSON.stringify(String(s)),
     streetlightCoordinates: () => [10.31, 123.89],
-    NodeRegistration: { parseHeartbeatTimeout: () => 10 },
-    DataService: {
-      getStreetlights: async () => [{ streetlight_id: "1", node_id: "LG-01", pole_number: "P-001", location: "Main St", latitude: 10.31, longitude: 123.89, status: "Faulty" }],
-      getStreetlight: async () => ({ streetlight_id: "1", node_id: "LG-01", pole_number: "P-001", location: "Main St", barangay: "Guadalupe", latitude: 10.31, longitude: 123.89, status: "Faulty" }),
-      upsertStreetlight: async (rec) => { saved.push(rec); return rec; }
-    },
-    console
+    NodeRegistration: { parseHeartbeatTimeout: () => 10 }
   });
 
+  vm.runInContext(readJs("telemetry-time"), context);
+  vm.runInContext(readJs("data-service") + "\nglobalThis.DataService = DataService;", context);
   vm.runInContext(readJs("node-management"), context);
+
+  // Open editor while node is Active @ 01:00Z
   await context.window.editNode("1");
-  // Simulate a tampered DOM select trying to force "Active"
+  // Simulate concurrent worker update while modal is open
+  dbStore.streetlight["1"].status = "Faulty";
+  dbStore.streetlight["1"].last_seen = "2026-12-02T01:05:00.000Z";
+  dbStore.streetlight["1"].worker_marker = "preserve-me";
+
+  // Also simulate tampered DOM status select
   elements.editStatus.value = "Active";
   elements.editLocation.value = "Updated St";
   await elements.editNodeForm.listeners.submit({ preventDefault() {} });
 
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0].status, "Faulty");
-  assert.equal(saved[0].location, "Updated St");
+  assert.equal(writeOps.length, 1);
+  assert.equal(writeOps[0].op, "update");
+  assert.equal(writeOps[0].path, "streetlight/1");
+  assert.ok(!writeOps[0].keys.includes("status"));
+  assert.ok(!writeOps[0].keys.includes("last_seen"));
+  assert.equal(dbStore.streetlight["1"].status, "Faulty");
+  assert.equal(dbStore.streetlight["1"].last_seen, "2026-12-02T01:05:00.000Z");
+  assert.equal(dbStore.streetlight["1"].worker_marker, "preserve-me");
+  assert.equal(dbStore.streetlight["1"].location, "Updated St");
+
+  // Reject duplicate node_id and invalid latitude with zero writes
+  await context.window.editNode("1");
+  elements.editNodeId.value = "LG-02";
+  await elements.editNodeForm.listeners.submit({ preventDefault() {} });
+  assert.equal(writeOps.length, 1);
+  assert.match(elements.editNodeError.textContent, /already assigned/i);
+
+  elements.editNodeId.value = "LG-01";
+  elements.editLatitude.value = "999";
+  await elements.editNodeForm.listeners.submit({ preventDefault() {} });
+  assert.equal(writeOps.length, 1);
+  assert.match(elements.editNodeError.textContent, /Latitude/i);
 });
 
-test("4. Energy report timeframe filtering reconciles with Firebase aggregates and builds valid PDF/DOCX", async () => {
-  const todayManila = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
-  const monthKey = todayManila.slice(0, 7);
-  const yearKey = todayManila.slice(0, 4);
-
-  const elements = {};
-  const makeEl = (id) => (elements[id] ||= {
-    id, value: "", textContent: "", innerHTML: "", hidden: false,
-    classList: { add() {}, remove() {}, toggle() {} },
-    listeners: {},
-    addEventListener(ev, fn) { this.listeners[ev] = fn; },
-    querySelectorAll: () => []
+test("4. Energy reports read real worker total_kwh schema, support historical filters, avoid double-counting, and export valid CSV/PDF/DOCX", () => {
+  const ctx = vm.createContext({
+    window: {}, TextEncoder, Uint8Array, Uint32Array, DataView, console
   });
-  const context = vm.createContext({
-    window: {},
-    document: {
-      getElementById: (id) => {
-        if (id === "energyChart") return { getContext: () => ({}) };
-        return makeEl(id);
+  vm.runInContext(readJs("report-exporter"), ctx);
+  const exporter = ctx.window.LuminaGridReportExporter;
+  assert.ok(exporter);
+
+  const monthly = {
+    "2026-11": {
+      month: "2026-11",
+      total_kwh: 5.0,
+      cost: 68.0,
+      nodes: { "1": { streetlight_id: 1, total_kwh: 5.0, cost: 68.0 } },
+      today: { "2026-11-30": 1.5 }
+    },
+    "2026-12": {
+      month: "2026-12",
+      total_kwh: 12.5,
+      cost: 170.0,
+      nodes: {
+        "1": { streetlight_id: 1, total_kwh: 7.5, cost: 102.0 },
+        "2": { streetlight_id: 2, total_kwh: 5.0, cost: 68.0 }
       },
-      querySelectorAll: () => [],
-      addEventListener: () => {}
-    },
-    Chart: function () { return { data: { labels: [], datasets: [{ data: [] }] }, update() {} }; },
-    requireRole: () => "finance",
-    paintUserChip: () => {},
-    wireLogout: () => {},
-    gateNavByRole: () => {},
-    formatDateTime: (s) => String(s || "—"),
-    escapeHtml: (s) => String(s ?? ""),
-    matchesDateFilter: () => true,
-    wireDateFilterControls: () => {},
-    DataService: {
-      getFaultReports: async () => [],
-      getMonthlyEnergy: async () => ({
-        [monthKey]: {
-          month: monthKey,
-          total_kwh: 12.5,
-          cost: 170.0,
-          nodes: { 1: 7.5, 2: 5.0 },
-          today: { [todayManila]: 1.25 }
-        }
-      }),
-      getSystemConfig: async () => ({ energy_rate_per_kwh: 13.6 }),
-      getStreetlights: async () => [
-        { streetlight_id: "1", node_id: "LG-01", pole_number: "P-001", location: "South" },
-        { streetlight_id: "2", node_id: "LG-02", pole_number: "P-002", location: "North" }
-      ],
-      getManilaMonthKey: () => monthKey,
-      getLatestReading: async () => null
-    },
-    Blob, TextEncoder, Uint8Array, Uint32Array, DataView, console
+      today: { "2026-12-02": 1.25 }
+    }
+  };
+  const streetlights = [
+    { streetlight_id: "1", node_id: "LG-01", pole_number: "P-001", location: "South" },
+    { streetlight_id: "2", node_id: "LG-02", pole_number: "P-002", location: "North" }
+  ];
+
+  // Historical November-only monthly report
+  const histMonthly = exporter.buildAuthorizedEnergyReport({
+    role: "finance", reportType: "energy_summary", timeframe: "monthly",
+    startDate: "2026-11-01", endDate: "2026-11-30", monthly, streetlights, ratePerKwh: 13.6
   });
+  assert.equal(histMonthly.rows.length, 1);
+  assert.equal(histMonthly.rows[0].period, "2026-11");
+  assert.equal(histMonthly.totals.totalKwh, 5.0);
 
-  vm.runInContext(readJs("energy-analytics"), context);
-  await vm.runInContext("loadReportData()", context);
+  // Per-node breakdown reads real worker object total_kwh (never 0.000)
+  const nodeDec = exporter.buildAuthorizedEnergyReport({
+    role: "finance", reportType: "node_breakdown", timeframe: "monthly",
+    startDate: "2026-12-01", endDate: "2026-12-31", monthly, streetlights, ratePerKwh: 13.6
+  });
+  assert.equal(nodeDec.rows.length, 2);
+  assert.equal(nodeDec.rows[0].energy_kwh, "7.5000");
+  assert.equal(nodeDec.rows[1].energy_kwh, "5.0000");
+  assert.equal(nodeDec.totals.totalKwh, 12.5);
 
-  const dailyEnergy = vm.runInContext('filterReportRows("energy", "daily", "", "")', context);
-  assert.equal(dailyEnergy.length, 1);
-  assert.match(dailyEnergy[0].metric, /^1\.250 kWh/);
+  // Yearly summary sums both months without double counting
+  const yearly = exporter.buildAuthorizedEnergyReport({
+    role: "finance", reportType: "energy_summary", timeframe: "yearly",
+    monthly, streetlights, ratePerKwh: 13.6
+  });
+  assert.equal(yearly.rows.length, 1);
+  assert.equal(yearly.rows[0].period, "2026");
+  assert.equal(yearly.totals.totalKwh, 17.5);
 
-  const monthlyEnergy = vm.runInContext('filterReportRows("energy", "monthly", "", "")', context);
-  assert.equal(monthlyEnergy.length, 3); // 1 monthly aggregate + 2 node rows
-  assert.match(monthlyEnergy[0].metric, /^12\.50 kWh/);
+  // Valid CSV, PDF 1.4, and DOCX ZIP binaries
+  const csvText = Buffer.from(exporter.generateCsvBytes(nodeDec)).toString("utf8");
+  assert.match(csvText, /LG-01/);
+  assert.match(csvText, /7\.5000/);
+  assert.match(csvText, /TOTAL/);
 
-  const yearlyEnergy = vm.runInContext('filterReportRows("energy", "yearly", "", "")', context);
-  assert.equal(yearlyEnergy.length, 1);
-  assert.equal(yearlyEnergy[0].periodKey, yearKey);
-  assert.match(yearlyEnergy[0].metric, /^12\.50 kWh/);
-
-  // Verify valid PDF binary with PHP currency (not stripped ₱) and line wrapping
-  const pdfBlob = vm.runInContext('buildValidPdfBlob("LuminaGrid Report", "Test", [{ dateLabel: "2026-12-02", categoryLabel: "Energy", ref: "LG-01 (P-001)", details: "Very long description " + "x".repeat(90), metric: "12.50 kWh (₱ 170.00)" }])', context);
-  const pdfText = await pdfBlob.text();
+  const pdfBytes = Buffer.from(exporter.generatePdfBytes(nodeDec));
+  const pdfText = pdfBytes.toString("latin1");
   assert.match(pdfText, /^%PDF-1\.4/);
-  assert.match(pdfText, /PHP 170\.00/);
-  assert.match(pdfText, /%%EOF$/);
+  assert.match(pdfText, /170\.00/);
+  assert.match(pdfText, /%%EOF\s*$/);
 
-  // Verify valid DOCX ZIP binary (PK header + word/document.xml)
-  const docxBlob = context.buildValidDocxBlob("LuminaGrid Report", "Test", monthlyEnergy);
-  const docxBuf = Buffer.from(await docxBlob.arrayBuffer());
-  assert.equal(docxBuf[0], 0x50); // 'P'
-  assert.equal(docxBuf[1], 0x4B); // 'K'
-  assert.ok(docxBuf.includes(Buffer.from("word/document.xml")));
+  const docxBytes = Buffer.from(exporter.generateDocxBytes(nodeDec));
+  assert.equal(docxBytes[0], 0x50);
+  assert.equal(docxBytes[1], 0x4B);
+  assert.ok(docxBytes.includes(Buffer.from("word/document.xml")));
 });
 
 test("5. Cross-user notification isolation and mark-all-as-read scoping", async () => {

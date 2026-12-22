@@ -1,0 +1,27 @@
+{
+  "new_files_including_manifest": 17,
+  "documents": 7,
+  "local_document_links_verified": 36,
+  "prior_files_preserved": 1576,
+  "focused_offline_checks": 6,
+  "status": "BLOCKED for hosted or physical test",
+  "sha256": {
+    "backend/ingestion-phase16/validation/check_local.ps1": "0afb984ca485a9c283985a3d6c0682306affcfabb28cdfb1522c653c63ba5cc7",
+    "backend/ingestion-phase16/validation/config_preflight.cjs": "171fbddff86a3bda6e3a8f3609f0cc5f8d1522d07083f5414e4a8cc889720ac3",
+    "backend/ingestion-phase16/validation/host-inspection.json": "e6d36fdad21730b661ca8bbc6044ead1eb711d4c666bbd577625309975244193",
+    "backend/ingestion-phase16/validation/inspect_host.ps1": "12da6690e892e078a25e214f0b43db9058e39362687b7791a39b354ab5dce55c",
+    "backend/ingestion-phase16/validation/inspect_wsl.py": "4cd2411c46b0e2a5765455f310b6f3044d4ebf218775dfdbdc78ef9013a7de65",
+    "backend/ingestion-phase16/validation/local-checks.json": "141d6a39d85ff9bc175888fc0d5424e0b25d8013fec79a7802ee61d8f10a7be3",
+    "backend/ingestion-phase16/validation/preservation-baseline.json": "fcdf8a41f6986cad189f353621fa30d97a428254a877dd5efdca0f8b41d1f5ef",
+    "backend/ingestion-phase16/validation/preservation-report.json": "2134134b876046e17f411b4ed16151d5695c2ac658668ccb8f45215ac44bbb1a",
+    "backend/ingestion-phase16/validation/preservation.py": "3e52ad076b05714e5cd0db53156df8eb9553b7f54dd09dbeb1bae7ecb093f6f0",
+    "docs/security/phase16/EXISTING_LAPTOP_STORAGE_AND_CUSTODY_AUDIT.md": "070d41d322d41d3409d2b2da90f4a4168e8cfd5f01af9cc0c5102dae7d46cb6e",
+    "docs/security/phase16/FREE_TAILSCALE_ACCOUNT_SETUP.md": "540178aa6a5247dcdee4c37f79d8a5ba5f9b262f180aee08cc18de7f6effee72",
+    "docs/security/phase16/NODE1_FIRST_PHYSICAL_TEST_PREREQUISITES.md": "3a83a89ca20c56aca27e7539d43b707feb6532ab1893f62b4721d515c47c8c75",
+    "docs/security/phase16/OWNER_MANUAL_ACTIONS.md": "c0f3d91d4ae2a53934e75f04cd5f902459fe59ffddb6c6013070943f08666817",
+    "docs/security/phase16/PHASE16_READINESS_REPORT.md": "48014ece3a239b526be64ba5ecbbf186a30c3e63c892a680b8b305fcf4a2f353",
+    "docs/security/phase16/REAL_CERTIFICATE_AND_RAW_FUNNEL_CHECKLIST.md": "526790e7c13d91b0df85bae6edb17f6371a05086d0d9eab7e9d38dfef88470fd",
+    "docs/security/phase16/ZERO_COST_BLOCKERS_AND_FALLBACKS.md": "7efc6e8aa5cde1737ba403ce9c0cc70bf94f23236e39f396b77452cc50d9fe48"
+  },
+  "manifest_unhashed": "backend/ingestion-phase16/validation/created-files.json"
+}

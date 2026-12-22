@@ -1,0 +1,247 @@
+{
+  "scope": "New Phase10 files only; no original replacement",
+  "file_count": 48,
+  "self_hash_policy": "created-files.json self-hash/size intentionally null; all other entries are final bytes",
+  "files": [
+    {
+      "path": "backend/ingestion-phase10/.gitignore",
+      "bytes": 37,
+      "sha256": "ea36b69a4d7292ada52b14d8c0955519e2f2af770b131f9c4645edb41a3a4ee6"
+    },
+    {
+      "path": "backend/ingestion-phase10/README.md",
+      "bytes": 3161,
+      "sha256": "a53a571c229537ce71692eecc05d8b45713de0e514eeec1d2f583aab3bbcbcb6"
+    },
+    {
+      "path": "backend/ingestion-phase10/config/staging.disabled.json",
+      "bytes": 713,
+      "sha256": "03cb2e4645d04156de05bde923be7681231b0fe701fc0b9654abdfbac712acc7"
+    },
+    {
+      "path": "backend/ingestion-phase10/deployment/README.md",
+      "bytes": 2005,
+      "sha256": "f756e243c0fa8ef9783865fb7efb66951899eee0904a876702e15266ff742819"
+    },
+    {
+      "path": "backend/ingestion-phase10/deployment/luminagrid-receipt.service.disabled",
+      "bytes": 1687,
+      "sha256": "2737ce3f862eb58418913ea58f3e4ca9f1f45f687ec9b0e9451a8caed905c89d"
+    },
+    {
+      "path": "backend/ingestion-phase10/fixtures/synthetic-provider.cjs",
+      "bytes": 972,
+      "sha256": "ce38aff764ad7cfb9db80ee12ef541638178568d85e77aa3bc136b8cb2709414"
+    },
+    {
+      "path": "backend/ingestion-phase10/package.json",
+      "bytes": 280,
+      "sha256": "20ee0f6c0ca017b834d039cafb527b4b5f2fa1139447f9ef41d387ef14418cdc"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/bootstrap.cjs",
+      "bytes": 6602,
+      "sha256": "c5ed8f7e0e8bef5bce55718f2a5116eb155ad40eb149b2be453e65fba207de8a"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/cli.cjs",
+      "bytes": 1335,
+      "sha256": "6381b5e86fcb9dba68303b0f7e596c213ee40c7e5d1d4968a39c8a7a470f5272"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/config.cjs",
+      "bytes": 4334,
+      "sha256": "49be481750e4aaf6d12f1baf712de60dc71dc7f9da2c4a4bb6ba50fe55046cbf"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/errors.cjs",
+      "bytes": 196,
+      "sha256": "d06c4be2d5c5b37b67255b6d39a1145b23bdc8235e95c82f72d004bad1058d30"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/instance-lock.cjs",
+      "bytes": 1899,
+      "sha256": "3da119cf00034038b83c95df3e803b8c9a53565f53d10e54334215a292fa1291"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/logging.cjs",
+      "bytes": 893,
+      "sha256": "fc4334ee52f34f7a695d1c65468d119ed8db50d48510b857e782c46ba7118b75"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/read-only-ledger.cjs",
+      "bytes": 3678,
+      "sha256": "f00026b3d6b8be145bf68473696f64b02be184205eb43448dcf0b94ba34a2bf1"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/receipt.cjs",
+      "bytes": 4981,
+      "sha256": "26c7b2b3e5ac0432616e9021d8c236e648fbe9e0e9e6b99a45481ee69dfe85f3"
+    },
+    {
+      "path": "backend/ingestion-phase10/src/tls-profile.cjs",
+      "bytes": 1665,
+      "sha256": "27cb71660f8f0ba6def864bfc01d0637988cdcef20ad1db53e7fab5b6d84156e"
+    },
+    {
+      "path": "backend/ingestion-phase10/test/child.cjs",
+      "bytes": 1335,
+      "sha256": "3b7593311f2a533f09eed1bd1959a31c317fa640511a0ca9e9ad3935e1a054f4"
+    },
+    {
+      "path": "backend/ingestion-phase10/test/helpers.cjs",
+      "bytes": 3786,
+      "sha256": "1233ef1c2808e3655b59c7e5da42232099903671c6dbd26015c2b5c020fbc61e"
+    },
+    {
+      "path": "backend/ingestion-phase10/test/phase10.test.cjs",
+      "bytes": 20673,
+      "sha256": "95ca7379cf2e5f4b5908dcce04332b0af1e4999ad0f860b169c3d6790ac93cb6"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/created-files.json",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/database-debug.log",
+      "bytes": 68,
+      "sha256": "bb5f37ecec3589fcc7e1dd00438f543378710339dfc3017ba6167ed811da4dea"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase10_receipt-output.txt",
+      "bytes": 12242,
+      "sha256": "bd5c349fc293facefb467a36f86aa469daf554e686c3c02d1a858463ff604385"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase7-candidate.rules.json",
+      "bytes": 2785,
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase7.emulator.json",
+      "bytes": 394,
+      "sha256": "cfcba1bfb00ed64bed487cbccc07ca825f635ff261628ce7c23382238c712abd"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase7_emulator-output.txt",
+      "bytes": 6345,
+      "sha256": "621aa87237ffa9a71aaf12bd124379e0331e761c5a3430d23e176e7d442972d3"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase7_https-output.txt",
+      "bytes": 2077,
+      "sha256": "2140b7ec8fe3fd800de62536ef3edcf4d1dc6bddeb775bdedb3ab1e6fa3c7867"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase7_protocol-output.txt",
+      "bytes": 12289,
+      "sha256": "af0186abc9743ee2fd0a9fafabbe080f4ff938b5e1bcabfe46807fdcb7d46f17"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase8-candidate.rules.json",
+      "bytes": 2785,
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase8.emulator.json",
+      "bytes": 394,
+      "sha256": "37cb1935909e1e1b8fe35201bf20edbef9aa00ea9eb4e60c804a990cc7a5ff4d"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase8_emulator-output.txt",
+      "bytes": 7277,
+      "sha256": "fdca57484d4ab7159f2d99f35a2729aef7138ad58b810da80aa02af75487a604"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase8_native-output.txt",
+      "bytes": 1833,
+      "sha256": "747d79ea4648f8d4f26521d36744de026b0123520c60e2500b676131f7db4004"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/phase8_policy-output.txt",
+      "bytes": 1498,
+      "sha256": "c3b56d996772749cb311041818e1a5dda54bc70a25cc0554bceaefaed5be50e9"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/preload.cjs",
+      "bytes": 538,
+      "sha256": "e52321e46a44f1985c3a93cd8b5ccc12d2e2b219a2cf5fc8a733405241a42e12"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/prepare_regression_tls.py",
+      "bytes": 1941,
+      "sha256": "b5fd32a51f29d19144071e2dc42476e3e958ec49e021f0ea1fc3742f8d58b04b"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/prepare_tls.py",
+      "bytes": 1502,
+      "sha256": "73b6da5713429ffbdddac9f7f854b4e7ef6c77de59324eddfb6308b93fb5391f"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/preservation-baseline.json",
+      "bytes": 257403,
+      "sha256": "47f6441f40dec3e075795d73f72156d912945f20f2905f076a8623359b9ce184"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/preservation-report.json",
+      "bytes": 721,
+      "sha256": "0cdb6fefd8aabaf2ee86cf082cbcc4541ee073044f98c58cb9a081388def336c"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/run_validation.py",
+      "bytes": 5333,
+      "sha256": "f8988dc1bc3aad45b78f15e1b9dcda1410c9d85e106c4e511cc50005fea9893b"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/test-results.json",
+      "bytes": 2039,
+      "sha256": "1f56f23fccc2dfce07e6a17b9e107fa03fbb174c3cdd61c03f8e74cce1b26e08"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/tls-fixture.json",
+      "bytes": 206,
+      "sha256": "35e0368d77123dce8160c3f78c4aba3272e09922b55b0cfd25d63d3a7f7c1738"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/tls-fixtures.json",
+      "bytes": 351,
+      "sha256": "55bd310b0895f5f2bd3c9539cd026ff2459cd30fceb7d23db07534ae879e2db5"
+    },
+    {
+      "path": "backend/ingestion-phase10/validation/verify_preservation.py",
+      "bytes": 4747,
+      "sha256": "e09669f3ba95985daae8ff4001d1b4f97ab6096e5dec0177eb82969d97454542"
+    },
+    {
+      "path": "docs/security/phase10/ARCHITECTURE_AND_SECURITY.md",
+      "bytes": 8341,
+      "sha256": "9ef8627dab92ea6853cab8cdd3f9d29c45d95b0ce8377be79e7a1deb8ef8c984"
+    },
+    {
+      "path": "docs/security/phase10/CHANGED_FILES.md",
+      "bytes": 3971,
+      "sha256": "77f6dcacdd64aa7563e42a82d3be7d4c4a5bfba40fbd10dba04ef464bde73447"
+    },
+    {
+      "path": "docs/security/phase10/HOSTING_AND_RECOVERY.md",
+      "bytes": 8776,
+      "sha256": "a72e1d9ae339a7e971367a4601af19347300cc149f6908552d5c3a3ff05fc4ca"
+    },
+    {
+      "path": "docs/security/phase10/NODE1_PROVISIONING_AND_NON_WRITING_RUNBOOK.md",
+      "bytes": 7539,
+      "sha256": "d1ab3d1600c36d1f4d27b9395965f6f1a08cbf73aa901750aeda0eadf5b8a8f0"
+    },
+    {
+      "path": "docs/security/phase10/PHASE10_IMPLEMENTATION_REPORT.md",
+      "bytes": 12581,
+      "sha256": "b552c259394d201c570b00d70ec4e1642a1b3cd1f696fffa61a29408e04ebac6"
+    },
+    {
+      "path": "docs/security/phase10/STAGING_CREATION_AND_APPROVALS.md",
+      "bytes": 5997,
+      "sha256": "67e211089eceb5f9c0a10063ae61c057920ce644a8f7b3336fd815bd10121549"
+    }
+  ]
+}

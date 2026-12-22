@@ -1,0 +1,24 @@
+[Unit]
+Description=LuminaGrid Authoritative Fault & Energy Workers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luminagrid
+Group=luminagrid
+WorkingDirectory=/opt/luminagrid
+Environment=NODE_ENV=production
+Environment=GOOGLE_APPLICATION_CREDENTIALS=/etc/luminagrid/luminagrid-workers-sa.json
+Environment=FAULT_POLL_INTERVAL_MS=5000
+ExecStart=/usr/bin/node /opt/luminagrid/backend/fault-worker.js --watch
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/luminagrid
+
+[Install]
+WantedBy=multi-user.target

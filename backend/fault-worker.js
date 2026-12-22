@@ -18,16 +18,19 @@ function nextNumber(root, counter, records, prefix, floor) {
 function nextFaultIdLocked(root) {
   return "f" + nextNumber(root, "fault", root.fault_report, "f", 500);
 }
-function buildNotificationPlanLocked(root, base) {
+const NOTIFY_ROLES = new Set(["super", "electrician"]);
+function faultNotificationRecipientIds(users) {
   // Module list: Fault Notification (Dashboard) goes to Super Administrator
   // and Maintenance Electrician only. Admin (LGU) and Finance Officer do not
   // receive fault notifications.
-  const NOTIFY_ROLES = new Set(["super", "electrician"]);
-  return Object.entries(root.user || {}).filter(([, u]) =>
+  return Object.entries(users || {}).filter(([, u]) =>
     u && u.status === "Active" && (!u.role || NOTIFY_ROLES.has(u.role))
-  ).map(([key, u]) => ({
+  ).map(([key, u]) => u.user_id || key);
+}
+function buildNotificationPlanLocked(root, base) {
+  return faultNotificationRecipientIds(root.user).map(userId => ({
       notification_id: "n" + String(nextNumber(root, "notification", root.notification, "n", 0)).padStart(3, "0"),
-      fault_id: base.fault_id, user_id: u.user_id || key,
+      fault_id: base.fault_id, user_id: userId,
       notification_type: base.notification_type, message: base.message,
       status: "Unread", sent_at: base.sent_at
     }));
@@ -394,4 +397,4 @@ async function main() {
   } finally { await admin.app().delete(); }
 }
 if (require.main === module) main().catch(e => { console.error("[fault-worker] fatal:", e.message); process.exitCode = 1; });
-module.exports = { createFaultWorker, nextFaultIdLocked, buildNotificationPlanLocked, formatWorkerResult };
+module.exports = { createFaultWorker, nextFaultIdLocked, buildNotificationPlanLocked, faultNotificationRecipientIds, formatWorkerResult };

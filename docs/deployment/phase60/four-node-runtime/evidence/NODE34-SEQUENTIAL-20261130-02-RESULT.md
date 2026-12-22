@@ -1,0 +1,13 @@
+# SID 3/4 sequential recovery result
+
+Approval `NODE34-SEQUENTIAL-PRODUCTION-20261130-02`. Run `four-node-node34-20261130-02`. November 30, 2026 Manila.
+
+**Partial. SID 3 production communication PASS. SID 4 was not dispatched.** Both nodes passed the physical identity, saved calibration, disarm and three-sample `NIGHT - NORMAL` gates. The fresh baseline and correction run used the approved one-packet-per-SID profile.
+
+Node 3 sent one request at 01:21:44 Manila. Its device verified HTTP 200, TLS and the authenticated receipt for request `215912f49d334c3396679bf63993fad3` and reading `r_1468137_8e3183d7`, timestamped 01:21:48 Manila. Edge correlation `a6234a7f094dce4d-SIN` was present. Origin arrival to confirmation took 653 ms, and arrival to response finish took 654 ms. The firmware HTTP stage took 1,679 ms, and modem cleanup reported `CIPSHUT_OK`. The server receipt was confirmed with worker DONE. Fault journal `3|2` applied, P-003 became Active in Firebase, and the energy cursor matched the reading. This initial sample created no energy interval.
+
+The on-line readback helper called methods on the return value of `createStage10AdminReader`, which is a callable function. The runner failed closed at that gate before sending to Node 4. The helper now calls the function directly and passed read-only verification of the original origin trace, exact Firebase reading, heartbeat and energy cursor after shutdown. The abort was a host verification error after successful Node 3 transport.
+
+Unified emergency STOP and release passed. Staging returned HTTP 403, workers stopped, zero telemetry reservations and zero receipts remained unresolved, and the origin lock and port 8443 were released. Command counts were SID 3=1 and SID 4=0. Reading counts changed from `1313 / 529 / 1 / 2` to `1313 / 529 / 2 / 2`. Compared SID 1, SID 2, SID 4 and excluded SID 5 data remained unchanged. SID 4's prior production reading was preserved. Notifications, monthly energy and the deployed rules digest were unchanged. All four historical SID 2 readings remained present.
+
+The protected run directory contains the serial and origin JSONL, the before/after baselines, the receipt status, and supervisor logs. This run is released and consumed. P-003 hosted rendering is pending operator confirmation. The prior P-004 hosted result and the original four-packet FAIL stand. Any new admission would require a fresh run and separate approval. The only missing transport check is one fresh Node 4 device receipt, with Node 3's confirmed request retained as evidence. Unified START/STOP promotion remains pending.

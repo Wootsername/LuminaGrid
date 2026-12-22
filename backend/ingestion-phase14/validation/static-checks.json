@@ -1,0 +1,31 @@
+{
+  "compiled_binary_sha256_verified": true,
+  "stock_sdk_secure_boot_and_flash_encryption_disabled": true,
+  "byte_identical_transport_headers": [
+    "BoardTransport.h",
+    "CarrierPreflight.h",
+    "ClientCore.h",
+    "OperatorIpv4.h",
+    "PersistentOperation.h",
+    "SigningCore.h",
+    "TcpDiagnostics.h",
+    "TransportCore.h"
+  ],
+  "phase8_patched_sslclient_header_sha256": "8a9209455b86870986c6a042003d250e5832bc32645c17566a2f49dca8772b54",
+  "tinygsm_library_properties_sha256": "07fe0c259639bcb5dde51aab54980ef6a8e168e06a0eace563370f180ff4cb1d",
+  "local_document_links_verified": 26,
+  "original_files_unchanged": 1522,
+  "relay_test_counts": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "skipped": 0
+  },
+  "wsl_test_counts": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "skipped": 0
+  },
+  "hardware_or_public_funnel_validation": "NOT VERIFIED"
+}

@@ -1,0 +1,190 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-luminagrid-storage-review", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: node --test --test-reporter=tap "C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\docs\security\storage-decision\validation\experiments.test.cjs"
+TAP version 13
+# Subtest: ETag stale PUT receives412 and cannot overwrite the winner
+ok 1 - ETag stale PUT receives412 and cannot overwrite the winner
+  ---
+  duration_ms: 599.4703
+  type: 'test'
+  ...
+# Subtest: conditional PATCH behavior is characterized against the documented unsupported method
+ok 2 - conditional PATCH behavior is characterized against the documented unsupported method
+  ---
+  duration_ms: 187.3308
+  type: 'test'
+  ...
+# Subtest: SDK transaction retries serialize8 independent concurrent increments
+ok 3 - SDK transaction retries serialize8 independent concurrent increments
+  ---
+  duration_ms: 303.162
+  type: 'test'
+  ...
+# Subtest: blind atomic fanout still permits reused nonce under a second operation
+ok 4 - blind atomic fanout still permits reused nonce under a second operation
+  ---
+  duration_ms: 157.9616
+  type: 'test'
+  ...
+# Subtest: guarded fanout creates mutually linked operation/nonce/reading atomically
+ok 5 - guarded fanout creates mutually linked operation/nonce/reading atomically
+  ---
+  duration_ms: 157.9036
+  type: 'test'
+  ...
+# Subtest: guarded fanout rejects a missing nonce backlink with no partial operation
+ok 6 - guarded fanout rejects a missing nonce backlink with no partial operation
+  ---
+  duration_ms: 141.3606
+  type: 'test'
+  ...
+# Subtest: concurrent guarded fanouts sharing a nonce admit exactly one whole operation
+ok 7 - concurrent guarded fanouts sharing a nonce admit exactly one whole operation
+  ---
+  duration_ms: 157.854
+  type: 'test'
+  ...
+# Subtest: repeated guarded PATCH is denied; readback is necessary to classify duplicate success
+ok 8 - repeated guarded PATCH is denied; readback is necessary to classify duplicate success
+  ---
+  duration_ms: 96.6768
+  type: 'test'
+  ...
+# Subtest: CAS admits matching duplicate8 times without extra nonces or operations
+ok 9 - CAS admits matching duplicate8 times without extra nonces or operations
+  ---
+  duration_ms: 140.2555
+  type: 'test'
+  ...
+# Subtest: CAS preserves two independent concurrent admissions
+ok 10 - CAS preserves two independent concurrent admissions
+  ---
+  duration_ms: 140.3248
+  type: 'test'
+  ...
+# Subtest: CAS rejects nonce reuse, reading collision and changed operation body
+ok 11 - CAS rejects nonce reuse, reading collision and changed operation body
+  ---
+  duration_ms: 98.8805
+  type: 'test'
+  ...
+# Subtest: HMAC mismatch and Node1/Node3 cross bindings fail before admission
+ok 12 - HMAC mismatch and Node1/Node3 cross bindings fail before admission
+  ---
+  duration_ms: 138.4849
+  type: 'test'
+  ...
+# Subtest: revocation before admission and stale key version both fail closed
+ok 13 - revocation before admission and stale key version both fail closed
+  ---
+  duration_ms: 177.5713
+  type: 'test'
+  ...
+# Subtest: service cannot change registry, cross sid, read root or write protected paths
+ok 14 - service cannot change registry, cross sid, read root or write protected paths
+  ---
+  duration_ms: 140.2797
+  type: 'test'
+  ...
+# Subtest: interrupt before CAS PUT leaves neither operation nor nonce
+ok 15 - interrupt before CAS PUT leaves neither operation nor nonce
+  ---
+  duration_ms: 171.0832
+  type: 'test'
+  ...
+# Subtest: lost admission acknowledgment is recovered by same operation readback
+ok 16 - lost admission acknowledgment is recovered by same operation readback
+  ---
+  duration_ms: 156.2934
+  type: 'test'
+  ...
+# Subtest: expired lease recovers a reading-only partial effect and commits once
+ok 17 - expired lease recovers a reading-only partial effect and commits once
+  ---
+  duration_ms: 360.3427
+  type: 'test'
+  ...
+# Subtest: lost cellular completion acknowledgment leaves a discoverable committed receipt
+ok 18 - lost cellular completion acknowledgment leaves a discoverable committed receipt
+  ---
+  duration_ms: 189.4677
+  type: 'test'
+  ...
+# Subtest: concurrent dispatchers hold one lease and leave a single reading
+ok 19 - concurrent dispatchers hold one lease and leave a single reading
+  ---
+  duration_ms: 219.1482
+  type: 'test'
+  ...
+# Subtest: out-of-order projection and receipt retries cannot regress or renew heartbeat
+ok 20 - out-of-order projection and receipt retries cannot regress or renew heartbeat
+  ---
+  duration_ms: 188.7709
+  type: 'test'
+  ...
+# Subtest: revoked pending work becomes REVOKED without remote effects
+ok 21 - revoked pending work becomes REVOKED without remote effects
+  ---
+  duration_ms: 220.1254
+  type: 'test'
+  ...
+# Subtest: Rules reject a stale authorized projection after cloud registry revocation
+ok 22 - Rules reject a stale authorized projection after cloud registry revocation
+  ---
+  duration_ms: 172.0692
+  type: 'test'
+  ...
+# Subtest: revocation after reading does not undo already committed effects
+ok 23 - revocation after reading does not undo already committed effects
+  ---
+  duration_ms: 252.5567
+  type: 'test'
+  ...
+# Subtest: real child termination at after_reading recovers through RTDB state
+ok 24 - real child termination at after_reading recovers through RTDB state
+  ---
+  duration_ms: 347.2678
+  type: 'test'
+  ...
+# Subtest: real child termination at after_heartbeat recovers through RTDB state
+ok 25 - real child termination at after_heartbeat recovers through RTDB state
+  ---
+  duration_ms: 315.7249
+  type: 'test'
+  ...
+# (node:22232) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: existing SQLite admission persists pending work while remote adapter is unavailable
+ok 26 - existing SQLite admission persists pending work while remote adapter is unavailable
+  ---
+  duration_ms: 107.853
+  type: 'test'
+  ...
+# Subtest: existing SQLite revocation cannot cancel a Firebase PUT already in flight
+ok 27 - existing SQLite revocation cannot cancel a Firebase PUT already in flight
+  ---
+  duration_ms: 178.4834
+  type: 'test'
+  ...
+# Subtest: aggregate CAS response grows with retained history; measure rather than assume constant cost
+ok 28 - aggregate CAS response grows with retained history; measure rather than assume constant cost
+  ---
+  duration_ms: 361.3975
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6176.1512
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+!  Database Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

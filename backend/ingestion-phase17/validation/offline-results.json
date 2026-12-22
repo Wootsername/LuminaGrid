@@ -1,0 +1,13 @@
+{
+  "scope": "Synthetic in-memory Ed25519 approval and one-shot Phase 7/10 receipt checks",
+  "node_executable_sha256_verified": true,
+  "results": {
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "skipped": 0
+  },
+  "exit_code": 0,
+  "actual_usb_removal_or_restore": "NOT VERIFIED",
+  "real_tls_funnel_or_physical_device": "NOT VERIFIED"
+}

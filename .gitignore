@@ -8,6 +8,19 @@ serviceAccountKey.json
 backend/serviceAccountKey.json
 .env
 .env.*
+!.env.example
+
+# ---- local installer / demo state (never committed) ----
+.luminagrid-demo/
+.luminagrid-install.json
+.luminagrid-mode.json
+.firebase/
+
+# ---- private Capstone submission & release artifacts ----
+CAPSTONE42_SUBMISSION/
+manuscript/
+dist/
+release-artifacts/
 
 # ---- local outputs and editor/OS cache ----
 *.log
@@ -18,7 +31,7 @@ __pycache__/
 .pytest_cache/
 coverage/
 
-# ---- local databases and private key material ----
+# ---- local databases, compiled firmware binaries, and private key material ----
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
@@ -29,6 +42,8 @@ coverage/
 *.key
 *.p12
 *.pfx
+*.elf
+*.map
 
 # ---- retired one-off scripts kept only in existing local checkouts ----
 /backend/test/_debug.js

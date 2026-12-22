@@ -1,0 +1,125 @@
+{
+  "file_count": 24,
+  "files": [
+    {
+      "path": "backend/ingestion-phase13/validation/admission-probe.cjs",
+      "bytes": 3909,
+      "sha256": "5ecb58d29a3099e67c510ea47dff20523fa85c3afc9d2d709af78ca57d7e769c"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/busy-first-control.json",
+      "bytes": 84374,
+      "sha256": "a0ffc38e616b1969e2857c8e4424d0ff423689a660f16df39fe84e501679439b"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/created-files.json",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/finalize.py",
+      "bytes": 4979,
+      "sha256": "8016cba9542058f7aec0fbf771e401666f31a01b74f3fc11a43952654aba3b18"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/investigation-results.json",
+      "bytes": 143043,
+      "sha256": "2d3c9387f7b4a31ceb1f84e31eddf7f1c011f1a0279520fe7b0fec80613879f1"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/lock-control.cjs",
+      "bytes": 1354,
+      "sha256": "6b3d4d3b8cc1a8ac3c2a6fc373b53a5ce3a13a10778ac6ae3a2b754e8cab4eca"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/preservation-baseline.json",
+      "bytes": 322574,
+      "sha256": "e6c3fff97a67b2b7642b3dfd38ca5904b05bb9286091784d9e7dbf068f45df23"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/preservation-report.json",
+      "bytes": 242,
+      "sha256": "9cf6d89a82c2557c5dbe13ce19288c6470f33a73730a7757d9d3f4cc6c594323"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/preservation.py",
+      "bytes": 2260,
+      "sha256": "4d3c58494562b8b793b76ff9702e8ab915bd588eeea0e1857df2b79190c2e52e"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/receipt-wsl-output.txt",
+      "bytes": 2582,
+      "sha256": "6826ed007ef84ddb919c0eeeb28912322309a24a78004ab3d33ab733459eb266"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/receipt-wsl-results.json",
+      "bytes": 706,
+      "sha256": "638a8bd0b1b90ba47af56fee1f21f0380122e2c853a7cadfad4e9e8df3029345"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/run_investigation.py",
+      "bytes": 5055,
+      "sha256": "d5fa1225099c4461428cad259c837a8e76bbbcf77e282f2f874e8949779242a7"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/run_wsl_receipt.py",
+      "bytes": 1783,
+      "sha256": "855d2837fd101265ba85e46bdae256c82d0b1dfd3cd18aea2e5b929d96c12cc3"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/run_wsl_receipt.sh",
+      "bytes": 3311,
+      "sha256": "045ea516a93e1886606c4a3289288d758e7a9e5cc81e565caaf1a4271b6fcbac"
+    },
+    {
+      "path": "backend/ingestion-phase13/validation/static-checks.json",
+      "bytes": 179,
+      "sha256": "298609925396dc9dbaeb828975cc15cf177b9f92129b035f0d69e1861c8e943a"
+    },
+    {
+      "path": "docs/security/phase13/CHANGED_FILES.md",
+      "bytes": 2114,
+      "sha256": "2cd072df68c71dee0cee02e12072c2071f4cf8c6b419e240cb8a1488a08b6bf9"
+    },
+    {
+      "path": "docs/security/phase13/CONCURRENT_ADMISSION_FAILURE_INVESTIGATION.md",
+      "bytes": 7370,
+      "sha256": "d22fbc23f087ca714b78fc61e2444e885e2ab9bea5e66d598faec60296c63f33"
+    },
+    {
+      "path": "docs/security/phase13/FIRST_PHYSICAL_RECEIPT_TEST_RUNBOOK.md",
+      "bytes": 5623,
+      "sha256": "74bec7418bb11272e3976e5ae18b07a1fa70ae1de0527da25f91600e3506ef0e"
+    },
+    {
+      "path": "docs/security/phase13/HOSTING_PROVIDER_DECISION.md",
+      "bytes": 6674,
+      "sha256": "28205a74f845184f787f18dd5e0d3a085e96d4dff33c4b495b09a9863e72bff1"
+    },
+    {
+      "path": "docs/security/phase13/HOST_DEPLOYMENT_APPROVAL_CHECKLIST.md",
+      "bytes": 8210,
+      "sha256": "98929d0d1dd59fcc9708d4336bc5fb2e62f543fff0267ea04c7c6d09fb8ae290"
+    },
+    {
+      "path": "docs/security/phase13/NODE1_PROVISIONING_READINESS.md",
+      "bytes": 7750,
+      "sha256": "12a6176eeb64c180b922251d5ced8e5d3407df833aecdcd0d25d1e67deeb843e"
+    },
+    {
+      "path": "docs/security/phase13/PHASE13_HOST_READINESS_REPORT.md",
+      "bytes": 6437,
+      "sha256": "3d7f9833f16849ca599f4f70200dd86bd6d77e1a33bf9ef77ecdbe479020f77e"
+    },
+    {
+      "path": "docs/security/phase13/PUBLIC_TLS_ENDPOINT_CHECKLIST.md",
+      "bytes": 6849,
+      "sha256": "ea9347db2a4220673e46577b105960bc1635c0648fc34868459c3662b526e63c"
+    },
+    {
+      "path": "docs/security/phase13/REMAINING_APPROVALS_AND_COSTS.md",
+      "bytes": 2412,
+      "sha256": "75a2a8a38c1fb0e8a717f94eb18082c28dac1d12bd81b4c469f99eeed9eada1f"
+    }
+  ]
+}

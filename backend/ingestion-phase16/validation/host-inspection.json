@@ -1,0 +1,142 @@
+{
+    "scope":  "Read-only Windows disk metadata, WSL mount and path metadata, and Tailscale LocalAPI status",
+    "windows_disks":  [
+                          {
+                              "bus":  "NVMe",
+                              "partition_style":  "GPT",
+                              "status":  [
+                                             "Online"
+                                         ],
+                              "capacity_reported":  true,
+                              "boot":  true,
+                              "partitions":  6,
+                              "windows_detected_filesystems":  [
+                                                                   "FAT32",
+                                                                   "NTFS"
+                                                               ]
+                          },
+                          {
+                              "bus":  "USB",
+                              "partition_style":  "GPT",
+                              "status":  [
+                                             "Online"
+                                         ],
+                              "capacity_reported":  true,
+                              "boot":  false,
+                              "partitions":  2,
+                              "windows_detected_filesystems":  [
+                                                                   "NTFS"
+                                                               ]
+                          },
+                          {
+                              "bus":  "USB",
+                              "partition_style":  "RAW",
+                              "status":  [
+                                             "No Media"
+                                         ],
+                              "capacity_reported":  false,
+                              "boot":  false,
+                              "partitions":  0,
+                              "windows_detected_filesystems":  [
+
+                                                               ]
+                          },
+                          {
+                              "bus":  "USB",
+                              "partition_style":  "RAW",
+                              "status":  [
+                                             "No Media"
+                                         ],
+                              "capacity_reported":  false,
+                              "boot":  false,
+                              "partitions":  0,
+                              "windows_detected_filesystems":  [
+
+                                                               ]
+                          }
+                      ],
+    "windows_tailscale":  {
+                              "installed":  true,
+                              "version":  "1.104.7",
+                              "windows_service_status":  "Running",
+                              "backend_state":  "Running",
+                              "tailnet_present":  true,
+                              "assigned_ts_net_host_present":  true,
+                              "active_funnel_rule_count":  0,
+                              "account_and_payment":  "OWNER VERIFICATION REQUIRED"
+                          },
+    "ubuntu_wsl":  {
+                       "ubuntu_version":  "26.04",
+                       "init":  "systemd",
+                       "wsl2_kernel":  true,
+                       "unprivileged_inspection":  true,
+                       "root_mount":  {
+                                          "filesystem":  "ext4",
+                                          "device":  "8:48"
+                                      },
+                       "windows_drive_mount":  {
+                                                   "filesystem":  "9p",
+                                                   "device":  "0:68"
+                                               },
+                       "distinct_ext4_devices_currently_mounted":  1,
+                       "snapshot_exact_mount":  null,
+                       "authority_exact_mount":  null,
+                       "snapshot_and_authority_devices_distinct":  null,
+                       "launcher_service_user_present":  false,
+                       "launcher_service_group_present":  false,
+                       "phase12_metadata":  {
+                                                "snapshot_dir":  {
+                                                                     "state":  "absent"
+                                                                 },
+                                                "authority_dir":  {
+                                                                      "state":  "absent"
+                                                                  },
+                                                "profile_dir":  {
+                                                                    "state":  "absent"
+                                                                },
+                                                "key_dir":  {
+                                                                "state":  "absent"
+                                                            },
+                                                "tls_dir":  {
+                                                                "state":  "absent"
+                                                            },
+                                                "approved_profile":  {
+                                                                         "state":  "absent"
+                                                                     },
+                                                "owner_marker":  {
+                                                                     "state":  "absent"
+                                                                 },
+                                                "approval":  {
+                                                                 "state":  "absent"
+                                                             },
+                                                "signature":  {
+                                                                  "state":  "absent"
+                                                              },
+                                                "signer_public_key":  {
+                                                                          "state":  "absent"
+                                                                      },
+                                                "current_head":  {
+                                                                     "state":  "absent"
+                                                                 },
+                                                "snapshot":  {
+                                                                 "state":  "absent"
+                                                             },
+                                                "tls_chain":  {
+                                                                  "state":  "absent"
+                                                              },
+                                                "tls_key":  {
+                                                                "state":  "absent"
+                                                            },
+                                                "tls_root":  {
+                                                                 "state":  "absent"
+                                                             },
+                                                "installed_runtime":  {
+                                                                          "state":  "absent"
+                                                                      }
+                                            },
+                       "port_8443_listener_count":  0,
+                       "tailscale_cli_present":  false,
+                       "independent_rollback_custody":  "NOT VERIFIED",
+                       "snapshot_signature_generation_and_key_validation":  "NOT VERIFIED"
+                   }
+}

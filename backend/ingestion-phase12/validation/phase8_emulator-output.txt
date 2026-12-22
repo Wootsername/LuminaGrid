@@ -1,0 +1,183 @@
+i  emulators: Starting emulators: database
+i  emulators: Detected demo project ID "demo-luminagrid-phase8", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  database: Database Emulator logging to database-debug.log
+i  Running script: node --test --test-reporter=tap "C:\Users\ASUS\OneDrive\Desktop\luminagrid-dashboard\backend\ingestion-phase8\test\e2e.test.cjs"
+TAP version 13
+# Subtest: native C++ Node1 signer -> verified TLS1.2 -> Phase7 -> actual Rules -> reading+heartbeat -> native receipt parser
+ok 1 - native C++ Node1 signer -> verified TLS1.2 -> Phase7 -> actual Rules -> reading+heartbeat -> native receipt parser
+  ---
+  duration_ms: 798.8926
+  type: 'test'
+  ...
+# Subtest: native C++ Node3 signer has an independent sid3 mapping
+ok 2 - native C++ Node3 signer has an independent sid3 mapping
+  ---
+  duration_ms: 235.4002
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects invalid_signature
+ok 3 - actual HTTPS+emulator rejects invalid_signature
+  ---
+  duration_ms: 125.213
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects wrong_version
+ok 4 - actual HTTPS+emulator rejects wrong_version
+  ---
+  duration_ms: 128.8152
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects revoked
+ok 5 - actual HTTPS+emulator rejects revoked
+  ---
+  duration_ms: 138.1634
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects node1_to_3
+ok 6 - actual HTTPS+emulator rejects node1_to_3
+  ---
+  duration_ms: 141.4768
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects node3_to_1
+ok 7 - actual HTTPS+emulator rejects node3_to_1
+  ---
+  duration_ms: 125.5655
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects modified_body
+ok 8 - actual HTTPS+emulator rejects modified_body
+  ---
+  duration_ms: 142.2832
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects expired_timestamp
+ok 9 - actual HTTPS+emulator rejects expired_timestamp
+  ---
+  duration_ms: 128.1523
+  type: 'test'
+  ...
+# Subtest: actual HTTPS+emulator rejects oversized
+ok 10 - actual HTTPS+emulator rejects oversized
+  ---
+  duration_ms: 142.4938
+  type: 'test'
+  ...
+# Subtest: duplicate native operation yields one append and durable receipt, unchanged heartbeat
+ok 11 - duplicate native operation yields one append and durable receipt, unchanged heartbeat
+  ---
+  duration_ms: 221.0892
+  type: 'test'
+  ...
+# Subtest: lost TLS acknowledgement after complete commit safely retries same C++ operation
+ok 12 - lost TLS acknowledgement after complete commit safely retries same C++ operation
+  ---
+  duration_ms: 219.9266
+  type: 'test'
+  ...
+# Subtest: delayed cellular-style processing returns ambiguity then same operation receipt
+ok 13 - delayed cellular-style processing returns ambiguity then same operation receipt
+  ---
+  duration_ms: 266.3243
+  type: 'test'
+  ...
+# Subtest: real TLS rejects wrong hostname before auth or database mutation
+ok 14 - real TLS rejects wrong hostname before auth or database mutation
+  ---
+  duration_ms: 142.2502
+  type: 'test'
+  ...
+# Subtest: real TLS rejects wrong certificate before auth or database mutation
+ok 15 - real TLS rejects wrong certificate before auth or database mutation
+  ---
+  duration_ms: 141.4915
+  type: 'test'
+  ...
+# Subtest: receipt-only unknown operation authenticates but cannot write nonce, outbox, reading or heartbeat
+ok 16 - receipt-only unknown operation authenticates but cannot write nonce, outbox, reading or heartbeat
+  ---
+  duration_ms: 204.0207
+  type: 'test'
+  ...
+# Subtest: receipt-only known operation returns committed without dispatch or new nonce
+ok 17 - receipt-only known operation returns committed without dispatch or new nonce
+  ---
+  duration_ms: 148.8188
+  type: 'test'
+  ...
+# Subtest: receipt-only rejects tampering and cross-node claims
+ok 18 - receipt-only rejects tampering and cross-node claims
+  ---
+  duration_ms: 164.4954
+  type: 'test'
+  ...
+# Subtest: heartbeat stays at newer measurement across out-of-order HTTPS delivery
+ok 19 - heartbeat stays at newer measurement across out-of-order HTTPS delivery
+  ---
+  duration_ms: 192.1205
+  type: 'test'
+  ...
+# [2026-11-18T13:38:10.765Z]  @firebase/database: FIREBASE WARNING: set at /user/admin/role failed: permission_denied 
+# [2026-11-18T13:38:10.767Z]  @firebase/database: FIREBASE WARNING: set at /authz/admin failed: permission_denied 
+# [2026-11-18T13:38:10.769Z]  @firebase/database: FIREBASE WARNING: set at /maintenance_record/x failed: permission_denied 
+# [2026-11-18T13:38:10.771Z]  @firebase/database: FIREBASE WARNING: set at /fault_report/x failed: permission_denied 
+# [2026-11-18T13:38:10.773Z]  @firebase/database: FIREBASE WARNING: set at /energy_monthly/x failed: permission_denied 
+# [2026-11-18T13:38:10.775Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/status failed: permission_denied 
+# [2026-11-18T13:38:10.830Z]  @firebase/database: FIREBASE WARNING: set at /streetlight/1/last_seen failed: permission_denied 
+# Subtest: actual Rules deny protected writes by the ordinary restricted service
+ok 20 - actual Rules deny protected writes by the ordinary restricted service
+  ---
+  duration_ms: 187.4503
+  type: 'test'
+  ...
+# Subtest: bounded concurrent admission and orderly shutdown do not invent a commit
+ok 21 - bounded concurrent admission and orderly shutdown do not invent a commit
+  ---
+  duration_ms: 254.6878
+  type: 'test'
+  ...
+# Subtest: SQLite WAL/FULL and backup rollback limitation are explicitly demonstrated
+ok 22 - SQLite WAL/FULL and backup rollback limitation are explicitly demonstrated
+  ---
+  duration_ms: 132.7223
+  type: 'test'
+  ...
+# Subtest: logs exclude signatures, keys, request bodies and response bodies
+ok 23 - logs exclude signatures, keys, request bodies and response bodies
+  ---
+  duration_ms: 148.2121
+  type: 'test'
+  ...
+# Subtest: server process killed after remote append recovers ledger and receipt over real HTTPS
+ok 24 - server process killed after remote append recovers ledger and receipt over real HTTPS
+  ---
+  duration_ms: 418.733
+  type: 'test'
+  ...
+# Subtest: HTTP Host must match the endpoint identity even with otherwise valid signature
+ok 25 - HTTP Host must match the endpoint identity even with otherwise valid signature
+  ---
+  duration_ms: 138.7272
+  type: 'test'
+  ...
+# Subtest: actual 202 pending is not a commit and lease recovery returns same operation receipt
+ok 26 - actual 202 pending is not a commit and lease recovery returns same operation receipt
+  ---
+  duration_ms: 205.64
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5547.2627
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+!  Database Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

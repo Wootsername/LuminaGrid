@@ -1,0 +1,19 @@
+{
+  "source_sha256_matches_phase18_baseline": true,
+  "source_sha256": "64da03090d2a4604426bdda276a02f55e459fca2a94967b32f895ee1bbe3bdcd",
+  "historical_node003_in_source": true,
+  "main_project_file_count": 1,
+  "known_good_named_binary_candidates": 0,
+  "partition_file_in_original_project": false,
+  "include_names": [
+    "HardwareSerial.h",
+    "WiFi.h",
+    "WiFiClientSecure.h",
+    "FirebaseClient.h",
+    "time.h",
+    "esp_system.h"
+  ],
+  "direct_storage_reference_found": false,
+  "actual_flash_and_restore": "NOT VERIFIED",
+  "hardware_upload": "BLOCKED"
+}

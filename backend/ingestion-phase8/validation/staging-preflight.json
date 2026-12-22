@@ -1,0 +1,57 @@
+{
+  "scope": "Local source/evidence availability only; zero live Firebase or cloud inspection requests",
+  "physical_identity": {
+    "operator_declared": "Node1",
+    "logical_intent": "node001",
+    "firebase_key": "1",
+    "numeric_sid": 1,
+    "cryptographic_board_attestation": "NOT VERIFIED"
+  },
+  "staging_project": "NOT VERIFIED",
+  "staging_database": "NOT VERIFIED",
+  "staging_region": "NOT VERIFIED",
+  "ingestion_endpoint": "NOT VERIFIED",
+  "deployed_staging_rules": "NOT VERIFIED",
+  "deployed_production_rules": "NOT VERIFIED",
+  "cloud_iam": "NOT VERIFIED",
+  "service_identity_expected": {
+    "uid": "phase7-ingress",
+    "service_claim": "telemetry-ingress",
+    "environment_claim": "phase7-staging",
+    "token_type": "ordinary Firebase Authentication ID token; Firebase verifies actual authenticity"
+  },
+  "actual_token_issuer": "NOT VERIFIED",
+  "actual_token_refresh": "NOT VERIFIED",
+  "runtime_credential_isolation": "NOT VERIFIED",
+  "credential_environment_presence": {
+    "FIREBASE_SERVICE_ACCOUNT": false,
+    "GOOGLE_APPLICATION_CREDENTIALS": false,
+    "FIREBASE_DATABASE_URL": false,
+    "FIREBASE_TOKEN": false
+  },
+  "local_admin_credential_file_present": false,
+  "candidate_rules_sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8",
+  "candidate_is_deployed": false,
+  "allowed_paths": [
+    "sensor_reading/{trustedSid}/{reading_id}",
+    "streetlight/{trustedSid}/last_seen"
+  ],
+  "prohibited_paths": [
+    "user",
+    "authz",
+    "device_authz",
+    "maintenance_record",
+    "fault_report",
+    "energy_monthly",
+    "backend_state",
+    "streetlight/{sid}/status"
+  ],
+  "physical_signing_execution": "NOT VERIFIED",
+  "physical_combined_tls_resources": "NOT VERIFIED",
+  "nvs_power_loss_behavior": "NOT VERIFIED",
+  "persistent_host_volume": "NOT VERIFIED",
+  "node_sqlite_runtime_approval": "NOT VERIFIED",
+  "first_hardware_mode": "authenticated receipt-only; no submit/accept/storage calls",
+  "first_staging_write": "NOT AUTHORIZED / NOT EXECUTED",
+  "production_write": "NOT ATTEMPTED"
+}

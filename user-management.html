@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -206,10 +206,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/telemetry-time.js"></script>
-  <script src="js/data-service.js?v=admin-audit-pagination"></script>
+  <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/user-management.js?v=user-management-audit"></script>
+  <script>openProtectedPage("user-management.html", ["js/profile.js", "js/user-management.js"]);</script>
 </body>
 
 </html>

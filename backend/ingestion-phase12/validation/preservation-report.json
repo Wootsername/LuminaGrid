@@ -1,0 +1,10 @@
+{
+  "original_files_checked": 1443,
+  "unchanged": 1443,
+  "changed": [],
+  "missing": [],
+  "unexpected_new_outside_scope": [],
+  "preexisting_git_entries_preserved": true,
+  "protected_arduino_directories": 12,
+  "passed": true
+}

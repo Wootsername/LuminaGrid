@@ -1,0 +1,34 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/.*",
+      "**/.*/**",
+      ".git/**",
+      ".continue/**",
+      ".qodo/**",
+      "**/node_modules/**",
+      "backend/**",
+      "test/**",
+      "docs/**",
+      "data/**",
+      "README.md",
+      "js/update-coords.js",
+      "**/*.sqlite*",
+      "**/*.pem",
+      "**/*.key",
+      "**/*.log",
+      "**/*.cmd"
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      }
+    ]
+  }
+}

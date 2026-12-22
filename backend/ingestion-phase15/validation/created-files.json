@@ -1,0 +1,24 @@
+{
+  "files_including_manifest": 16,
+  "internal_document_links_verified": 38,
+  "python_cjs_bash_syntax": "PASS",
+  "original_files_unchanged": 1560,
+  "sha256": {
+    "backend/ingestion-phase15/validation/local-results.json": "986efd828b9a0492d28153cbc72c09b565849e33142d1aebcd03869b013d2612",
+    "backend/ingestion-phase15/validation/preservation-baseline.json": "b436033ca19b365a394d15d29ffb012583776215e91488e4e6056a48d5c829ee",
+    "backend/ingestion-phase15/validation/preservation-report.json": "95f5a7f779182a845de3f2ede8a7d68b674165da87415eff7a8ad57f52e9177d",
+    "backend/ingestion-phase15/validation/preservation.py": "f1584a02602d44f36403aabd2ef4cd7bc3a30bb857bfcbfd14f626c0af8c5f0b",
+    "backend/ingestion-phase15/validation/protected-suite.tap.txt": "b298970408d1df511ea2c48985d93dae2662968c5e46733ea1181fd82d372dcd",
+    "backend/ingestion-phase15/validation/run_local.py": "0d05a05073d4a23df9f81204effe39239ada6830b6f0d8c28a147a7e3c33a73c",
+    "backend/ingestion-phase15/validation/run_wsl.sh": "4d1df3a4972c5671a4f6e18421a634420659ff16d6f7988d147dac6524f1e961",
+    "backend/ingestion-phase15/validation/wsl-relay.cjs": "cc6c11273da6aac9270c648807ceaca6a9913b993665f88f4e6e691de4b3c4bd",
+    "docs/security/phase15/FIRST_FREE_PHYSICAL_TEST_RUNBOOK.md": "49534ddaa61ccc02f5b716d76ae5c5763949ebf9cde18f92cc85c8d14bfced14",
+    "docs/security/phase15/FREE_FUNNEL_FEASIBILITY.md": "39af3f0bf4528b3b38f98050e69cce398608ff26ffb3998fc4b84d9bebc3d4e9",
+    "docs/security/phase15/NODE1_LAB_CREDENTIAL_OPTIONS.md": "c41ac75f1a61191cb20791d620f7588e187066f0e1e7685d18e2b186ad0c235c",
+    "docs/security/phase15/REMAINING_ZERO_COST_BLOCKERS.md": "63628979463557c1c74fb9cb5ec6b4fa7af49ef8822932bf743b4d67357f5008",
+    "docs/security/phase15/TLS_CERTIFICATE_PROCEDURE.md": "95a10cf7766e965b878397df8dae71561a79ba380e5abf9c9f70bd76b7f85b87",
+    "docs/security/phase15/VALIDATION.md": "95e923c206336ba6a8ed8a1783f3cb048f98aede37f29da9b2360c55bf0b234d",
+    "docs/security/phase15/WINDOWS_WSL_HOST_READINESS.md": "db4a382268b9daddbafabd68398748b8ece6f72fd95ffa795810df61e5f16bc0"
+  },
+  "manifest_excluded_from_own_hash": "backend/ingestion-phase15/validation/created-files.json"
+}

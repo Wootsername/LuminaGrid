@@ -1,0 +1,23 @@
+[Unit]
+Description=LuminaGrid Guarded Offline Heartbeat Watcher (SIDs 1-4)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luminagrid
+Group=luminagrid
+WorkingDirectory=/opt/luminagrid
+Environment=NODE_ENV=production
+Environment=LUMINAGRID_LOG_DIR=/var/lib/luminagrid/logs
+Environment=GOOGLE_APPLICATION_CREDENTIALS=/etc/luminagrid/luminagrid-workers-sa.json
+ExecStart=/usr/bin/node /opt/luminagrid/backend/offline-watcher.js --watch --sids=1,2,3,4 --interval-ms=30000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/luminagrid
+
+[Install]
+WantedBy=multi-user.target

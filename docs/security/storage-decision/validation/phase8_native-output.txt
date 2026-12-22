@@ -1,0 +1,48 @@
+PASS Phase7 payload bytes
+PASS native SHA256
+PASS Phase7 payload digest
+PASS Phase7 canonical request bytes
+PASS native HMAC
+PASS Phase7 HMAC vector
+PASS bounded signed HTTP request
+PASS Phase7 payload bytes
+PASS native SHA256
+PASS Phase7 payload digest
+PASS Phase7 canonical request bytes
+PASS native HMAC
+PASS Phase7 HMAC vector
+PASS bounded signed HTTP request
+PASS numeric TLS identity denied
+PASS endpoint allowlist mismatch
+PASS fixed Phase7 audience enforced
+PASS missing CA blocked
+PASS header hostname injection blocked
+PASS 253-byte hostname accepted without truncation
+PASS 254-byte hostname rejected at boundary
+PASS interrupted prepare denies transmit
+PASS torn prepare fails closed or preserves pending
+PASS interrupted prepare denies transmit
+PASS torn prepare fails closed or preserves pending
+PASS two readback-verified durable copies
+PASS reboot keeps body timestamp and operation
+PASS no automatic operation replacement
+PASS interrupted receipt persistence reported
+PASS valid committed copy survives interrupted mirror
+PASS corrupt journal cannot generate new operation
+PASS matching 200 receipt accepted
+PASS wrong operation receipt rejected
+PASS 202 never commit
+PASS 503 never commit
+PASS duplicate JSON field rejected
+PASS ambiguous HTTP framing rejected
+PASS duplicate response length rejected
+PASS oversized protected body rejected
+PASS malformed status line cannot acknowledge a commit
+PASS invalid header name cannot acknowledge a commit
+PASS truncated or delayed reply remains ambiguous
+PASS owned transport invokes signed application once
+PASS owned cleanup and attachment restored
+PASS preexisting session protected
+PASS TLS failure sends no application and cleans owned transport
+PASS cleanup failure reported honestly
+NATIVE TOTAL: 47 passed, 0 failed

@@ -14,6 +14,11 @@ let _visibleRows = [];
 let _notificationPage = 1;
 let _unreadOnly = false;
 const NOTIFICATIONS_PER_PAGE = 10;
+const notificationDateTime = new Intl.DateTimeFormat("en-PH", {
+  timeZone: "Asia/Manila",
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "numeric", minute: "2-digit", second: "2-digit"
+});
 
 // Firebase streetlight records do not carry node_id and may use barangay
 // instead of the old mock location field -- fall back gracefully.
@@ -31,12 +36,9 @@ function nodeAddressOf(node) {
   return (node && (node.location || node.barangay)) || "—";
 }
 
-function formatNotifDate(iso) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${mm} -${dd} - ${d.getFullYear()}`;
+function formatNotifDateTime(timestamp) {
+  const date = new Date(timestamp ?? NaN);
+  return Number.isFinite(date.getTime()) ? notificationDateTime.format(date) : "—";
 }
 
 async function buildRows() {
@@ -108,7 +110,7 @@ function renderRows(rows) {
   tbody.innerHTML = pageRows.map(({ notification: n, node, resolved }) => `
     <tr id="notif-${escapeHtml(n.notification_id)}">
       <td class="notif-status-icon notif-read-state" data-label="Read status"><span class="${n.status === "Unread" ? "unread" : "read"}" role="img" aria-label="${n.status === "Unread" ? "Unread" : "Read"}" title="${n.status === "Unread" ? "Unread" : "Read"}"></span></td>
-      <td data-label="Date">${formatNotifDate(n.sent_at)}</td>
+      <td data-label="Sent at">${formatNotifDateTime(n.sent_at)}</td>
       <td data-label="Node ID">${escapeHtml(node ? nodeIdOf(node) : '—')}</td>
       <td data-label="Pole ID">${escapeHtml(node ? (node.pole_number || '—') : '—')}</td>
       <td class="notif-addr-cell" data-label="Address">${escapeHtml(node ? nodeAddressOf(node) : (n.message || '—'))}</td>
@@ -248,13 +250,14 @@ async function viewNotification(notificationId) {
     <p><strong>Node:</strong> ${escapeHtml(node ? nodeLabelOf(node) : '—')}</p>
     <p><strong>Address:</strong> ${escapeHtml(nodeAddressOf(node))}</p>
     <p><strong>Message:</strong> ${escapeHtml(liveMessage)}</p>
-    <p><strong>Sent:</strong> ${formatDateTime(n.sent_at)}</p>
+    <p><strong>Sent:</strong> ${formatNotifDateTime(n.sent_at)}</p>
     ${fault ? `<p><strong>Fault status:</strong> ${escapeHtml(fault.status)}</p>` : ''}
   `;
 
   const markReadBtn = document.getElementById("notifMarkReadBtn");
-  const currentUserId = sessionStorage.getItem("luminagrid_user_id");
-  const canMarkRead = currentUserId && String(n.user_id) === String(currentUserId);
+  const sessionUser = typeof currentSessionProfile === "function" ? currentSessionProfile() : null;
+  const currentUserId = sessionUser?.user_id || (typeof protectedPage !== "undefined" && protectedPage ? null : sessionStorage.getItem("luminagrid_user_id"));
+  const canMarkRead = Boolean(currentUserId) && String(n.user_id) === String(currentUserId);
   if (n.status === "Unread" && canMarkRead) {
     markReadBtn.style.display = "inline-flex";
     markReadBtn.textContent = "Mark as read";

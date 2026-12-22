@@ -108,6 +108,24 @@ console.log("== planIntervals: long gap ignored ==");
   assert(plan.newState.last_power_w === 22, "state still advances past the gap");
 }
 
+console.log("== planIntervals: OFF-state residual noise excluded from kWh without mutating reading ==");
+{
+  const off1 = { key: "r_off1", voltage: 0.44, current: 0.08, power_consumption: 0.04, ambient_light: 0, light_status: "OFF", timestamp: "2026-10-14T02:00:00Z" };
+  const off2 = { key: "r_off2", voltage: 0.44, current: 0.08, power_consumption: 0.04, ambient_light: 0, light_status: "OFF", timestamp: "2026-10-14T02:00:10Z" };
+  const boot = planIntervals(null, [off1], Date.parse("2026-10-14T02:00:05Z"));
+  assert(boot.bootstrap === true && boot.newState.last_power_w === 0, "OFF-state bootstrap baseline uses 0 W effective energy power");
+  assert(off1.power_consumption === 0.04, "raw OFF-state power_consumption preserved untouched on reading");
+  const planOff = planIntervals(boot.newState, [off1, off2], Date.parse("2026-10-14T02:00:15Z"));
+  assert(planOff.intervals.length === 1 && planOff.intervals[0].kwh === 0, "consecutive OFF-state residual (0.04 W) integrates 0 kWh");
+  assert(off2.power_consumption === 0.04, "second OFF-state reading preserved untouched");
+
+  const on1 = { key: "r_on1", voltage: 11.78, current: 2.37, power_consumption: 27.95, ambient_light: 1, light_status: "ON", timestamp: "2026-10-14T11:00:00Z" };
+  const on2 = { key: "r_on2", voltage: 11.78, current: 2.37, power_consumption: 27.95, ambient_light: 1, light_status: "ON", timestamp: "2026-10-14T11:00:10Z" };
+  const baseOn = { last_reading_id: "r_on1", last_timestamp: on1.timestamp, last_power_w: 27.95 };
+  const planOn = planIntervals(baseOn, [on1, on2], Date.parse("2026-10-14T11:00:15Z"));
+  assert(planOn.intervals.length === 1 && near(planOn.intervals[0].kwh, (27.95 * (10 / 3600)) / 1000), "calibrated ON-state (27.95 W over 10s) integrates exact kWh");
+}
+
 console.log("\nRESULT: " + pass + " passed, " + fails.length + " failed");
 if (fails.length) { fails.forEach((f) => console.log("  FAILED: " + f)); process.exit(1); }
 

@@ -2,40 +2,10 @@
 // LuminaGrid — Node Management
 // ============================================================
 
-const currentRole = requireRole(["super", "admin", "electrician"]);
+const currentRole = requireRole(["super", "admin"]);
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
-
-async function recordNodeAudit(action, nodeId, summary) {
-  try {
-    await DataService.addAuditLog({
-      action,
-      entity_type: "Node",
-      entity_id: nodeId,
-      summary
-    });
-    return true;
-  } catch (err) {
-    console.warn("Could not save node audit entry:", err);
-    return false;
-  }
-}
-
-function showNodeAuditResult(auditSaved, successMessage, title) {
-  const message = auditSaved
-    ? successMessage
-    : `${successMessage} The audit entry could not be saved; check Firebase rules for /audit_log.`;
-  showNodeToast(message, { type: auditSaved ? "success" : "warning", title });
-}
-
-// Electricians can remove retired node registrations, while registration,
-// settings, editing, and account administration remain administrator actions.
-const electricianReadOnly = currentRole === "electrician";
-if (electricianReadOnly) {
-  document.querySelector(".admin-top-actions")?.setAttribute("hidden", "");
-  document.querySelector(".admin-bottom-actions")?.setAttribute("hidden", "");
-}
 
 async function renderNodeTable() {
   const tbody = document.getElementById("nodeTableBody");
@@ -60,8 +30,8 @@ async function renderNodeTable() {
         <td>${escapeHtml(n.installation_date || "—")}</td>
         <td><span class="status-pill ${n.status === 'Active' ? 'ok' : n.status === 'Faulty' ? 'fault' : 'offline'}">${escapeHtml(n.status === 'Active' ? 'OK' : n.status)}</span></td>
         <td class="node-actions">
-          ${electricianReadOnly ? "" : `<button type="button" class="link-btn" data-node-action="edit" data-streetlight-id="${escapeHtml(String(n.streetlight_id))}">Edit</button>`}
-          ${currentRole === "super" || electricianReadOnly ? `<button type="button" class="link-btn danger" data-node-action="delete" data-streetlight-id="${escapeHtml(String(n.streetlight_id))}">Delete</button>` : ""}
+          <button type="button" class="link-btn" data-node-action="edit" data-streetlight-id="${escapeHtml(String(n.streetlight_id))}">Edit</button>
+          <button type="button" class="link-btn danger" data-node-action="delete" data-streetlight-id="${escapeHtml(String(n.streetlight_id))}">Delete</button>
         </td>
       </tr>
     `;
@@ -162,15 +132,10 @@ document.getElementById("nodeForm").addEventListener("submit", async (e) => {
     // status is "Offline" and last_seen is intentionally absent until a real
     // device heartbeat exists.
     await DataService.upsertStreetlight(record);
-    const auditSaved = await recordNodeAudit(
-      "created",
-      record.streetlight_id,
-      `Registered node ${record.node_id} (${record.pole_number}) at ${record.location}.`
-    );
 
     nodeModal.classList.remove("open");
     e.target.reset();
-    showNodeAuditResult(auditSaved, `Node ${record.node_id} registered successfully.`, "Node Registered");
+    showNodeToast(`Node ${record.node_id} registered successfully.`);
     await renderNodeTable();
   } catch (err) {
     console.error("[node-management] registration failed:", err);
@@ -269,8 +234,8 @@ document.getElementById("configForm").addEventListener("submit", async (e) => {
 
 renderNodeTable();
 
-// Delete only the node registration. Confirm first, block duplicate clicks,
-// and leave its telemetry and historical records intact.
+// Delete only the node registration (Super Admin / Admin). Confirm first,
+// block duplicate clicks, and leave telemetry and historical records intact.
 const deletingNodeIds = new Set();
 document.getElementById("nodeTableBody").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-node-action='delete']");
@@ -285,8 +250,7 @@ document.getElementById("nodeTableBody").addEventListener("click", async (event)
   button.disabled = true;
   try {
     await DataService.deleteStreetlight(id);
-    const auditSaved = await recordNodeAudit("deleted", id, `Deleted node ${label} (streetlight ID ${id}).`);
-    showNodeAuditResult(auditSaved, `${label} deleted from registered nodes.`, "Node Deleted");
+    showNodeToast(`${label} deleted from registered nodes.`);
     await renderNodeTable();
   } catch (err) {
     console.error("[node-management] node deletion failed:", err);
@@ -300,10 +264,10 @@ document.getElementById("nodeTableBody").addEventListener("click", async (event)
   }
 });
 
-// ---------- Edit Node (onclick -> modal -> update) ----------
+// ---------- Edit Node (onclick -> modal -> partial metadata update) ----------
 const editNodeModal = document.getElementById("editNodeModal");
 let editingNodeId = null;
-let editingNodeSnapshot = null;
+let savingEditNode = false;
 
 function openEditNodeModal() {
   if (editNodeModal) editNodeModal.classList.add("open");
@@ -312,7 +276,6 @@ function closeEditNodeModal() {
   if (editNodeModal) {
     editNodeModal.classList.remove("open");
     editingNodeId = null;
-    editingNodeSnapshot = null;
     document.getElementById("editNodeForm").reset();
     document.getElementById("editNodeError").textContent = "";
   }
@@ -325,12 +288,11 @@ async function editNode(streetlightId) {
     return;
   }
   editingNodeId = String(node.streetlight_id);
-  editingNodeSnapshot = { ...node };
   document.getElementById("editNodeId").value = node.node_id || "";
   document.getElementById("editPoleNumber").value = node.pole_number || "";
   document.getElementById("editLocation").value = node.location || node.barangay || "";
-  document.getElementById("editLatitude").value = node.latitude || "";
-  document.getElementById("editLongitude").value = node.longitude || "";
+  document.getElementById("editLatitude").value = node.latitude ?? "";
+  document.getElementById("editLongitude").value = node.longitude ?? "";
   document.getElementById("editStatus").value = node.status || "Offline";
   openEditNodeModal();
 }
@@ -341,40 +303,68 @@ editNodeModal.addEventListener("click", (e) => { if (e.target === editNodeModal)
 
 document.getElementById("editNodeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (savingEditNode || !editingNodeId) return;
   const errBox = document.getElementById("editNodeError");
   errBox.textContent = "";
-  if (!editingNodeId) return;
 
-  const updatedNodeId = document.getElementById("editNodeId").value.trim();
-  const updatedPole = document.getElementById("editPoleNumber").value.trim();
+  const updatedNodeId = String(document.getElementById("editNodeId").value ?? "").trim();
+  const updatedPole = String(document.getElementById("editPoleNumber").value ?? "").trim();
+  const updatedLocation = String(document.getElementById("editLocation").value ?? "").trim();
+  const latRaw = String(document.getElementById("editLatitude").value ?? "").trim();
+  const lngRaw = String(document.getElementById("editLongitude").value ?? "").trim();
+  const latNum = Number(latRaw);
+  const lngNum = Number(lngRaw);
+
+  const errors = [];
+  if (!updatedNodeId) errors.push("Node ID is required.");
+  if (!updatedPole) errors.push("Pole Number is required.");
+  if (!updatedLocation) errors.push("Location Description is required.");
+  if (!latRaw || !Number.isFinite(latNum) || Math.abs(latNum) > 90) {
+    errors.push("Latitude must be a number between -90 and 90.");
+  }
+  if (!lngRaw || !Number.isFinite(lngNum) || Math.abs(lngNum) > 180) {
+    errors.push("Longitude must be a number between -180 and 180.");
+  }
+  if (errors.length) {
+    const msg = errors.join(" ");
+    errBox.textContent = msg;
+    showNodeToast(msg, { type: "error", title: "Validation Error" });
+    return;
+  }
+
+  const saveBtn = document.getElementById("saveEditNodeBtn") ||
+    document.querySelector('#editNodeForm button[type="submit"]');
+  savingEditNode = true;
+  if (saveBtn) saveBtn.disabled = true;
   try {
-    const base = editingNodeSnapshot || (await DataService.getStreetlight(editingNodeId)) || {};
-    const payload = {
-      ...base,
-      streetlight_id: editingNodeId,
+    const existing = await DataService.getStreetlights();
+    const others = (existing || []).filter(n => String(n.streetlight_id) !== String(editingNodeId));
+    if (others.some(n => String(n.node_id || "").trim().toLowerCase() === updatedNodeId.toLowerCase())) {
+      throw new Error(`Node ID "${updatedNodeId}" is already assigned to another node.`);
+    }
+    if (others.some(n => String(n.pole_number || "").trim().toLowerCase() === updatedPole.toLowerCase())) {
+      throw new Error(`Pole Number "${updatedPole}" is already assigned to another node.`);
+    }
+
+    // Partial allowlisted metadata update ONLY: never sends status, last_seen,
+    // or any worker-owned fields, so concurrent worker updates are preserved.
+    await DataService.updateStreetlightMetadata(editingNodeId, {
       node_id: updatedNodeId,
       pole_number: updatedPole,
-      location: String(document.getElementById("editLocation").value ?? "").trim(),
-      latitude: String(document.getElementById("editLatitude").value ?? "").trim(),
-      longitude: String(document.getElementById("editLongitude").value ?? "").trim(),
-      // Operational status is worker-owned; never overwrite it from UI controls.
-      status: base.status || "Offline"
-    };
-    const changedFields = ["node_id", "pole_number", "location", "latitude", "longitude"]
-      .filter((field) => String(base[field] ?? "") !== String(payload[field] ?? ""));
-    await DataService.upsertStreetlight(payload);
+      location: updatedLocation,
+      latitude: latNum,
+      longitude: lngNum
+    });
     const label = updatedNodeId || updatedPole || editingNodeId;
-    const auditSaved = await recordNodeAudit(
-      "updated",
-      editingNodeId,
-      `Updated node ${label}${changedFields.length ? `; changed fields: ${changedFields.join(", ")}.` : "; no displayed fields changed."}`
-    );
     closeEditNodeModal();
-    showNodeAuditResult(auditSaved, `Node ${label} details saved successfully.`, "Node Details Saved");
-    renderNodeTable();
+    showNodeToast(`Node ${label} details saved successfully.`, { title: "Node Details Saved" });
+    await renderNodeTable();
   } catch (err) {
     const msg = err && err.message ? err.message : "Could not update the node. Please try again.";
     errBox.textContent = msg;
     showNodeToast(msg, { type: "error", title: "Update Failed" });
+  } finally {
+    savingEditNode = false;
+    if (saveBtn) saveBtn.disabled = false;
   }
 });

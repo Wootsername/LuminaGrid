@@ -1,0 +1,25 @@
+[Unit]
+Description=LuminaGrid Authenticated Backend Management API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luminagrid
+Group=luminagrid
+WorkingDirectory=/opt/luminagrid
+Environment=NODE_ENV=production
+Environment=LUMINAGRID_API_HOST=127.0.0.1
+Environment=LUMINAGRID_API_PORT=8787
+Environment=LUMINAGRID_LOG_DIR=/var/lib/luminagrid/logs
+Environment=GOOGLE_APPLICATION_CREDENTIALS=/etc/luminagrid/luminagrid-workers-sa.json
+ExecStart=/usr/bin/node /opt/luminagrid/backend/api-server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/luminagrid
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,64 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "lab_ledger": {
+      "$sid": {
+        ".read": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid",
+        ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid && newData.exists() && newData.child('registry/deviceId').val() === data.child('registry/deviceId').val() && newData.child('registry/logicalNode').val() === data.child('registry/logicalNode').val() && newData.child('registry/sid').val() === data.child('registry/sid').val() && newData.child('registry/keyId').val() === data.child('registry/keyId').val() && newData.child('registry/version').val() === data.child('registry/version').val() && newData.child('registry/active').val() === data.child('registry/active').val()"
+      }
+    },
+    "blind": {
+      "$sid": {
+        ".read": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid",
+        ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid"
+      }
+    },
+    "counter": {
+      "$sid": {
+        ".read": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid",
+        ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid"
+      }
+    },
+    "guarded": {
+      "$sid": {
+        ".read": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid",
+        "nonces": {
+          "$nonce": {
+            ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid && !data.exists() && newData.isString()",
+            ".validate": "newData.parent().parent().child('ops').child(newData.val()).child('nonce').val() === $nonce"
+          }
+        },
+        "readings": {
+          "$rid": {
+            ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid && !data.exists() && newData.isString()",
+            ".validate": "newData.parent().parent().child('ops').child(newData.val()).child('readingId').val() === $rid"
+          }
+        },
+        "ops": {
+          "$op": {
+            ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['nonce','readingId']) && newData.parent().parent().child('nonces').child(newData.child('nonce').val()).val() === $op && newData.parent().parent().child('readings').child(newData.child('readingId').val()).val() === $op"
+          }
+        }
+      }
+    },
+    "sensor_reading": {
+      "$sid": {
+        "$rid": {
+          ".read": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid",
+          ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid && root.child('lab_ledger').child($sid).child('registry/active').val() === true && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['current','voltage','ambient_light','power_consumption','light_status','timestamp','reading_id','streetlight_id']) && newData.child('reading_id').val() === $rid && newData.child('streetlight_id').val()+'' === $sid"
+        }
+      }
+    },
+    "streetlight": {
+      "$sid": {
+        "last_seen": {
+          ".read": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid",
+          ".write": "auth != null && auth.uid === 'phase7-ingress' && auth.token.service === 'telemetry-ingress' && auth.token.environment === 'phase7-staging' && auth.token.sid === $sid && root.child('lab_ledger').child($sid).child('registry/active').val() === true && newData.isString() && (!data.exists() || newData.val() >= data.val())"
+        }
+      }
+    }
+  }
+}

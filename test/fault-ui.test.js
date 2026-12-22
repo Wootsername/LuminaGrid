@@ -29,11 +29,11 @@ function setup(type = "Power Fault") {
     addEventListener(event, handler) { this.listeners[event] = handler; }, innerHTML: ""
   }; } };
   const context = vm.createContext({ db, document, console, window: {},
-    sessionStorage: { getItem: k => k === "luminagrid_role" ? "admin" : "u1" },
-    requireRole: () => "admin", paintUserChip() {}, wireLogout() {}, gateNavByRole() {}, formatDateTime: () => "date"
+    sessionStorage: { getItem: k => k === "luminagrid_role" ? "electrician" : "u1" },
+    requireRole: () => "electrician", paintUserChip() {}, wireLogout() {}, gateNavByRole() {}, formatDateTime: () => "date"
   });
   vm.runInContext(source("utils"), context);
-  vm.runInContext('requireRole = () => "admin"; paintUserChip = wireLogout = gateNavByRole = () => {}; formatDateTime = () => "date";', context);
+  vm.runInContext('requireRole = () => "electrician"; paintUserChip = wireLogout = gateNavByRole = () => {}; formatDateTime = () => "date"; pageSession = { profile: {user_id: "u1", role: "electrician"} };', context);
   vm.runInContext(source("telemetry-time"), context);
   vm.runInContext(source("data-service") + "\nglobalThis.DataService = DataService;", context);
   return { store, writes, context, elements, service: context.DataService };
@@ -66,7 +66,7 @@ for (const type of ["Power Fault", "Bulb Fault", "Node Offline"]) {
     const f = setup(type); const dash = source("dashboard");
     const start = dash.indexOf("async function renderFaultBanner");
     const end = dash.indexOf("// ---------- Auto-refresh", start);
-    vm.runInContext('const currentRole = "admin"; async function safeRefresh() {} function showNodeDetail() {}\n' + dash.slice(start, end), f.context);
+    vm.runInContext('const currentRole = "electrician"; const canMaintainDashboard = true; async function safeRefresh() {} function showNodeDetail() {}\n' + dash.slice(start, end), f.context);
     await f.context.renderFaultBanner(await f.service.getFaultReports({ status: "Pending" }), await f.service.getStreetlights());
     assert.equal(f.elements.bannerResolveBtn.disabled, true);
     assert.equal(f.elements.bannerResolveBtn.onclick, null);
@@ -115,6 +115,9 @@ test("fault history filters from report data and Clear filters restores all reco
   assert.match(f.elements.faultTypeFilter.innerHTML, /Bulb Fault/);
   assert.match(f.elements.faultTypeFilter.innerHTML, /Loose Wiring/);
   assert.match(f.elements.severityFilter.innerHTML, /Unspecified/);
+  assert.deepEqual(f.elements.faultTableBody.innerHTML.match(/<strong>f\d+<\/strong>/g), [
+    "<strong>f503</strong>", "<strong>f502</strong>", "<strong>f501</strong>"
+  ]);
 
   f.elements.statusFilter.value = "Resolved";
   f.elements.faultTypeFilter.value = "Bulb Fault";
@@ -139,6 +142,49 @@ test("fault history filters from report data and Clear filters restores all reco
   assert.equal(f.elements.faultDateTo.value, "");
   assert.equal(f.elements.faultSearch.value, "");
   assert.equal(f.elements.faultFilterCount.textContent, "Showing 3 of 3 records");
+});
+
+test("maintenance history is newest first by repair date with and without filters", async () => {
+  const f = setup();
+  f.store.maintenance_record = {
+    m001: { maintenance_id: "m001", repair_status: "Completed", repair_date: "2025-02-02T10:00:00Z" },
+    m002: { maintenance_id: "m002", repair_status: "Completed" },
+    m003: { maintenance_id: "m003", repair_status: "Completed", repair_date: "2025-02-02T19:00:00+08:00" },
+    m004: { maintenance_id: "m004", repair_status: "In Progress", repair_date: "2025-02-02T12:00:00Z" }
+  };
+
+  vm.runInContext(source("maintenance"), f.context);
+  const renderedIds = () => [...f.elements.maintenanceTableBody.innerHTML.matchAll(/<strong>(m\d+)<\/strong>/g)]
+    .map(match => match[1]);
+  await vm.runInContext("loadMaintenanceData()", f.context);
+  assert.deepEqual(renderedIds(), ["m004", "m003", "m001", "m002"]);
+
+  f.elements.maintStatusFilter.value = "Completed";
+  await vm.runInContext("loadMaintenanceData()", f.context);
+  assert.deepEqual(renderedIds(), ["m003", "m001", "m002"]);
+});
+
+test("notifications show the newest sent time across pages and place invalid dates last", async () => {
+  const f = setup();
+  vm.runInContext('requireRole = () => "super"; pageSession.profile.role = "super";', f.context);
+  const notification = (id, sent_at) => ({ notification_id: id, status: "Read", sent_at, user_id: "u1" });
+  f.store.notification = { n020: notification("n020", "2025-02-02T16:00:00Z"), n002: notification("n002", "invalid") };
+  for (let minute = 1; minute < 10; minute++) {
+    const id = `n02${minute}`;
+    f.store.notification[id] = notification(id, `2025-02-02T16:0${minute}:00Z`);
+  }
+  f.store.notification.n001 = notification("n001", "2025-02-02T23:10:05+07:00");
+
+  vm.runInContext(source("notifications"), f.context);
+  await vm.runInContext("loadNotifications()", f.context);
+  const renderedIds = () => [...f.elements.notificationsList.innerHTML.matchAll(/id="notif-(n\d+)"/g)]
+    .map(match => match[1]);
+  assert.deepEqual(renderedIds(), ["n001", "n029", "n028", "n027", "n026", "n025", "n024", "n023", "n022", "n021"]);
+  assert.match(f.elements.notificationsList.innerHTML, /02\/03\/2025,? 12:10:05\sAM/);
+
+  vm.runInContext("goToNotificationPage(2)", f.context);
+  assert.deepEqual(renderedIds(), ["n020", "n002"]);
+  assert.match(f.elements.notificationsList.innerHTML, /data-label="Sent at">—<\/td>/);
 });
 
 test("dashboard refresh is display-only, no dormant evaluator or simulation writers", () => {

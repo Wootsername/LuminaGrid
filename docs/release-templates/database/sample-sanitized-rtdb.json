@@ -1,0 +1,49 @@
+﻿{
+  "system_config": {
+    "energy_rate_per_kwh": 13.6,
+    "power_fault_voltage_v": 3.0,
+    "bulb_fault_current_a": 0.5,
+    "heartbeat_timeout_minutes": 10,
+    "ldr_dusk_threshold": 1,
+    "ldr_dawn_threshold": 0
+  },
+  "counter": {
+    "fault": 500,
+    "notification": 600,
+    "maintenance": 200,
+    "user": 4,
+    "streetlight": 4
+  },
+  "user": {
+    "s001": {
+      "user_id": "s001",
+      "first_name": "Sample",
+      "last_name": "Super Admin",
+      "email": "super@example.invalid",
+      "role": "super",
+      "contact_number": "09000000001",
+      "status": "Active",
+      "created_at": "2026-09-01T00:00:00.000Z"
+    }
+  },
+  "streetlight": {
+    "1": { "streetlight_id": 1, "node_id": "NODE-001", "pole_number": "P-001", "barangay": "Guadalupe", "latitude": 10.3238, "longitude": 123.8835, "installation_date": "2026-09-01", "status": "Active" },
+    "2": { "streetlight_id": 2, "node_id": "NODE-002", "pole_number": "P-002", "barangay": "Guadalupe", "latitude": 10.3229, "longitude": 123.8838, "installation_date": "2026-09-01", "status": "Active" },
+    "3": { "streetlight_id": 3, "node_id": "NODE-003", "pole_number": "P-003", "barangay": "Guadalupe", "latitude": 10.32214, "longitude": 123.88402, "installation_date": "2026-09-01", "status": "Active" },
+    "4": { "streetlight_id": 4, "node_id": "NODE-004", "pole_number": "P-004", "barangay": "Guadalupe", "latitude": 10.3212, "longitude": 123.8844, "installation_date": "2026-09-01", "status": "Active" }
+  },
+  "sensor_reading": {
+    "3": {
+      "r_sample_001": {
+        "streetlight_id": 3,
+        "reading_id": "r_sample_001",
+        "voltage": 11.94,
+        "current": 1.65,
+        "power_consumption": 19.7,
+        "ambient_light": 1,
+        "light_status": "ON",
+        "timestamp": "2026-12-17T01:28:27.000Z"
+      }
+    }
+  }
+}

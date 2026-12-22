@@ -1,0 +1,25 @@
+[Unit]
+Description=LuminaGrid GSM HTTPS Ingestion Gateway (Fail-Closed Staging Default)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luminagrid
+Group=luminagrid
+WorkingDirectory=/opt/luminagrid
+Environment=NODE_ENV=production
+Environment=GOOGLE_APPLICATION_CREDENTIALS=/etc/luminagrid/luminagrid-workers-sa.json
+Environment=LUMINAGRID_LOG_DIR=/var/lib/luminagrid/logs
+Environment=LUMINAGRID_LEDGER_DIR=/var/lib/luminagrid/ledgers
+ExecStart=/usr/bin/node /opt/luminagrid/backend/ingestion-phase22n/src/phase22n-https-ingress.cjs --mode staging --port 8443
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/luminagrid
+
+[Install]
+WantedBy=multi-user.target

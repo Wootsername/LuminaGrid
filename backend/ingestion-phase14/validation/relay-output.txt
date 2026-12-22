@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: native pinned BearSSL and Phase14 HMAC interoperate across raw TCP using RSA
+ok 1 - native pinned BearSSL and Phase14 HMAC interoperate across raw TCP using RSA
+  ---
+  duration_ms: 233.2502
+  type: 'test'
+  ...
+# Subtest: native pinned BearSSL and Phase14 HMAC interoperate across raw TCP using ECDSA with intermediate
+ok 2 - native pinned BearSSL and Phase14 HMAC interoperate across raw TCP using ECDSA with intermediate
+  ---
+  duration_ms: 165.8137
+  type: 'test'
+  ...
+# Subtest: transparent relay keeps backend strict Host, header and HMAC rejection intact
+ok 3 - transparent relay keeps backend strict Host, header and HMAC rejection intact
+  ---
+  duration_ms: 194.8538
+  type: 'test'
+  ...
+# Subtest: native BearSSL rejects wrong root and does not send signed HTTP
+ok 4 - native BearSSL rejects wrong root and does not send signed HTTP
+  ---
+  duration_ms: 146.3676
+  type: 'test'
+  ...
+# Subtest: native BearSSL checks certificate hostname independently of SNI server routing
+ok 5 - native BearSSL checks certificate hostname independently of SNI server routing
+  ---
+  duration_ms: 32.845
+  type: 'test'
+  ...
+# Subtest: receipt client preserves its journal after generic, mismatched or incomplete 404 and unexpected 200
+ok 6 - receipt client preserves its journal after generic, mismatched or incomplete 404 and unexpected 200
+  ---
+  duration_ms: 85.2568
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 988.4625

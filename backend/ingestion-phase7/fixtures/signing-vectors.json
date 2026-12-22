@@ -1,0 +1,61 @@
+{
+  "synthetic_only": true,
+  "vectors": [
+    {
+      "sample": {
+        "current": 1.8,
+        "voltage": 12,
+        "ambient_light": 1,
+        "power_consumption": 21.6,
+        "light_status": "ON",
+        "timestamp": "2026-11-18T00:00:00.000Z",
+        "reading_id": "r_1_abcd",
+        "streetlight_id": 1
+      },
+      "meta": {
+        "method": "POST",
+        "path": "/v1/device/telemetry",
+        "audience": "luminagrid-phase7-staging-v1",
+        "deviceId": "synthetic-device-a",
+        "keyId": "synthetic-key-a",
+        "version": "1",
+        "timestamp": "2026-11-18T00:00:00.000Z",
+        "nonce": "00000000000000000000000000000001",
+        "requestId": "00000000000000000000000000000011"
+      },
+      "body": "{\"current\":1.800,\"voltage\":12.00,\"ambient_light\":1,\"power_consumption\":21.60,\"light_status\":\"ON\",\"timestamp\":\"2026-11-18T00:00:00.000Z\",\"reading_id\":\"r_1_abcd\",\"streetlight_id\":1}",
+      "digest": "5f41fe2955a2944487c965cbe4fe546d861a78b93b9bac4a47e9a73268e54f14",
+      "canonical": "LUMINAGRID-HMAC-SHA256-V1\nluminagrid-phase7-staging-v1\nPOST\n/v1/device/telemetry\nsynthetic-device-a\nsynthetic-key-a\n1\n2026-11-18T00:00:00.000Z\n00000000000000000000000000000001\n00000000000000000000000000000011\n5f41fe2955a2944487c965cbe4fe546d861a78b93b9bac4a47e9a73268e54f14\n",
+      "signature": "1fd642c1a5d6c0fc8426365f686046836d5f230770abc2ce214d2d28cc270792",
+      "syntheticByte": 17
+    },
+    {
+      "sample": {
+        "current": 1.8,
+        "voltage": 12,
+        "ambient_light": 1,
+        "power_consumption": 21.6,
+        "light_status": "ON",
+        "timestamp": "2026-11-18T00:00:00.000Z",
+        "reading_id": "r_2_abcd",
+        "streetlight_id": 3
+      },
+      "meta": {
+        "method": "POST",
+        "path": "/v1/device/telemetry",
+        "audience": "luminagrid-phase7-staging-v1",
+        "deviceId": "synthetic-device-b",
+        "keyId": "synthetic-key-b",
+        "version": "1",
+        "timestamp": "2026-11-18T00:00:00.000Z",
+        "nonce": "00000000000000000000000000000002",
+        "requestId": "00000000000000000000000000000012"
+      },
+      "body": "{\"current\":1.800,\"voltage\":12.00,\"ambient_light\":1,\"power_consumption\":21.60,\"light_status\":\"ON\",\"timestamp\":\"2026-11-18T00:00:00.000Z\",\"reading_id\":\"r_2_abcd\",\"streetlight_id\":3}",
+      "digest": "0e3ebe4843ab5835617156e8f8cd7c24a106a8cbcb3488890e3c0dfe31ea88c0",
+      "canonical": "LUMINAGRID-HMAC-SHA256-V1\nluminagrid-phase7-staging-v1\nPOST\n/v1/device/telemetry\nsynthetic-device-b\nsynthetic-key-b\n1\n2026-11-18T00:00:00.000Z\n00000000000000000000000000000002\n00000000000000000000000000000012\n0e3ebe4843ab5835617156e8f8cd7c24a106a8cbcb3488890e3c0dfe31ea88c0\n",
+      "signature": "690b15e861fac3ede618798545affe899a4bedef89f10f65eb5705b791e777e5",
+      "syntheticByte": 51
+    }
+  ]
+}

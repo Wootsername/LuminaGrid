@@ -1,0 +1,11 @@
+{
+  "phase7": {
+    "directory": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase10-P7TLS-u410fpyo",
+    "synthetic_localhost_only": true
+  },
+  "phase8": {
+    "directory": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\LuminaGrid-Phase10-P8TLS-rfwty6of",
+    "host": "ingest.luminagrid.test",
+    "scope": "offline localhost only"
+  }
+}

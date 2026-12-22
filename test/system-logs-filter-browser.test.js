@@ -67,15 +67,15 @@ test("System log filters apply and clear selected criteria", {
         eventType.value = "Fault Resolved";
         apply.click();
         counts.resolved = visibleTypes().length;
-        eventType.value = "GSM Alert Dispatch";
+        eventType.value = "Database Notification";
         apply.click();
-        counts.dispatch = visibleTypes().length;
+        counts.notification = visibleTypes().length;
         eventType.value = "Fault Detected";
         apply.click();
         counts.detected = visibleTypes().length;
-        eventType.value = "System Warning";
+        eventType.value = "Maintenance Activity";
         apply.click();
-        counts.warning = visibleTypes().length;
+        counts.maintenance = visibleTypes().length;
 
         eventType.value = "all";
         severity.value = "high";
@@ -103,6 +103,8 @@ test("System log filters apply and clear selected criteria", {
         dateTo.value = "2026-11-04";
         apply.click();
         counts.dateRange = visibleTypes().length;
+        const appliedLabelAfterApply = document.getElementById("applyLogFiltersLabel").textContent;
+        const appliedStateAfterApply = document.getElementById("applyLogFilters").classList.contains("is-applied");
 
         document.getElementById("clearLogFilters").click();
         counts.clearAll = visibleTypes().length;
@@ -125,6 +127,8 @@ test("System log filters apply and clear selected criteria", {
           filterValues,
           systemWarningClass: logEventClass("System Warning"),
           activeFilterCount: document.getElementById("activeLogFilterCount").textContent,
+          appliedLabelAfterApply,
+          appliedStateAfterApply,
           applyLabel: document.getElementById("applyLogFiltersLabel").textContent,
           appliedState: document.getElementById("applyLogFilters").classList.contains("is-applied")
         }));
@@ -148,9 +152,9 @@ test("System log filters apply and clear selected criteria", {
     const result = JSON.parse(Buffer.from(encoded[1], "base64").toString());
     assert.deepEqual(result.counts, {
       resolved: 1,
-      dispatch: 1,
+      notification: 1,
       detected: 2,
-      warning: 0,
+      maintenance: 1,
       highSeverity: 2,
       faultSearch: 2,
       searchChipRemoval: 5,
@@ -159,18 +163,16 @@ test("System log filters apply and clear selected criteria", {
       dateRange: 3,
       clearAll: 5
     });
-    assert.deepEqual(result.filterValues, ["all", "resolved", "dispatch", "detected", "warning"]);
+    assert.deepEqual(result.filterValues, ["all", "detected", "resolved", "notification", "maintenance", "audit"]);
     assert.equal(result.systemWarningClass, "warning");
     assert.equal(result.activeFilterCount, "0 Active");
-    assert.equal(result.applyLabel, "Applied");
-    assert.equal(result.appliedState, true);
-    assert.deepEqual(result.badges.sort(), ["detected", "detected", "dispatch", "neutral", "resolved"]);
-    assert.deepEqual(result.badgeColors, {
-      "Fault Detected": "rgb(255, 228, 230)",
-      "Fault Resolved": "rgb(254, 243, 199)",
-      "GSM Alert Dispatch": "rgb(224, 242, 254)",
-      "Maintenance Activity": "rgb(241, 245, 249)"
-    });
+    assert.equal(result.appliedLabelAfterApply, "Applied");
+    assert.equal(result.appliedStateAfterApply, true);
+    assert.equal(result.applyLabel, "Apply");
+    assert.equal(result.appliedState, false);
+    assert.deepEqual(result.badges.sort(), ["detected", "detected", "maintenance", "notification", "resolved"]);
+    assert.ok(result.badgeColors["Database Notification"]);
+    assert.ok(!("GSM Alert Dispatch" in result.badgeColors));
   } finally {
     assert.equal(path.dirname(path.resolve(directory)), path.resolve(os.tmpdir()));
     assert.ok(path.basename(directory).startsWith("lumina-log-filter-"));

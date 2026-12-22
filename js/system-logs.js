@@ -1,5 +1,5 @@
 // ============================================================
-// LuminaGrid — System Logs
+// LuminaGrid — System Logs & Trusted Admin Audit History
 // ============================================================
 
 const currentRole = requireRole(["super", "admin"]);
@@ -177,29 +177,38 @@ function applyLogFilters(showAppliedState = true, keepPage = false) {
 
   const filters = getAppliedLogFilters();
   const search = filters.search.toLowerCase();
-  const from = filters.dateFrom ? new Date(`${filters.dateFrom}T00:00:00`) : null;
-  const to = filters.dateTo ? new Date(`${filters.dateTo}T23:59:59.999`) : null;
   const rows = Array.from(tbody.querySelectorAll("tr[data-event-type]"));
   const matchingRows = [];
+
+  const toManilaDay = (rawTime) => {
+    if (!rawTime) return "";
+    const trimmed = String(rawTime).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const d = new Date(trimmed);
+    if (!Number.isFinite(d.getTime())) return "";
+    return typeof _manilaDayString === "function"
+      ? _manilaDayString(d)
+      : d.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  };
 
   rows.forEach((row) => {
     const type = row.dataset.eventType;
     const rawTime = row.dataset.logTime;
-    const time = new Date(rawTime);
-    const logTimeIsValid = !Number.isNaN(time.getTime());
+    const logDay = toManilaDay(rawTime);
     const matchesEvent = filters.eventType === "all" || type === filters.eventType;
     const matchesSeverity = filters.severity === "all" ||
       (row.dataset.severity || "").toLowerCase() === filters.severity;
     const matchesPeriod = !filters.dateMode ||
       typeof matchesDateFilter !== "function" ||
       matchesDateFilter(rawTime, filters.dateMode, filters.specificDate);
-    const matchesFrom = !from || (logTimeIsValid && time >= from);
-    const matchesTo = !to || (logTimeIsValid && time <= to);
+    const matchesFrom = !filters.dateFrom || (Boolean(logDay) && logDay >= filters.dateFrom);
+    const matchesTo = !filters.dateTo || (Boolean(logDay) && logDay <= filters.dateTo);
     const searchableText = `${row.dataset.searchText || ""} ${row.textContent}`.toLowerCase();
     const matchesSearch = !search || searchableText.includes(search);
     const matches = matchesEvent && matchesSeverity && matchesPeriod && matchesFrom && matchesTo && matchesSearch;
     row.dataset.filterMatch = matches ? "true" : "false";
     if (matches) matchingRows.push(row);
+    else row.hidden = true;
   });
 
   const visibleCount = matchingRows.length;
@@ -260,6 +269,94 @@ function clearLogFilters() {
   applyLogFilters();
 }
 
+function totalLogPages() {
+  const matched = document.querySelectorAll('#logTableBody tr[data-event-type][data-filter-match="true"]').length;
+  return Math.max(1, Math.ceil(matched / currentLogPageSize));
+}
+
+function csvCell(value) {
+  let text = String(value == null ? "" : value).replace(/[\r\n]+/g, " ");
+  // Prevent spreadsheet software from interpreting exported text as a formula.
+  if (/^\s*[=+@-]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function buildFilteredLogsCsv() {
+  const tbody = document.getElementById("logTableBody");
+  if (!tbody) return "";
+  // Export ALL rows matching active filters across every page (not only the current visible page).
+  const matchedRows = Array.from(tbody.querySelectorAll('tr[data-event-type][data-filter-match="true"]'));
+  const records = [["Timestamp (Asia/Manila)", "Event Type", "Details & Message"]];
+  matchedRows.forEach((row) => {
+    records.push(Array.from(row.cells).slice(0, 3).map((cell) => cell.textContent.trim()));
+  });
+  return "\uFEFF" + records.map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
+
+function exportVisibleLogsCsv() {
+  const csv = buildFilteredLogsCsv();
+  if (!csv) return;
+  const manilaDay = typeof _manilaDayString === "function"
+    ? _manilaDayString(new Date())
+    : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `luminagrid-system-logs-${manilaDay}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function formatAuditEntry(entry) {
+  const rawTs = entry && entry.timestamp;
+  let time = "";
+  if (typeof rawTs === "number" && Number.isFinite(rawTs)) {
+    time = new Date(rawTs).toISOString();
+  } else if (typeof rawTs === "string" && /^\d+$/.test(rawTs.trim())) {
+    time = new Date(Number(rawTs.trim())).toISOString();
+  } else if (rawTs) {
+    time = String(rawTs);
+  }
+
+  const actorName = entry.actor_name || entry.actor_user_id || "System";
+  const actorIdSuffix = entry.actor_name && entry.actor_user_id ? `, ID ${entry.actor_user_id}` : "";
+  const actorRole = entry.actor_role || "system";
+  const actor = `${actorName}${actorIdSuffix} (${actorRole})`;
+
+  let detail = "";
+  if (entry.summary) {
+    const actionLabel = entry.action ? ` [${entry.action}]` : "";
+    const outcomeLabel = entry.outcome && entry.outcome !== "success" ? ` (${entry.outcome})` : "";
+    detail = `${actor}${actionLabel}${outcomeLabel}: ${entry.summary}`.trim();
+  } else if (entry.entity_type || entry.entity_id) {
+    detail = `${actor} ${entry.action || "updated"} ${String(entry.entity_type || "record").toLowerCase()} ${entry.entity_id || "—"}.`.trim();
+  } else {
+    const target = entry.target ? ` on ${entry.target}` : "";
+    const outcome = entry.outcome && entry.outcome !== "success" ? ` (${entry.outcome})` : "";
+    const extra = entry.details && typeof entry.details === "object"
+      ? Object.entries(entry.details)
+          .filter(([, v]) => v !== null && v !== undefined && v !== "")
+          .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(",") : String(v)}`)
+          .join(", ")
+      : "";
+    detail = `${actor} performed ${entry.action || "ACTION"}${target}${outcome}.${extra ? " " + extra : ""}`.trim();
+  }
+
+  return {
+    time,
+    type: "Admin Audit",
+    detail,
+    severity: entry.outcome && entry.outcome !== "success" ? "medium" : "",
+    searchText: [
+      entry.audit_id, entry.actor_name, entry.actor_user_id, entry.actor_role,
+      entry.action, entry.target, entry.entity_type, entry.entity_id,
+      entry.outcome, entry.summary, detail
+    ].filter(Boolean).join(" ")
+  };
+}
+
 function wireLogFilters() {
   const controls = getLogFilterControls();
   const apply = document.getElementById("applyLogFilters");
@@ -301,6 +398,7 @@ function wireLogFilters() {
   if (apply) apply.addEventListener("click", () => applyLogFilters("explicit"));
   if (clearAll) clearAll.addEventListener("click", clearLogFilters);
   if (exportButton) exportButton.addEventListener("click", exportVisibleLogsCsv);
+
   const pagination = document.getElementById("logPagination");
   const pageSize = document.getElementById("logPageSize");
   const pageJump = document.getElementById("logPageJump");
@@ -337,6 +435,7 @@ function wireLogFilters() {
       applyLogFilters(false, true);
     });
   }
+
   if (clearSearch && controls.search) {
     clearSearch.addEventListener("click", () => {
       controls.search.value = "";
@@ -356,53 +455,28 @@ function wireLogFilters() {
   updateSearchClearButton();
 }
 
-function totalLogPages() {
-  const matched = document.querySelectorAll('#logTableBody tr[data-event-type][data-filter-match="true"]').length;
-  return Math.max(1, Math.ceil(matched / currentLogPageSize));
-}
-
-function csvCell(value) {
-  let text = String(value == null ? "" : value).replace(/[\r\n]+/g, " ");
-  // Prevent spreadsheet software from interpreting exported text as a formula.
-  if (/^\s*[=+@-]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
-}
-
-function exportVisibleLogsCsv() {
-  const tbody = document.getElementById("logTableBody");
-  if (!tbody) return;
-  const visibleRows = Array.from(tbody.querySelectorAll('tr[data-event-type][data-filter-match="true"]'));
-  const records = [["Timestamp", "Event Type", "Details & Message"]];
-  visibleRows.forEach((row) => {
-    records.push(Array.from(row.cells).slice(0, 3).map((cell) => cell.textContent.trim()));
-  });
-  const csv = "\uFEFF" + records.map((row) => row.map(csvCell).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `luminagrid-system-logs-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
 async function renderLogs() {
   const tbody = document.getElementById("logTableBody");
   try {
     if (typeof waitForFirebaseAuth === "function") await waitForFirebaseAuth();
     const reports = await DataService.getFaultReports();
-    const notifications = await DataService.getNotifications();
+    const notifications = typeof DataService.getSystemNotificationLog === "function"
+      ? await DataService.getSystemNotificationLog()
+      : await DataService.getNotifications();
     const maintenance = await DataService.getMaintenanceRecords();
     const streetlights = await DataService.getStreetlights();
+
     let auditEntries = [];
     let auditReadFailed = false;
-    try {
-      auditEntries = await DataService.getAuditLogs();
-    } catch (auditErr) {
-      auditReadFailed = true;
-      console.warn("Could not load admin audit entries:", auditErr);
+    if (typeof DataService.getAuditLogs === "function") {
+      try {
+        auditEntries = await DataService.getAuditLogs(250);
+      } catch (auditErr) {
+        auditReadFailed = true;
+        console.warn("Could not load admin audit entries:", auditErr);
+      }
     }
+
     const faultById = Object.fromEntries(reports.map(r => [r.fault_id, r]));
     const nodeById = Object.fromEntries(streetlights.map(s => [s.streetlight_id, s]));
 
@@ -443,7 +517,7 @@ async function renderLogs() {
             ? `Fault ${fault.fault_id} at Node ${nodeLabel} has been resolved. The node is back online.`
             : (n.message || "Fault resolved. The node is back online."))
         : (fault && node
-            ? `Fault detected at Node ${nodeLabel} — ${fault.fault_type}. ${fault.description || ''}`
+            ? `Fault detected at Node ${nodeLabel} — ${fault.fault_type}. ${fault.description || ""}`
             : (n.message || "Notification sent."));
       logs.push({
         time: n.sent_at,
@@ -470,30 +544,15 @@ async function renderLogs() {
     });
 
     auditEntries.forEach(entry => {
-      const timestamp = Number(entry.timestamp);
-      const time = Number.isFinite(timestamp)
-        ? new Date(timestamp).toISOString()
-        : entry.timestamp;
-      const actorId = entry.actor_user_id ? `, ID ${entry.actor_user_id}` : "";
-      const actor = `${entry.actor_name || "Unknown user"}${actorId} (${entry.actor_role || "unknown"})`;
-      const detail = `${actor} ${entry.action || "updated"} ${String(entry.entity_type || "record").toLowerCase()} ${entry.entity_id || "—"}. ${entry.summary || ""}`.trim();
-      logs.push({
-        time,
-        type: "Admin Audit",
-        detail,
-        severity: "",
-        searchText: [
-          entry.actor_name, entry.actor_user_id, entry.actor_role, entry.action,
-          entry.entity_type, entry.entity_id, entry.summary, detail
-        ].filter(Boolean).join(" ")
-      });
+      if (!entry || typeof entry !== "object") return;
+      logs.push(formatAuditEntry(entry));
     });
 
     if (auditReadFailed) {
       logs.push({
         time: new Date().toISOString(),
         type: "System Warning",
-        detail: "Could not load admin audit entries. Check Firebase read rules for /audit_log.",
+        detail: "Could not load admin audit entries. Verify backend API or Firebase read permissions for /audit_log.",
         severity: "medium",
         searchText: "audit_log permission read rules"
       });

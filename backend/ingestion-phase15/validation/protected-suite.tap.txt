@@ -1,0 +1,113 @@
+{"check":"non-root read-only snapshot","result":"PASS","mode":"0440 / 0550"}
+TAP version 13
+# Subtest: runtime pin verifies the running executable and refuses a replaced path or old SQLite
+ok 1 - runtime pin verifies the running executable and refuses a replaced path or old SQLite
+  ---
+  duration_ms: 101.680009
+  type: 'test'
+  ...
+# Subtest: approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+ok 2 - approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+  ---
+  duration_ms: 170.199285
+  type: 'test'
+  ...
+# Subtest: wrong key, wrong version, and both cross-node requests are denied
+ok 3 - wrong key, wrong version, and both cross-node requests are denied
+  ---
+  duration_ms: 138.571349
+  type: 'test'
+  ...
+# Subtest: missing head, wrong head digest and generation, bad signature, or expired approval fail before locking
+ok 4 - missing head, wrong head digest and generation, bad signature, or expired approval fail before locking
+  ---
+  duration_ms: 683.004358
+  type: 'test'
+  ...
+# Subtest: signed authority must match the SQLite registry identity and revoked state
+ok 5 - signed authority must match the SQLite registry identity and revoked state
+  ---
+  duration_ms: 199.617105
+  type: 'test'
+  ...
+# Subtest: independent current head blocks an older schema-valid backup and its signed approval
+ok 6 - independent current head blocks an older schema-valid backup and its signed approval
+  ---
+  duration_ms: 182.461593
+  type: 'test'
+  ...
+# Subtest: missing snapshot and unsafe sidecars are refused without implicit creation
+ok 7 - missing snapshot and unsafe sidecars are refused without implicit creation
+  ---
+  duration_ms: 174.918541
+  type: 'test'
+  ...
+# Subtest: missing, oversized, substituted or public fixture key cannot start the service
+ok 8 - missing, oversized, substituted or public fixture key cannot start the service
+  ---
+  duration_ms: 406.779549
+  type: 'test'
+  ...
+# Subtest: provider recovers after a key source restart and never serves cached key material
+ok 9 - provider recovers after a key source restart and never serves cached key material
+  ---
+  duration_ms: 129.094134
+  type: 'test'
+  ...
+# Subtest: issued key leases are wiped after the evaluator turn and retain no reusable cache
+ok 10 - issued key leases are wiped after the evaluator turn and retain no reusable cache
+  ---
+  duration_ms: 32.716607
+  type: 'test'
+  ...
+# Subtest: provider timeout cancels a read and never authorizes the timed-out request
+ok 11 - provider timeout cancels a read and never authorizes the timed-out request
+  ---
+  duration_ms: 218.187463
+  type: 'test'
+  ...
+# Subtest: concurrent rotation invalidates an in-flight key lease and a stale head cannot reopen it
+ok 12 - concurrent rotation invalidates an in-flight key lease and a stale head cannot reopen it
+  ---
+  duration_ms: 141.262443
+  type: 'test'
+  ...
+# Subtest: missing current authority or expired lease stops authentication after startup
+ok 13 - missing current authority or expired lease stops authentication after startup
+  ---
+  duration_ms: 134.706311
+  type: 'test'
+  ...
+# Subtest: protected file policy rejects broad modes, wrong owners, hard links and oversized reads
+ok 14 - protected file policy rejects broad modes, wrong owners, hard links and oversized reads
+  ---
+  duration_ms: 24.650027
+  type: 'test'
+  ...
+# Subtest: production profile and public listener are refused in fixture scope
+ok 15 - production profile and public listener are refused in fixture scope
+  ---
+  duration_ms: 513.111339
+  type: 'test'
+  ...
+# Subtest: fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+ok 16 - fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+  ---
+  duration_ms: 1122.048215
+  type: 'test'
+  ...
+# Subtest: an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+ok 17 - an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+  ---
+  duration_ms: 465.105018
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5086.216706

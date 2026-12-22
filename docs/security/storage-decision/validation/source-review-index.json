@@ -1,0 +1,347 @@
+{
+  "scope": "Reviewed source/protocol/worker and prior decision evidence; no credentials printed",
+  "files": [
+    {
+      "path": "backend/ingestion-phase7/src/engine.cjs",
+      "bytes": 3664,
+      "sha256": "d9ede158f51674a30e29c94defb5bfbc1ca91a433fca3febfbb2e7ca45fa2ec0",
+      "functions": [],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase7/src/firebase-adapter.cjs",
+      "bytes": 5510,
+      "sha256": "5cdda6d38bd68b52756c3433caccf2b81b3a85b807c2b9bb022a031526ef4d8d",
+      "functions": [
+        "call",
+        "checkToken",
+        "createRestrictedFirebaseAdapter",
+        "sid"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase7/src/https-service.cjs",
+      "bytes": 3441,
+      "sha256": "eb9f6b48ac4e925d9046258e7d7839f22ed9b08cefd33141fc1bfd94029506cd",
+      "functions": [
+        "createIngestionServer",
+        "listenLocal",
+        "send"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase7/src/ledger.cjs",
+      "bytes": 6198,
+      "sha256": "ec4c3fe82ff38e854ff99a8dbd4e121ee0df3ed84bec2adbf2fb584254747fdd",
+      "functions": [],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase7/src/local.cjs",
+      "bytes": 2847,
+      "sha256": "c004d23d766a2832ccce4988136df0e70d324a1ec3681db7ac88996a426bc69b",
+      "functions": [
+        "main",
+        "pass",
+        "stop"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase7/src/protocol.cjs",
+      "bytes": 3537,
+      "sha256": "808d69ba8eb4bfe2558f989b24cf2319b194628a23db5b5c8c6dbb1c9004d054",
+      "functions": [
+        "canonical",
+        "canonicalPayload",
+        "deny",
+        "fixed",
+        "mac",
+        "metadata",
+        "parseBody",
+        "sha",
+        "utc",
+        "validMac"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase8/src/service.cjs",
+      "bytes": 3711,
+      "sha256": "49a9c3b1f7685d8a9a40193da04a52a85fdf5bf1b15d439720674140e18dd840",
+      "functions": [
+        "createLocalService"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/bootstrap.cjs",
+      "bytes": 6602,
+      "sha256": "c5ed8f7e0e8bef5bce55718f2a5116eb155ad40eb149b2be453e65fba207de8a",
+      "functions": [
+        "early",
+        "startReceiptOnly"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/cli.cjs",
+      "bytes": 1335,
+      "sha256": "6381b5e86fcb9dba68303b0f7e596c213ee40c7e5d1d4968a39c8a7a470f5272",
+      "functions": [
+        "main"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/config.cjs",
+      "bytes": 4334,
+      "sha256": "49be481750e4aaf6d12f1baf712de60dc71dc7f9da2c4a4bb6ba50fe55046cbf",
+      "functions": [
+        "dns",
+        "freeze",
+        "readConfig",
+        "validateConfig"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/errors.cjs",
+      "bytes": 196,
+      "sha256": "d06c4be2d5c5b37b67255b6d39a1145b23bdc8235e95c82f72d004bad1058d30",
+      "functions": [
+        "reject"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/instance-lock.cjs",
+      "bytes": 1899,
+      "sha256": "3da119cf00034038b83c95df3e803b8c9a53565f53d10e54334215a292fa1291",
+      "functions": [
+        "acquireInstanceLock",
+        "expectedInstanceLockPath",
+        "prepareInstanceLockPath"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/logging.cjs",
+      "bytes": 893,
+      "sha256": "fc4334ee52f34f7a695d1c65468d119ed8db50d48510b857e782c46ba7118b75",
+      "functions": [
+        "decisionLog"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/read-only-ledger.cjs",
+      "bytes": 3678,
+      "sha256": "f00026b3d6b8be145bf68473696f64b02be184205eb43448dcf0b94ba34a2bf1",
+      "functions": [
+        "checkSchema",
+        "openReadOnlyLedger",
+        "readAuthorizer"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/receipt.cjs",
+      "bytes": 4981,
+      "sha256": "26c7b2b3e5ac0432616e9021d8c236e648fbe9e0e9e6b99a45481ee69dfe85f3",
+      "functions": [
+        "createReceiptEvaluator",
+        "readKey",
+        "result"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase10/src/tls-profile.cjs",
+      "bytes": 1665,
+      "sha256": "27cb71660f8f0ba6def864bfc01d0637988cdcef20ad1db53e7fab5b6d84156e",
+      "functions": [
+        "loadTlsProfile",
+        "readBounded"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/energy-worker.js",
+      "bytes": 11034,
+      "sha256": "fa273e56ce10246da316ff23a82b65abced86de38274517879ae991cf1e5ac5e",
+      "functions": [
+        "applySegment",
+        "commitInterval",
+        "finish",
+        "listNodeIds",
+        "main",
+        "processNode",
+        "readRate",
+        "runOnce"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/energy-service.js",
+      "bytes": 6754,
+      "sha256": "19a2ddcd0be2f75f8cc1a58dabd25547e0fb093b96ab8e74757b6154826d6587",
+      "functions": [
+        "_manilaParts",
+        "costFor",
+        "integrateIntervalKwh",
+        "intervalKey",
+        "manilaDayKey",
+        "manilaDayStartMs",
+        "manilaMonthKey",
+        "mkState",
+        "planIntervals",
+        "splitByDay"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/fault-worker.js",
+      "bytes": 23267,
+      "sha256": "2c8f9afa9dd67551c9d432b72e37c6b000253b837dfca81ee74a60cf76dcb3d0",
+      "functions": [
+        "applyEvent",
+        "buildNotificationPlanLocked",
+        "claimNode",
+        "createFaultWorker",
+        "decisions",
+        "diagnostic",
+        "eventSummary",
+        "formatWorkerResult",
+        "latestReading",
+        "latestReadingEntry",
+        "main",
+        "nextFaultIdLocked",
+        "nextNumber",
+        "pendingFor",
+        "plannedAction",
+        "processNode",
+        "readLatestReading",
+        "readLatestSnapshot",
+        "runOnce",
+        "stateRoot",
+        "steadyReason",
+        "timestampDiagnostic"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/fault-service.js",
+      "bytes": 9395,
+      "sha256": "84a7d90659d25e9284c8eb6009686d476f61a82f9a4ab2ac4b2c6d87c8bef57a",
+      "functions": [
+        "classifyHardwareState",
+        "computeDesiredStatus",
+        "faultAlertMessage",
+        "heartbeatState",
+        "isHardwareTelemetryFresh",
+        "nodeLabel",
+        "planFaultActions",
+        "resolutionMessage"
+      ],
+      "sections": []
+    },
+    {
+      "path": "backend/ingestion-phase7/rules/staging-ingress.rules.json",
+      "bytes": 2785,
+      "sha256": "6712fa470be580960b56f2e594b66534a15ab5c44d69b75e52de725e1748d9b8",
+      "functions": [],
+      "sections": []
+    },
+    {
+      "path": "docs/security/phase7/ADR-007.md",
+      "bytes": 10011,
+      "sha256": "3535fd7ebb4bc7864f5b5c718bc2c9650627e00e34ab308143fb2ec0038ff3c5",
+      "functions": [],
+      "sections": [
+        "ADR-007: isolated authenticated ingestion for the four-node pilot\r",
+        "Identity and scope\r",
+        "Decision and trust boundary\r",
+        "Replay, recovery and commit semantics\r",
+        "Firebase permission boundary\r",
+        "Consequences and deployment blockers\r",
+        "Evidence\r"
+      ]
+    },
+    {
+      "path": "docs/security/phase8/ARCHITECTURE_AND_OPERATIONS.md",
+      "bytes": 13723,
+      "sha256": "6e0902352b4e486ecc1f927364ae998ee8d31e54b4d0462d02b60b8f69499ede",
+      "functions": [],
+      "sections": [
+        "Phase 8 architecture, credentials and service durability\r",
+        "Identity and preserved source\r",
+        "Transport and signing composition\r",
+        "Non-writing first-test policy without another signing protocol\r",
+        "Client persistence and ambiguous outcomes\r",
+        "Cloud prerequisites and credential proposal\r",
+        "Hosting/storage decision\r"
+      ]
+    },
+    {
+      "path": "docs/security/phase9/TOKEN_ISSUER_AND_REFRESH_DESIGN.md",
+      "bytes": 6861,
+      "sha256": "24c6166a60fc18b73e574128f426a811b6a15782fca8334efca02c4835b2ebce",
+      "functions": [],
+      "sections": [
+        "Restricted token issuer and refresh design\r",
+        "Confirmed current adapter and Phase9 gap\r",
+        "Recommended next implementation, separate review required\r",
+        "Issuer boundary\r",
+        "Cache/refresh/failure policy\r",
+        "Required genuine-token verification\r"
+      ]
+    },
+    {
+      "path": "docs/security/phase9/HOSTING_AND_DURABILITY_DECISION.md",
+      "bytes": 7477,
+      "sha256": "414726e2e9ae984cc8a442f31a49466b650574c03ba4ea7034a2a7e420e52f95",
+      "functions": [],
+      "sections": [
+        "Hosting and durability decision",
+        "Comparison",
+        "Concrete proposed topology",
+        "Planning costs, USD, checked 2026-11-18",
+        "Required durability acceptance",
+        "If OptionB becomes necessary"
+      ]
+    },
+    {
+      "path": "docs/security/phase10/PHASE10_IMPLEMENTATION_REPORT.md",
+      "bytes": 12581,
+      "sha256": "b552c259394d201c570b00d70ec4e1642a1b3cd1f696fffa61a29408e04ebac6",
+      "functions": [],
+      "sections": [
+        "LuminaGrid Phase 10 implementation report",
+        "Implemented result",
+        "Authentication, receipt semantics and no-write evidence",
+        "TLS, process and secret-provider controls",
+        "Final test results",
+        "Prepared operating documents",
+        "Preservation and exact scope",
+        "Remaining blockers and next actions"
+      ]
+    },
+    {
+      "path": "docs/security/phase10/HOSTING_AND_RECOVERY.md",
+      "bytes": 8776,
+      "sha256": "a72e1d9ae339a7e971367a4601af19347300cc149f6908552d5c3a3ff05fc4ca",
+      "functions": [],
+      "sections": [
+        "Disabled single-host Linux proposal and recovery checklist\r",
+        "Runtime and deployment gate\r",
+        "Proposed filesystem and supervision\r",
+        "Network and certificate lifecycle\r",
+        "Single-instance, shutdown and restart\r",
+        "Backup, restore and rollback checklist\r"
+      ]
+    }
+  ]
+}

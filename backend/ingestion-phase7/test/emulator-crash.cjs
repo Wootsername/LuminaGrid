@@ -1,0 +1,12 @@
+'use strict';
+const path=require('node:path');
+const {createMockUserToken}=require('@firebase/util');
+const {Ledger}=require('../src/ledger.cjs'),{Engine}=require('../src/engine.cjs'),{createRestrictedFirebaseAdapter}=require('../src/firebase-adapter.cjs');
+const {fixture,NOW,row,request}=require('./helpers.cjs');
+if(process.env.FIREBASE_DATABASE_EMULATOR_HOST!=='127.0.0.1:19100')process.exit(30);
+const [dir,stage]=process.argv.slice(2),crash=s=>{if(s===stage){process.send('crash_ready');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0);}};
+const ledger=new Ledger(path.join(dir,'ledger.sqlite'),{hook:crash});
+const storage=createRestrictedFirebaseAdapter({origin:'http://127.0.0.1:19100',namespace:'demo-luminagrid-phase7',getIdToken:()=>createMockUserToken({sub:'phase7-ingress',service:'telemetry-ingress',environment:'phase7-staging'},'demo-luminagrid-phase7')});
+const engine=new Engine({ledger,storage,secrets:fixture.syntheticSecrets(),clock:()=>NOW,hook:crash});
+const r=request({sample:row(1,1),requestId:'1'.padStart(32,'0'),nonce:'2'.padStart(32,'0')});
+engine.submit(r.meta,r.raw).then(()=>process.exit(24)).catch(()=>process.exit(25));

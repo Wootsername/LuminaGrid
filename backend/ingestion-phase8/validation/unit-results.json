@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "scope": "Controller policy with synthetic ledger/disk model, no HTTPS or Firebase"
+}

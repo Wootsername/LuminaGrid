@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
@@ -260,8 +260,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/energy-data.js"></script>
+  <script>openProtectedPage("energy_data.html", ["js/profile.js", "js/energy-data.js"]);</script>
 </body>
 
 </html>

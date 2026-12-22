@@ -1,0 +1,13 @@
+﻿# Sanitized Cloudflare Named Tunnel Configuration Template
+# Store your actual tunnel credentials strictly outside source control.
+tunnel: YOUR-TUNNEL-UUID-HERE
+credentials-file: C:\ProgramData\cloudflared\YOUR-TUNNEL-UUID-HERE.json
+
+ingress:
+  - hostname: api.yourdomain.com
+    service: http://127.0.0.1:8787
+  - hostname: ingest.yourdomain.com
+    service: https://127.0.0.1:8443
+    originRequest:
+      originServerName: ingest.yourdomain.com
+  - service: http_status:404

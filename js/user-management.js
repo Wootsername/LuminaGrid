@@ -1,6 +1,8 @@
 // ============================================================
 // LuminaGrid — User Management
-// Account Management (Create, Update, Deactivate, Role Mgmt)
+// Account Management (Create, Update, Deactivate, Reactivate, Role Mgmt)
+// All lifecycle mutations use DataService -> Trusted Backend API
+// (server-side Firebase Auth sync, RBAC, and tamper-proof audit logging).
 // ============================================================
 
 const currentRole = requireRole(["super", "admin"]);
@@ -20,6 +22,12 @@ function userRoleClass(role) {
 
 const CONTACT_NUMBER_PATTERN = /^(?:[0-9]{11}|\+63[0-9]{10})$/;
 
+function normalizeContactNumber(value) {
+  const raw = String(value || "").trim();
+  const compact = raw.replace(/[\s\-()]+/g, "");
+  return CONTACT_NUMBER_PATTERN.test(compact) ? compact : raw;
+}
+
 function isValidContactNumber(value) {
   const contactNumber = String(value || "").trim();
   return CONTACT_NUMBER_PATTERN.test(contactNumber);
@@ -37,38 +45,17 @@ function updateUserAccountsCount(visible, total) {
 
 let _allUsers = [];
 
-async function recordUserAudit(action, userId, summary) {
-  try {
-    await DataService.addAuditLog({
-      action,
-      entity_type: "User",
-      entity_id: userId,
-      summary
-    });
-    return true;
-  } catch (err) {
-    console.warn("Could not save user audit entry:", err);
-    return false;
-  }
-}
-
-function showUserActionResult(auditSaved, successMessage, title) {
-  const message = auditSaved
-    ? successMessage
-    : `${successMessage} The audit entry could not be saved; check Firebase rules for /audit_log.`;
-  if (typeof showLuminaToast === "function") {
-    showLuminaToast(message, { type: auditSaved ? "success" : "warning", title });
-  }
-}
-
 function renderUserRows(users) {
   const body = document.getElementById("userTableBody");
   updateUserAccountsCount(users.length, _allUsers.length);
 
   if (users.length === 0) {
-    const hasFilters = document.getElementById("userSearchInput").value.trim() ||
-      document.getElementById("userRoleFilter").value ||
-      document.getElementById("userStatusFilter").value;
+    const searchEl = document.getElementById("userSearchInput");
+    const roleEl = document.getElementById("userRoleFilter");
+    const statusEl = document.getElementById("userStatusFilter");
+    const hasFilters = (searchEl && searchEl.value.trim()) ||
+      (roleEl && roleEl.value) ||
+      (statusEl && statusEl.value);
     body.innerHTML = `<tr><td colspan="7" class="empty-state">${hasFilters ? "No accounts match these filters." : "No user accounts found."}</td></tr>`;
     return;
   }
@@ -102,9 +89,12 @@ function renderUserRows(users) {
 }
 
 function applyUserFilters() {
-  const query = document.getElementById("userSearchInput").value.trim().toLowerCase();
-  const role = document.getElementById("userRoleFilter").value;
-  const status = document.getElementById("userStatusFilter").value;
+  const searchEl = document.getElementById("userSearchInput");
+  const roleEl = document.getElementById("userRoleFilter");
+  const statusEl = document.getElementById("userStatusFilter");
+  const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+  const role = roleEl ? roleEl.value : "";
+  const status = statusEl ? statusEl.value : "";
   const filtered = _allUsers.filter((user) => {
     const normalizedStatus = user.status || "Active";
     const haystack = [
@@ -139,18 +129,18 @@ async function renderUsers() {
 async function deactivate(userId) {
   if (!confirm("Deactivate this user account?")) return;
   try {
-    const user = await DataService.deactivateUser(userId);
-    const auditSaved = await recordUserAudit(
-      "deactivated",
-      userId,
-      `Deactivated user ${userId} (${[user && user.first_name, user && user.last_name].filter(Boolean).join(" ") || "unnamed"}).`
-    );
-    showUserActionResult(auditSaved, "The account is deactivated and can be reactivated later.", "Account Deactivated");
+    await DataService.deactivateUser(userId);
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast("The account is deactivated and can be reactivated later.", { title: "Account Deactivated" });
+    }
     await renderUsers();
   } catch (err) {
-    const message = err && err.message ? err.message : "Could not deactivate this account.";
-    if (typeof showLuminaToast === "function") showLuminaToast(message, { type: "error", title: "Update Failed" });
-    else alert(message);
+    const msg = err && err.message ? err.message : "Could not deactivate the account.";
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast(msg, { type: "error", title: "Deactivation Failed" });
+    } else {
+      alert(msg);
+    }
   }
 }
 window.deactivate = deactivate;
@@ -158,18 +148,18 @@ window.deactivate = deactivate;
 async function reactivate(userId) {
   if (!confirm("Reactivate this user account?")) return;
   try {
-    const user = await DataService.reactivateUser(userId);
-    const auditSaved = await recordUserAudit(
-      "reactivated",
-      userId,
-      `Reactivated user ${userId} (${[user && user.first_name, user && user.last_name].filter(Boolean).join(" ") || "unnamed"}).`
-    );
-    showUserActionResult(auditSaved, "The account is active again.", "Account Reactivated");
+    await DataService.reactivateUser(userId);
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast("The account is active again.", { title: "Account Reactivated" });
+    }
     await renderUsers();
   } catch (err) {
-    const message = err && err.message ? err.message : "Could not reactivate this account.";
-    if (typeof showLuminaToast === "function") showLuminaToast(message, { type: "error", title: "Update Failed" });
-    else alert(message);
+    const msg = err && err.message ? err.message : "Could not reactivate the account.";
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast(msg, { type: "error", title: "Reactivation Failed" });
+    } else {
+      alert(msg);
+    }
   }
 }
 window.reactivate = reactivate;
@@ -204,7 +194,9 @@ async function editUser(userId) {
   document.getElementById("editFirstName").value = user.first_name || "";
   document.getElementById("editLastName").value = user.last_name || "";
   document.getElementById("editEmail").value = user.email || "";
-  document.getElementById("editContactNumber").value = user.contact_number || "";
+  // Normalize historical formatted Philippine numbers (e.g. 0917-000-0000 -> 09170000000)
+  // so legacy records remain smoothly editable without breaking validation.
+  document.getElementById("editContactNumber").value = normalizeContactNumber(user.contact_number || "");
   document.getElementById("editRoleSelect").value = user.role || "electrician";
   openEditModal();
 }
@@ -219,10 +211,11 @@ document.getElementById("editUserForm").addEventListener("submit", async (e) => 
   errBox.textContent = "";
   if (!editingUserId) return;
 
-  const contactNumber = document.getElementById("editContactNumber").value.trim();
+  const contactInput = document.getElementById("editContactNumber");
+  const contactNumber = contactInput.value.trim();
   if (!isValidContactNumber(contactNumber)) {
     errBox.textContent = "Enter 11 digits (09170000000) or +63 followed by 10 digits (+639170000000), with no spaces or dashes.";
-    document.getElementById("editContactNumber").focus();
+    contactInput.focus();
     return;
   }
 
@@ -233,13 +226,10 @@ document.getElementById("editUserForm").addEventListener("submit", async (e) => 
       last_name: document.getElementById("editLastName").value.trim(),
       contact_number: contactNumber
     });
-    const auditSaved = await recordUserAudit(
-      "updated",
-      editingUserId,
-      `Updated user ${editingUserId} (${updatedName || "unnamed"}); changed fields: name, contact number.`
-    );
     closeEditModal();
-    showUserActionResult(auditSaved, `${updatedName || "User"} account updated successfully.`, "Account Updated");
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast(`${updatedName || "User"} account updated successfully.`, { title: "Account Updated" });
+    }
     renderUsers();
   } catch (err) {
     const msg = err && err.message ? err.message : "Could not update the account. Please try again.";
@@ -251,6 +241,7 @@ document.getElementById("editUserForm").addEventListener("submit", async (e) => 
 });
 
 const modal = document.getElementById("userModal");
+if (currentRole !== "super") document.querySelector('#userRoleSelect option[value="admin"]')?.remove();
 const userPasswordToggle = (typeof wirePasswordToggle === "function")
   ? wirePasswordToggle(document.getElementById("toggleUserPassword"), document.getElementById("userPassword"))
   : null;
@@ -263,43 +254,45 @@ document.getElementById("cancelUserBtn").addEventListener("click", () => {
   modal.classList.remove("open");
 });
 
-document.getElementById("userSearchInput").addEventListener("input", applyUserFilters);
-document.getElementById("userRoleFilter").addEventListener("change", applyUserFilters);
-document.getElementById("userStatusFilter").addEventListener("change", applyUserFilters);
+const userSearchInput = document.getElementById("userSearchInput");
+const userRoleFilter = document.getElementById("userRoleFilter");
+const userStatusFilter = document.getElementById("userStatusFilter");
+if (userSearchInput) userSearchInput.addEventListener("input", applyUserFilters);
+if (userRoleFilter) userRoleFilter.addEventListener("change", applyUserFilters);
+if (userStatusFilter) userStatusFilter.addEventListener("change", applyUserFilters);
 
 document.getElementById("userForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const contactNumber = document.getElementById("contactNumber").value.trim();
+  const contactInput = document.getElementById("contactNumber");
+  const contactNumber = contactInput.value.trim();
   if (!isValidContactNumber(contactNumber)) {
-    document.getElementById("contactNumber").setCustomValidity("Enter 11 digits or +63 followed by 10 digits, with no spaces or dashes.");
-    document.getElementById("contactNumber").reportValidity();
-    document.getElementById("contactNumber").focus();
+    contactInput.setCustomValidity("Enter 11 digits or +63 followed by 10 digits, with no spaces or dashes.");
+    contactInput.reportValidity();
+    contactInput.focus();
     return;
   }
-  document.getElementById("contactNumber").setCustomValidity("");
+  contactInput.setCustomValidity("");
+
   const createdName = `${document.getElementById("firstName").value.trim()} ${document.getElementById("lastName").value.trim()}`.trim();
   try {
-    const createdUser = await DataService.addUser({
+    await DataService.addUser({
       first_name: document.getElementById("firstName").value.trim(),
       last_name: document.getElementById("lastName").value.trim(),
       email: document.getElementById("email").value.trim(),
       contact_number: contactNumber,
       role: document.getElementById("userRoleSelect").value,
-      // Consumed by Firebase Auth only (secondary UserCreator app) —
+      // Consumed by Firebase Auth only (server Admin SDK / secondary UserCreator app) —
       // never written to the Realtime Database /user node.
       password: document.getElementById("userPassword").value
     });
-    const auditSaved = await recordUserAudit(
-      "created",
-      createdUser.user_id,
-      `Created user ${createdUser.user_id} (${createdName || "unnamed"}), role ${createdUser.role || "unknown"}.`
-    );
     modal.classList.remove("open");
     e.target.reset();
-    showUserActionResult(auditSaved, `${createdName || "User"} account created successfully.`, "Account Created");
+    if (userPasswordToggle) userPasswordToggle.reset();
+    if (typeof showLuminaToast === "function") {
+      showLuminaToast(`${createdName || "User"} account created successfully.`, { title: "Account Created" });
+    }
     renderUsers();
   } catch (err) {
-    // Surface partial/failed creation clearly instead of pretending it worked.
     const msg = err && err.message ? err.message : "Could not create the account. Please try again.";
     if (typeof showLuminaToast === "function") {
       showLuminaToast(msg, { type: "error", title: "Account Creation Failed" });

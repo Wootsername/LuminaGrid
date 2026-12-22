@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "tests": 26,
+  "passed": 26,
+  "failed": 0,
+  "skipped": 0,
+  "project": "demo-luminagrid-phase8",
+  "scope": "Native C++ signing/parsing, Node TLS1.2 sockets, original Phase7 engine/SQLite/restricted REST and actual local RTDB Rules; no physical modem or cloud IAM proof",
+  "live_database_operations": 0
+}

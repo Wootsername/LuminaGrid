@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "tests": 15,
+  "passed": 15,
+  "failed": 0,
+  "project": "demo-luminagrid-phase7",
+  "host": "127.0.0.1:19100",
+  "production_operations": 0,
+  "scope": "Actual local RTDB Rules + REST ETag adapter, SQLite and process crash integration; cloud IAM/JWT issuance NOT VERIFIED"
+}

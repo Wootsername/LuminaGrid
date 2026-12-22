@@ -1,0 +1,26 @@
+{
+    "result":  "PASS",
+    "windows_node_hash_verified":  true,
+    "linux_node_archive_hash_verified":  true,
+    "installed_windows_cli_help":  {
+                                       "raw_tcp_flag":  true,
+                                       "has_separate_tls_termination_flag":  true,
+                                       "has_optional_proxy_protocol_flag":  true
+                                   },
+    "offline_checks":  {
+                           "result":  "PASS",
+                           "validations":  [
+                                               "fixed_runtime_and_memory_only_sqlite",
+                                               "phase12_disabled_without_real_review_profile",
+                                               "phase12_rejects_nonloopback_bind",
+                                               "phase12_rejects_firebase_hostname_before_io",
+                                               "phase14_compile_record_is_disabled_stock_build",
+                                               "phase14_retained_binary_matches_compile_hash"
+                                           ],
+                           "node":  "24.22.3",
+                           "sqlite":  "3.54.1",
+                           "phase14_binary_rechecked":  true,
+                           "scope":  "Offline config parsing and compile evidence; no listener or real credentials"
+                       },
+    "real_windows_daemon_forwarding_tls_and_node1":  "NOT VERIFIED"
+}

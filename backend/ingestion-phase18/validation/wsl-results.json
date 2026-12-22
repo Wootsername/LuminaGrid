@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "windows_verified_tls12_authenticated_404": true,
+  "safe_authentication_events": 1,
+  "wsl_listener_closure": true,
+  "wsl_cli_sigterm_before_arm": true,
+  "scope": "Windows localhost to disposable WSL origin, no public Funnel, modem or hardware"
+}

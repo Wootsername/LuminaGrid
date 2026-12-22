@@ -1,0 +1,26 @@
+{
+  "new_files_including_manifest": 13,
+  "internal_doc_links_checked": 14,
+  "original_files_preserved": 1672,
+  "synthetic_backup_checks": {
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0
+  },
+  "physical_inventory_private_backup_and_restore": "NOT VERIFIED",
+  "hardware_upload": "BLOCKED",
+  "sha256": {
+    "backend/ingestion-phase20/validation/backup-synthetic-tests.txt": "a43f8b012cd82bf8cc96b833ca1b1fd0149c4a43c371510272b068c3d446e8b2",
+    "backend/ingestion-phase20/validation/backup_evidence.py": "b86e9d1835b85a30ec7466a7b014ff37a89ddd5307577bf1061e7b6d7b583eb7",
+    "backend/ingestion-phase20/validation/offline-inventory.json": "b28388ab3bec84acc8e4cee122b940b4d4da730fdc7a44c627405d8baf231475",
+    "backend/ingestion-phase20/validation/offline_inventory.ps1": "fe178c93c2e47104bcad3553a6649e2f982ca085f57eab5fb8d2489dbac9a34c",
+    "backend/ingestion-phase20/validation/preservation-baseline.json": "a40b29ed791bb6fadb9f5573a5c4d943081e97783f672adcee0f9995a93dabca",
+    "backend/ingestion-phase20/validation/preservation-report.json": "9262d7d255733bd8f0a5c5669d8e787948b8befbc145f574296edf919d28291f",
+    "backend/ingestion-phase20/validation/preservation.py": "38b628d338978d17bfdd9320ef817cea351c87089a1180f4416aa49c37c1efa3",
+    "backend/ingestion-phase20/validation/test_backup_evidence.py": "fefc73ff19aac23fe2ae2b8a49296e11aff950be73cb781279ea29742f8c965d",
+    "docs/security/phase20/OWNER_CHECKLIST.md": "ff3af524350237979f50beb1e75a58a234d6153fa208a35bd8a6b62574c19157",
+    "docs/security/phase20/PHASE20_INVENTORY_REPORT.md": "6b64a77f566db8a3d72001c789b2e42f1baa7ca60399ffe60fed22091dafac33",
+    "docs/security/phase20/PRIVATE_BACKUP_AND_RESTORATION.md": "5853406e8156411fbb9d006796316587b723a34078c004506c7c062778378b7b",
+    "docs/security/phase20/READ_ONLY_NODE1_INSPECTION.md": "79a4f7838f7e76dd9db550eb089c54a33d23cda30bccf96cf5ac13f47f24b04c"
+  }
+}

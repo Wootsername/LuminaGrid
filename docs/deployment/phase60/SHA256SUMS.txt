@@ -1,0 +1,4 @@
+ca35f98fff6f9b7dcf24a8085518cdd4176934f366b7d9c727fdb56fc3cacacc  node2-phase60a-app.bin
+47bbbfca119fe87190f63a67af9d85adff6433bcf3812ec92a9b9c9416a53ad1  node2-phase60a-bootloader.bin
+148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1  node2-phase60a-partitions.bin
+f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0  node2-phase60a-boot_app0.bin

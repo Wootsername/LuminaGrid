@@ -1,0 +1,32 @@
+{
+  "new_files_including_manifest": 23,
+  "internal_doc_links_checked": 17,
+  "original_files_preserved": 1649,
+  "sdk": "PASS",
+  "timing_model_passed": 11,
+  "physical_test": "BLOCKED",
+  "sha256": {
+    "backend/ingestion-phase19/sdk/CMakeLists.txt": "3f16ebe9fbae335402d9ae6fe2fe59945f4186ecfb23b3079747ddace952d6fd",
+    "backend/ingestion-phase19/sdk/dependencies.lock": "f539c54ce9d7fc9cf8a1e39cd199d0b63166d7fe14d35de2e511a90e839a7f06",
+    "backend/ingestion-phase19/sdk/main/CMakeLists.txt": "183e3312f425211b7f3cc7e82c9d1af6ebe0c58a0921284f6be77659a955f341",
+    "backend/ingestion-phase19/sdk/main/idf_component.yml": "ea1276ba51591a4a8f05ee735242e9f2db4181f1d36f4872c6ad1f18b46d4a93",
+    "backend/ingestion-phase19/sdk/sdkconfig.defaults": "2f9121eaa0cb7411f524cf229aa6241d5810e9b656e54eedb9f6e3fdc656c9bc",
+    "backend/ingestion-phase19/validation/bootstrap-output.txt": "67135de4a1e8f3e06d54d478fc4e9b22b25d5ff6a9220c214315031f2b4f615c",
+    "backend/ingestion-phase19/validation/bootstrap-sdk.sh": "70181a12968b0fa7fe929ecdbccdbefce81b6def4a75c7241ab6d3a1a5e26d65",
+    "backend/ingestion-phase19/validation/build-sdk.sh": "8e96b19d01e239cfa2544908cdd2ef7f19e6b48853f9860ca359c845498359d9",
+    "backend/ingestion-phase19/validation/inventory.py": "d70166617a4f93fe59e98242e79e824eb458c068b42a746a8d134af1455ec550",
+    "backend/ingestion-phase19/validation/preservation-baseline.json": "7b65ffb664d4d321b54dc787c9f93e86d9be010bdecf6cfe918d1a864c126d22",
+    "backend/ingestion-phase19/validation/preservation-report.json": "89ba83789ae51c5efd6373e28f16a90dc96546f40ebec76456a9f2659b6cf4e8",
+    "backend/ingestion-phase19/validation/preservation.py": "3a08ec0c21e766416000545788ca201492b1bf83a2cddb135450b5302f77733c",
+    "backend/ingestion-phase19/validation/restore-inventory.json": "8c13781f4d151adea648f3e233be39ee1c5edd3921272ca2e00a7eebd5d7e811",
+    "backend/ingestion-phase19/validation/sdk-build-output.txt": "f1bd277ffca6d79222bb4416095843d464b7bbb8001e4b3e8e1524c3daf68c89",
+    "backend/ingestion-phase19/validation/sdk-evidence.json": "f6f24ba2228b7bfd7b76332b06e5fac8f77e165358f0a46e7b266b084cd00468",
+    "backend/ingestion-phase19/validation/timing.tap.txt": "8ac63cd7d244047ed94680f8a2a0e8b9cc6925800a53ee73f7ed0759107e995e",
+    "backend/ingestion-phase19/validation/timing.test.cjs": "92304db4e0a5e598881e3adbff67e73c817cadd3e28010a8c5ac0cbfabf8c964",
+    "backend/ingestion-phase19/validation/verify_build.py": "dd967e41991fe635220b0ba223e1998f0136cf8518f978f14926cb4613a1bc6d",
+    "docs/security/phase19/ONE_TEST_CHECKLIST.md": "b0f53a5336c4ef75e667e6d99d1a2acc94bfc9f52ea921004faf3b1616dc2f96",
+    "docs/security/phase19/PHASE19_PREFLIGHT_REPORT.md": "e3f6a601bb7147ddabb735f0ef82aaeb63e942073d70369d25c9f670adaff31c",
+    "docs/security/phase19/RESTORE_NODE1.md": "2ac1921719a45a90e159d9d14810b9876543339b4931e2355d3665a80da10718",
+    "docs/security/phase19/SDK_BUILD.md": "bfe8e3b34a281873ee438f16c87a14c5b78de4023da1ef39e8cec86fd189ee89"
+  }
+}

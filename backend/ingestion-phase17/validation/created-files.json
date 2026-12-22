@@ -1,0 +1,30 @@
+{
+  "new_files_including_manifest": 15,
+  "documents": 4,
+  "local_document_links_verified": 20,
+  "prior_files_preserved": 1593,
+  "offline_checks": {
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "skipped": 0
+  },
+  "decision": "B proposed; public and physical run blocked",
+  "sha256": {
+    "backend/ingestion-phase17/validation/authority.test.cjs": "a91127567520de22fc27bc250828eea9675e312d69f60df50ad577ce2837e243",
+    "backend/ingestion-phase17/validation/inspect_usb.ps1": "c7266e2d89aff686eec05be5a448ff899e0fcb82cf8fdecc690e368a89898a65",
+    "backend/ingestion-phase17/validation/lab_model.test.cjs": "4c07579534aa14bbed0d6aa6fd3b19926843dcf8150388d1ff6d9193508b42ae",
+    "backend/ingestion-phase17/validation/offline-results.json": "b4c889e751dbf50802dc0e32776b013ef7a7b3db0cfc03a9e0f8c6d32d385aaf",
+    "backend/ingestion-phase17/validation/offline.tap.txt": "d67993bbd4ba4ea2d2d219591b2de82b946da422142b5ebba2dadae5bb7bc09d",
+    "backend/ingestion-phase17/validation/preservation-baseline.json": "f525b56a85295fa4df89d09144a796e8d505ffb38078c2fffd6c36dcb9d154ce",
+    "backend/ingestion-phase17/validation/preservation-report.json": "0953b305e1c228732dcbbba26b86fe299b3b7b4f50746fe5c6c157d3bb92d531",
+    "backend/ingestion-phase17/validation/preservation.py": "28f751e4b67151cbaaf7e9072a17b51544ddd9029a351a1f32f6d9b4d12da11b",
+    "backend/ingestion-phase17/validation/run_offline.py": "8f1b45920d82856bd2b60342f998e2fb525d1075b2f5e5e10cfe81b693ce6566",
+    "backend/ingestion-phase17/validation/storage-inspection.json": "fe8b5fdc9890ecb40542b53c14fac8ed8aa40eae19a509b7f4d4a911e82d27c4",
+    "docs/security/phase17/FREE_ROUTE_AND_OWNER_RUNBOOK.md": "c9641233ce2d981c2de75731f11b942734830ffcd65b9b8b2480916b14288824",
+    "docs/security/phase17/LAB_ONLY_NODE1_DESIGN.md": "a904f37cc38030fd5a88721951f62d9510d47214ed5e00c29178026ae3a7721c",
+    "docs/security/phase17/PHASE17_DECISION_AND_VALIDATION.md": "824f914b6a6a38d7ed271429a17f84815190f7299605a4375332543bd166dbc8",
+    "docs/security/phase17/USB_APPROVAL_AND_RECOVERY.md": "e0d3f1803233a417087c0b946a8785be040c321c701605b05bc2d0bd05798976"
+  },
+  "manifest_unhashed": "backend/ingestion-phase17/validation/created-files.json"
+}

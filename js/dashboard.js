@@ -6,7 +6,9 @@
 // editing data-service.js, not this file.
 // ============================================================
 
-const currentRole = requireRole(["super", "electrician", "finance"]);
+const currentRole = requireRole();
+const canMaintainDashboard = currentRole === "super" || currentRole === "electrician";
+const showDashboardReadings = canMaintainDashboard;
 paintUserChip();
 wireLogout();
 gateNavByRole(currentRole);
@@ -44,8 +46,27 @@ function statusLabel(status) {
   return "—";
 }
 
+function effectiveDisplayStatus(view) {
+  const node = view && view.streetlight ? view.streetlight : null;
+  const raw = node ? node.status : "Offline";
+  if (raw === "Faulty") return "Faulty";
+  if ((view && view.connection === "OFFLINE") || raw === "Offline") return "Offline";
+  return raw || "Offline";
+}
+
+function faultBannerPriority(report) {
+  const t = report && report.fault_type;
+  if (t === "Power Fault") return 0;
+  if (t === "Bulb Fault") return 1;
+  if (t === "Node Offline") return 3;
+  return 2;
+}
+
 // Display-only freshness, using the existing worker's 90-second allowance.
-// This never classifies faults or changes the stored operational status.
+// While a node remains ONLINE (within heartbeat_timeout_minutes), the latest
+// valid reading is retained beyond 90 seconds with an explicit STALE / Last
+// Known Reading label instead of blanking the tiles. This never classifies
+// faults or changes the stored operational status.
 const TELEMETRY_DISPLAY_FRESH_MS = 90000;
 
 
@@ -55,12 +76,14 @@ function assessTimestamp(value, nowMs, timeoutMs, readFailed = false) {
   const reason = readFailed ? "read_error" : value == null || value === "" ? "missing" :
     !finite(age.parsedMs) ? "invalid" : !finite(age.effectiveAgeMs) ? "future" :
       age.effectiveAgeMs > timeoutMs ? "stale" : age.rawAgeMs < 0 ? "fresh_clock_skew" : "fresh";
-  return Object.freeze({ ...age, reason,
-    fresh: !readFailed && finite(age.effectiveAgeMs) && age.effectiveAgeMs <= timeoutMs });
+  return Object.freeze({
+    ...age, reason,
+    fresh: !readFailed && finite(age.effectiveAgeMs) && age.effectiveAgeMs <= timeoutMs
+  });
 }
 
 function logDashboardPoll(view) {
-  if (window.LUMINAGRID_DEBUG !== true || view.sid !== "1") return;
+  if (window.LUMINAGRID_DEBUG !== true) return;
   const scalar = v => v == null ? null :
     ["string", "number", "boolean"].includes(typeof v) ? v : "[non-scalar]";
   const finite = v => Number.isFinite(v) ? v : null;
@@ -68,6 +91,7 @@ function logDashboardPoll(view) {
   const sensor = view.timestampState.sensor;
   const selected = view.timestampState.selectedSensor;
   console.log("[LuminaGrid poll]", {
+    sid: scalar(view.sid),
     poll_id: view.pollId, browser_now_iso: new Date(view.nowMs).toISOString(),
     streetlight_status: scalar(view.operationalStatus),
     last_seen_raw: scalar(view.rawHeartbeat),
@@ -86,6 +110,7 @@ function logDashboardPoll(view) {
     sensor_raw_age_ms: finite(sensor.rawAgeMs),
     sensor_effective_age_ms: finite(sensor.effectiveAgeMs),
     sensor_reason: sensor.reason, sensor_fresh: sensor.fresh,
+    telemetry_state: view.telemetryState,
     reading_source: view.readingSource,
     selected_sensor_timestamp: scalar(view.reading?.timestamp),
     selected_sensor_reason: selected.reason,
@@ -125,18 +150,21 @@ function makeDotIcon(status) {
 }
 
 function popupHtml(view) {
-  const { streetlight: node, reading } = view;
+  const { streetlight: node, reading, telemetryState } = view;
+  const displayStatus = effectiveDisplayStatus(view);
+  const isStaleReading = Boolean(showDashboardReadings && reading && telemetryState === "stale");
   return `
-    <div class="node-popup status-${statusPillClass(node.status)}">
+    <div class="node-popup status-${statusPillClass(displayStatus)}">
       <div class="node-popup-header">
         <h4>${escapeHtml(node.node_id || node.pole_number)}</h4>
-        <span class="status-pill ${statusPillClass(node.status)}">${statusLabel(node.status)}</span>
+        <span class="status-pill ${statusPillClass(displayStatus)}">${statusLabel(displayStatus)}</span>
       </div>
       <div class="node-popup-body">
         <div class="popup-row"><span>Location</span><span>${escapeHtml(node.location || node.barangay)}</span></div>
-      ${currentRole === "super" || currentRole === "electrician" ? `<div class="popup-row"><span>Current</span><span>${reading ? sensorValue(reading.current, 2) + " A" : "—"}</span></div>` : ""}
-      ${currentRole === "super" || currentRole === "electrician" ? `<div class="popup-row"><span>Voltage</span><span>${reading ? sensorValue(reading.voltage, 1) + " V" : "—"}</span></div>` : ""}
-      <div class="popup-row"><span>LDR</span><span>${reading ? ldrLabel(reading.ambient_light) : "—"}</span></div>
+      ${showDashboardReadings ? `${isStaleReading ? `<div class="popup-row"><span>Telemetry</span><span class="status-pill stale">STALE · Last Known</span></div>` : ""}
+      <div class="popup-row"><span>Current</span><span>${reading ? sensorValue(reading.current, 2) + " A" : "—"}</span></div>
+      <div class="popup-row"><span>Voltage</span><span>${reading ? sensorValue(reading.voltage, 1) + " V" : "—"}</span></div>
+      <div class="popup-row"><span>LDR</span><span>${reading ? ldrLabel(reading.ambient_light) : "—"}</span></div>` : ""}
       <div style="margin-top:8px;">
         <button onclick="showNodeDetail(${htmlStringArgument(node.streetlight_id)})" style="background:var(--amber);color:var(--navy-900);border:none;padding:5px 10px;border-radius:6px;font-weight:600;cursor:pointer;font-family:var(--font-ui);font-size:0.78rem;">View Details</button>
       </div>
@@ -153,9 +181,10 @@ function renderNodes(views) {
 
   for (const view of views) {
     const node = view.streetlight;
-    if (node.status === "Active") activeCount++;
+    const displayStatus = effectiveDisplayStatus(view);
+    if (view.connection === "OFFLINE" || node.status === "Offline") offlineCount++;
+    else if (node.status === "Active") activeCount++;
     else if (node.status === "Faulty") faultyCount++;
-    else if (node.status === "Offline") offlineCount++;
 
     const existingMarker = markers[node.streetlight_id];
     const coordinates = streetlightCoordinates(node);
@@ -174,18 +203,18 @@ function renderNodes(views) {
       // icon only when the status actually CHANGED so repeated 5s telemetry
       // polls cannot re-render (flicker) the marker, and refresh the popup
       // content so an open popup shows the newest reading.
-      if (existingMarker._luminaStatus !== node.status) {
-        existingMarker.setIcon(makeDotIcon(node.status));
-        existingMarker._luminaStatus = node.status;
+      if (existingMarker._luminaStatus !== displayStatus) {
+        existingMarker.setIcon(makeDotIcon(displayStatus));
+        existingMarker._luminaStatus = displayStatus;
       }
       existingMarker.setPopupContent(html);
     } else {
       const marker = L.marker(coordinates, {
-        icon: makeDotIcon(node.status)
+        icon: makeDotIcon(displayStatus)
       })
         .addTo(map)
         .bindPopup(html);
-      marker._luminaStatus = node.status;
+      marker._luminaStatus = displayStatus;
 
       // Click to select in side panel
       marker.on("click", () => {
@@ -216,6 +245,8 @@ function renderNodeList(nodes = allNodes) {
   listEl.innerHTML = nodes.map(node => {
     const isSelected = selectedNodeId !== null && String(selectedNodeId) === String(node.streetlight_id);
     const sidArg = htmlStringArgument(node.streetlight_id);
+    const view = nodeViews.get(String(node.streetlight_id));
+    const displayStatus = view ? effectiveDisplayStatus(view) : node.status;
     return `
     <div class="node-card ${isSelected ? 'selected' : ''}"
          role="button"
@@ -225,12 +256,12 @@ function renderNodeList(nodes = allNodes) {
          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showNodeDetail(${sidArg});}"
          id="nodeCard-${escapeHtml(node.streetlight_id)}">
       <div class="node-card-header">
-        <span class="node-status-dot status-dot-${statusPillClass(node.status)}" aria-hidden="true"></span>
+        <span class="node-status-dot status-dot-${statusPillClass(displayStatus)}" aria-hidden="true"></span>
         <div class="node-card-info">
           <h4>${escapeHtml(node.pole_number || node.node_id)}</h4>
           <p class="node-card-location">${escapeHtml(node.location || node.barangay)}</p>
         </div>
-        <span class="status-pill ${statusPillClass(node.status)}">${statusLabel(node.status)}</span>
+        <span class="status-pill ${statusPillClass(displayStatus)}">${statusLabel(displayStatus)}</span>
       </div>
       <div class="node-card-body"></div>
     </div>
@@ -249,7 +280,8 @@ function showNodeDetail(streetlightId) {
 }
 
 function renderNodeDetail(view, wasSelected) {
-  const { sid: streetlightId, streetlight: node, reading, connection, lightStatus } = view;
+  const { sid: streetlightId, streetlight: node, reading, connection, lightStatus, telemetryState } = view;
+  const isStaleReading = Boolean(showDashboardReadings && reading && telemetryState === "stale");
   // Show detail view, hide list view
   document.getElementById("nodeListView").style.display = "none";
   document.getElementById("nodeDetailView").style.display = "block";
@@ -257,7 +289,7 @@ function renderNodeDetail(view, wasSelected) {
   detailView.classList.remove("visible", "status-active", "status-faulty", "status-offline");
   detailView.classList.add("visible", `status-${statusPillClass(node.status)}`);
 
-  // Populate header
+  // Populate header (operational status remains worker-owned; Connection shows ONLINE/OFFLINE)
   document.getElementById("detailNodeId").textContent = node.node_id || node.pole_number;
   const statusEl = document.getElementById("detailStatus");
   statusEl.textContent = `● ${statusLabel(node.status)}`;
@@ -265,16 +297,26 @@ function renderNodeDetail(view, wasSelected) {
 
   document.getElementById("detailLocation").textContent = node.location || node.barangay;
 
-  // Sensor grid
-  if (reading) {
-    const showSensors = currentRole === "super" || currentRole === "electrician";
-    if (showSensors) {
-      document.getElementById("detailCurrent").textContent = sensorValue(reading.current, 2);
-      document.getElementById("detailVoltage").textContent = sensorValue(reading.voltage, 0);
-    } else {
-      document.getElementById("detailCurrent").textContent = "—";
-      document.getElementById("detailVoltage").textContent = "—";
+  // Stale telemetry banner (display-only; never shown for live readings or restricted roles)
+  const staleBanner = document.getElementById("detailTelemetryFreshness");
+  if (staleBanner) {
+    staleBanner.style.display = isStaleReading ? "flex" : "none";
+    const staleText = document.getElementById("detailTelemetryFreshnessText");
+    if (staleText) {
+      staleText.textContent = isStaleReading ? "Last Known Reading · Older than 90s (not live)" : "";
     }
+  }
+
+  // Sensor grid
+  const sensorGrid = document.getElementById("dashboardSensorGrid");
+  if (sensorGrid && !showDashboardReadings) sensorGrid.style.display = "none";
+  if (sensorGrid) {
+    sensorGrid.classList.remove("is-stale");
+    if (isStaleReading) sensorGrid.classList.add("is-stale");
+  }
+  if (showDashboardReadings && reading) {
+    document.getElementById("detailCurrent").textContent = sensorValue(reading.current, 2);
+    document.getElementById("detailVoltage").textContent = sensorValue(reading.voltage, 0);
     // ESP32 sends power_consumption = voltage x current: instantaneous power
     // in WATTS (NOT accumulated kWh) — shown raw under the "Power / W" tile.
     document.getElementById("detailEnergy").textContent =
@@ -312,22 +354,32 @@ function renderNodeDetail(view, wasSelected) {
   connectionEl.innerHTML = `<span class="status-pill ${connectionText === "ONLINE" ? "active" : "offline"}">${connectionText}</span>`;
 
   const lightStatusEl = document.getElementById("detailLightStatus");
-  if (lightStatus) {
-    lightStatusEl.innerHTML = `<span class="status-pill ${lightStatus === "ON" ? "active" : "offline"}">${lightStatus}</span>`;
+  if (showDashboardReadings && lightStatus) {
+    if (isStaleReading) {
+      lightStatusEl.innerHTML = `<span class="status-pill stale">${lightStatus} · STALE</span>`;
+    } else {
+      lightStatusEl.innerHTML = `<span class="status-pill ${lightStatus === "ON" ? "active" : "offline"}">${lightStatus}</span>`;
+    }
   } else {
     lightStatusEl.textContent = "—";
   }
 
-  document.getElementById("detailLastUpdate").textContent = telemetryDateTime(reading && reading.timestamp);
+  const lastUpdateEl = document.getElementById("detailLastUpdate");
+  const formattedUpdate = showDashboardReadings ? telemetryDateTime(reading && reading.timestamp) : "—";
+  if (isStaleReading && formattedUpdate !== "—") {
+    lastUpdateEl.innerHTML = `${escapeHtml(formattedUpdate)} <span class="status-pill stale telemetry-inline-pill">STALE</span>`;
+  } else {
+    lastUpdateEl.textContent = formattedUpdate;
+  }
   document.getElementById("detailLastSeen").textContent = telemetryDateTime(view.heartbeat);
 
   const resolveBtn = document.getElementById("resolveFaultBtn");
   const pending = pendingReports.filter(f => String(f.streetlight_id) === String(streetlightId));
   const manual = pending.filter(fault => !DataService.isAutomaticFaultType(fault.fault_type));
-  resolveBtn.style.display = pending.length && (currentRole === "super" || currentRole === "electrician") ? "block" : "none";
+  resolveBtn.style.display = pending.length && canMaintainDashboard ? "block" : "none";
   resolveBtn.disabled = manual.length === 0;
   resolveBtn.textContent = manual.length ? "Resolve Manual Faults" : "Automatic fault — resolves when telemetry confirms recovery.";
-  resolveBtn.onclick = manual.length ? () => resolveNodeFault(streetlightId) : null;
+  resolveBtn.onclick = manual.length && canMaintainDashboard ? () => resolveNodeFault(streetlightId) : null;
 
   const locateButton = document.getElementById("locateOnMapBtn");
   locateButton.disabled = !coordinates;
@@ -340,6 +392,13 @@ function renderNodeDetail(view, wasSelected) {
   if (!wasSelected && coordinates) {
     map.flyTo(coordinates, 17);
   }
+
+  // Keep isolated Node 1 (P-001) cellular engineering preview synced without touching production fields.
+  try {
+    if (window.LuminaGridEngineeringPreview && typeof window.LuminaGridEngineeringPreview.syncNodeDetail === "function") {
+      window.LuminaGridEngineeringPreview.syncNodeDetail(streetlightId, node);
+    }
+  } catch {}
 }
 window.showNodeDetail = showNodeDetail;
 
@@ -349,6 +408,11 @@ document.getElementById("closeDetailBtn").addEventListener("click", () => {
   document.getElementById("nodeDetailView").style.display = "none";
   document.getElementById("nodeDetailView").classList.remove("visible");
   selectedNodeId = null;
+  try {
+    if (window.LuminaGridEngineeringPreview && typeof window.LuminaGridEngineeringPreview.syncNodeDetail === "function") {
+      window.LuminaGridEngineeringPreview.syncNodeDetail(null, null);
+    }
+  } catch {}
   renderNodeList();
 });
 
@@ -363,7 +427,10 @@ async function renderFaultBanner(reports, streetlights) {
 
   const byId = Object.fromEntries(streetlights.map(s => [s.streetlight_id, s]));
 
-  const latestFault = reports[0];
+  // Prioritize active hardware faults (Power Fault > Bulb Fault) over Node Offline
+  // while preserving newest-first order within the same priority class.
+  const prioritized = [...reports].sort((a, b) => faultBannerPriority(a) - faultBannerPriority(b));
+  const latestFault = prioritized[0];
   const node = byId[latestFault.streetlight_id];
   const nodeLabel = node ? (node.node_id ? `Node ${node.node_id} (${node.pole_number || "—"})` : `Node ${node.pole_number || node.streetlight_id}`) : latestFault.streetlight_id;
 
@@ -394,13 +461,10 @@ async function renderFaultBanner(reports, streetlights) {
 
   const resolveBtn = document.getElementById("bannerResolveBtn");
   const automatic = DataService.isAutomaticFaultType(latestFault.fault_type);
-  resolveBtn.disabled = automatic;
+  resolveBtn.disabled = automatic || !canMaintainDashboard;
+  resolveBtn.style.display = canMaintainDashboard ? "" : "none";
   resolveBtn.textContent = automatic ? "Automatic fault — resolves when telemetry confirms recovery." : "Resolve";
-  resolveBtn.onclick = automatic ? null : async () => {
-    if (currentRole !== "super" && currentRole !== "electrician") {
-      alert("Only Super Administrator or Electrician can resolve faults.");
-      return;
-    }
+  resolveBtn.onclick = automatic || !canMaintainDashboard ? null : async () => {
     await DataService.resolveFaultReport(latestFault.fault_id);
     await safeRefresh();
   };
@@ -408,6 +472,7 @@ async function renderFaultBanner(reports, streetlights) {
 
 // ---------- Resolve node fault ----------
 async function resolveNodeFault(streetlightId) {
+  if (!canMaintainDashboard) return;
   const reports = await DataService.getFaultReports({ status: "Pending" });
   const faults = reports.filter(r => String(r.streetlight_id) === String(streetlightId));
   for (const fault of faults) {
@@ -435,22 +500,30 @@ function buildNodeView(node, entry, options) {
   const timeoutMs = (Number(config.heartbeat_timeout_minutes) || 10) * 60000;
   const heartbeat = assessTimestamp(rawHeartbeat, nowMs, timeoutMs, nodeReadFailed);
   const sensor = assessTimestamp(rawReading?.timestamp, nowMs, TELEMETRY_DISPLAY_FRESH_MS, readingReadFailed);
+  const sensorRetention = assessTimestamp(rawReading?.timestamp, nowMs, timeoutMs, readingReadFailed);
   let heartbeatSource = "retained", readingSource = "retained";
   if (!nodeReadFailed && Number.isFinite(heartbeat.effectiveAgeMs) &&
-      (!cached.heartbeat || heartbeat.parsedMs > cached.heartbeat.ms)) {
+    (!cached.heartbeat || heartbeat.parsedMs > cached.heartbeat.ms)) {
     cached.heartbeat = Object.freeze({ timestamp: rawHeartbeat, ms: heartbeat.parsedMs });
     heartbeatSource = "current";
   }
-  if (sensor.fresh && (rawReading.light_status === "ON" || rawReading.light_status === "OFF") &&
-      (!cached.telemetry || sensor.parsedMs > cached.telemetry.ms)) {
-    cached.telemetry = Object.freeze({ key: entry.key, ms: sensor.parsedMs,
-      reading: Object.freeze({ ...rawReading }) });
+  const selectedHeartbeat = assessTimestamp(cached.heartbeat?.timestamp, nowMs, timeoutMs);
+  const hasValidLightStatus = rawReading && (rawReading.light_status === "ON" || rawReading.light_status === "OFF");
+  const canAcceptReading = hasValidLightStatus && (sensor.fresh || (selectedHeartbeat.fresh && sensorRetention.fresh));
+  if (canAcceptReading && (!cached.telemetry || sensor.parsedMs > cached.telemetry.ms)) {
+    cached.telemetry = Object.freeze({
+      key: entry.key, ms: sensor.parsedMs,
+      reading: Object.freeze({ ...rawReading })
+    });
     readingSource = "current";
   }
   confirmedSamples.set(sid, cached);
-  const selectedHeartbeat = assessTimestamp(cached.heartbeat?.timestamp, nowMs, timeoutMs);
   const selectedSensor = assessTimestamp(cached.telemetry?.reading.timestamp, nowMs, TELEMETRY_DISPLAY_FRESH_MS);
-  const reading = selectedSensor.fresh ? cached.telemetry.reading : null;
+  const selectedSensorRetention = assessTimestamp(cached.telemetry?.reading.timestamp, nowMs, timeoutMs);
+  const isFreshTelemetry = selectedSensor.fresh;
+  const isStaleRetained = !isFreshTelemetry && selectedHeartbeat.fresh && selectedSensorRetention.fresh;
+  const reading = (isFreshTelemetry || isStaleRetained) ? cached.telemetry.reading : null;
+  const telemetryState = isFreshTelemetry ? "fresh" : isStaleRetained ? "stale" : "none";
   return Object.freeze({
     sid, pollId, nowMs, streetlight: Object.freeze({ ...node }), operationalStatus: node.status,
     rawHeartbeat, rawReading, candidateKey: entry?.key ?? null,
@@ -458,9 +531,13 @@ function buildNodeView(node, entry, options) {
     heartbeatSource: cached.heartbeat ? heartbeatSource : "none",
     reading, readingKey: reading ? cached.telemetry.key : null,
     readingSource: reading ? readingSource : "none",
+    telemetryState,
     connection: selectedHeartbeat.fresh ? "ONLINE" : "OFFLINE",
     lightStatus: reading?.light_status ?? null,
-    timestampState: Object.freeze({ heartbeat, sensor, selectedHeartbeat, selectedSensor })
+    timestampState: Object.freeze({
+      heartbeat, sensor, sensorRetention,
+      selectedHeartbeat, selectedSensor, selectedSensorRetention
+    })
   });
 }
 
@@ -478,8 +555,10 @@ function renderSnapshot(views) {
 function expireDisplayedSamples() {
   const nowMs = Date.now();
   const aged = new Map([...nodeViews].map(([sid, view]) => [sid,
-    buildNodeView(view.streetlight, null, { nowMs, pollId: view.pollId, config: latestConfig,
-      nodeAvailable: false, nodeReadFailed: true, readingReadFailed: true })]));
+    buildNodeView(view.streetlight, null, {
+      nowMs, pollId: view.pollId, config: latestConfig,
+      nodeAvailable: false, nodeReadFailed: true, readingReadFailed: true
+    })]));
   if (aged.size) renderSnapshot(aged);
 }
 
@@ -518,7 +597,7 @@ async function refresh() {
   const [nodesResult, configResult, faultsResult] = await Promise.allSettled([
     read(() => DataService.getStreetlights()),
     read(() => DataService.getSystemConfig()),
-    read(() => DataService.getFaultReports({ status: "Pending" }))
+    read(() => showDashboardReadings ? DataService.getFaultReports({ status: "Pending" }) : [])
   ]);
   if (pollId !== pollSequence) return;
   const nodesAvailable = nodesResult.status === "fulfilled" && Array.isArray(nodesResult.value) && nodesResult.value.length > 0;
@@ -527,7 +606,7 @@ async function refresh() {
   // A missing record in one response must still age its prior evidence.
   const nodes = [...fetchedNodes, ...allNodes.filter(node => !availableIds.has(String(node.streetlight_id)))];
   const readingResults = await Promise.allSettled(nodes.map(node =>
-    read(() => DataService.getLatestReadingEntry(node.streetlight_id))));
+    read(() => showDashboardReadings ? DataService.getLatestReadingEntry(node.streetlight_id) : null)));
   // Check before updating caches as well as before rendering. Late replies can
   // never overwrite either the visible snapshot or last-known-valid evidence.
   if (pollId !== pollSequence || pollId <= latestRenderedPoll) return;
@@ -538,7 +617,7 @@ async function refresh() {
   reportFailure(configResult, "system_config");
   reportFailure(faultsResult, "fault_report");
   if (configResult.status === "fulfilled" && Number.isFinite(Number(configResult.value?.heartbeat_timeout_minutes)) &&
-      Number(configResult.value.heartbeat_timeout_minutes) > 0) latestConfig = Object.freeze({ ...configResult.value });
+    Number(configResult.value.heartbeat_timeout_minutes) > 0) latestConfig = Object.freeze({ ...configResult.value });
   if (faultsResult.status === "fulfilled") pendingReports = Object.freeze((faultsResult.value || []).map(f => Object.freeze({ ...f })));
   const nowMs = Date.now(); // one assessment instant for every field in this poll
   const views = new Map(nodes.map((node, index) => {

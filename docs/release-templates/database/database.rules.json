@@ -1,0 +1,336 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "streetlight": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active'",
+      "$sid": {
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'admin') && ((!newData.exists() && data.exists()) || (newData.exists() && !data.exists() && newData.child('status').val() == 'Offline' && !newData.child('last_seen').exists()) || (newData.exists() && data.exists() && newData.child('streetlight_id').val() == data.child('streetlight_id').val() && newData.child('status').val() == data.child('status').val() && ((!data.child('last_seen').exists() && !newData.child('last_seen').exists()) || (data.child('last_seen').exists() && newData.child('last_seen').val() == data.child('last_seen').val()))))",
+        ".validate": "newData.hasChildren(['streetlight_id','pole_number','barangay','latitude','longitude','installation_date','status']) && ((auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super')) || (data.exists() && newData.child('streetlight_id').val() == data.child('streetlight_id').val() && newData.child('pole_number').val() == data.child('pole_number').val() && newData.child('barangay').val() == data.child('barangay').val() && newData.child('latitude').val() == data.child('latitude').val() && newData.child('longitude').val() == data.child('longitude').val() && newData.child('installation_date').val() == data.child('installation_date').val() && newData.child('node_id').val() == data.child('node_id').val() && newData.child('location').val() == data.child('location').val() && newData.child('status').val() == data.child('status').val()))",
+        "streetlight_id": {
+          ".validate": "newData.isNumber()"
+        },
+        "latitude": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "longitude": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "pole_number": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "barangay": {
+          ".validate": "newData.isString()"
+        },
+        "node_id": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "location": {
+          ".validate": "newData.isString()"
+        },
+        "installation_date": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Active' || newData.val() == 'Faulty' || newData.val() == 'Offline'"
+        },
+        "last_seen": {
+          ".write": "auth != null && newData.exists() && root.child('device_authz').child(auth.uid).child('status').val() == 'Active' && root.child('device_authz').child(auth.uid).child('streetlight_key').val() == $sid && root.child('streetlight').child($sid).exists()",
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "sensor_reading": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'electrician')",
+      "$sid": {
+        ".indexOn": [
+          "timestamp"
+        ],
+        "$rid": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('device_authz').child(auth.uid).child('status').val() == 'Active' && root.child('device_authz').child(auth.uid).child('streetlight_key').val() == $sid && root.child('streetlight').child($sid).exists()",
+          ".validate": "newData.hasChildren(['current','voltage','ambient_light','power_consumption','timestamp'])",
+          "current": {
+            ".validate": "newData.isNumber()"
+          },
+          "voltage": {
+            ".validate": "newData.isNumber()"
+          },
+          "ambient_light": {
+            ".validate": "newData.isNumber()"
+          },
+          "power_consumption": {
+            ".validate": "newData.isNumber()"
+          },
+          "light_status": {
+            ".validate": "newData.val() == 'ON' || newData.val() == 'OFF'"
+          },
+          "timestamp": {
+            ".validate": "newData.isString()"
+          },
+          "reading_id": {
+            ".validate": "newData.isString()"
+          },
+          "streetlight_id": {
+            ".validate": "newData.isString() || newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "fault_report": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'electrician')",
+      "$fid": {
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician') && newData.exists() && (!data.exists() || (newData.child('fault_id').val() == data.child('fault_id').val() && newData.child('streetlight_id').val() == data.child('streetlight_id').val() && newData.child('reading_id').val() == data.child('reading_id').val() && newData.child('fault_type').val() == data.child('fault_type').val() && newData.child('description').val() == data.child('description').val() && newData.child('severity').val() == data.child('severity').val() && newData.child('detected_at').val() == data.child('detected_at').val() && (data.child('status').val() == newData.child('status').val() || (data.child('fault_type').val() != 'Power Fault' && data.child('fault_type').val() != 'Bulb Fault' && data.child('fault_type').val() != 'Node Offline'))))",
+        ".validate": "newData.hasChildren(['fault_id','streetlight_id','fault_type','status','detected_at'])",
+        "fault_id": {
+          ".validate": "newData.isString()"
+        },
+        "streetlight_id": {
+          ".validate": "newData.isString() || newData.isNumber()"
+        },
+        "reading_id": {
+          ".validate": "newData.isString()"
+        },
+        "fault_type": {
+          ".validate": "newData.isString()"
+        },
+        "description": {
+          ".validate": "newData.isString()"
+        },
+        "severity": {
+          ".validate": "newData.val() == 'High' || newData.val() == 'Medium' || newData.val() == 'Low'"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Pending' || newData.val() == 'Resolved'"
+        },
+        "detected_at": {
+          ".validate": "newData.isString()"
+        },
+        "resolved_at": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "maintenance_record": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician')",
+      "$mid": {
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician') && newData.exists() && (!data.exists() || (newData.child('maintenance_id').val() == data.child('maintenance_id').val() && newData.child('fault_id').val() == data.child('fault_id').val() && newData.child('streetlight_id').val() == data.child('streetlight_id').val() && newData.child('user_id').val() == data.child('user_id').val() && ((!data.child('acknowledged_at').exists() && !newData.child('acknowledged_at').exists()) || (data.child('acknowledged_at').exists() && newData.child('acknowledged_at').val() == data.child('acknowledged_at').val()))))",
+        ".validate": "newData.hasChildren(['maintenance_id','streetlight_id','user_id','repair_status','repair_date'])",
+        "maintenance_id": {
+          ".validate": "newData.isString()"
+        },
+        "fault_id": {
+          ".validate": "newData.isString()"
+        },
+        "streetlight_id": {
+          ".validate": "newData.isString() || newData.isNumber()"
+        },
+        "user_id": {
+          ".validate": "newData.isString()"
+        },
+        "repair_status": {
+          ".validate": "newData.val() == 'Completed' || newData.val() == 'In Progress' || newData.val() == 'Pending Parts'"
+        },
+        "repair_date": {
+          ".validate": "newData.isString()"
+        },
+        "remarks": {
+          ".validate": "newData.isString()"
+        },
+        "acknowledged_at": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "notification": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || (query.orderByChild == 'user_id' && query.equalTo == root.child('authz').child(auth.uid).child('user_id').val()))",
+      ".indexOn": [
+        "user_id"
+      ],
+      "$nid": {
+        ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || data.child('user_id').val() == root.child('authz').child(auth.uid).child('user_id').val())",
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && newData.exists() && ((!data.exists() && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician')) || (data.exists() && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super') && newData.child('notification_id').val() == data.child('notification_id').val() && newData.child('fault_id').val() == data.child('fault_id').val() && newData.child('user_id').val() == data.child('user_id').val() && newData.child('notification_type').val() == data.child('notification_type').val() && newData.child('status').val() == data.child('status').val() && newData.child('sent_at').val() == data.child('sent_at').val()) || (data.exists() && data.child('user_id').val() == root.child('authz').child(auth.uid).child('user_id').val() && newData.child('user_id').val() == data.child('user_id').val() && newData.child('notification_id').val() == data.child('notification_id').val() && newData.child('fault_id').val() == data.child('fault_id').val() && newData.child('notification_type').val() == data.child('notification_type').val() && newData.child('message').val() == data.child('message').val() && newData.child('sent_at').val() == data.child('sent_at').val() && data.child('status').val() == 'Unread' && newData.child('status').val() == 'Read'))",
+        ".validate": "newData.hasChildren(['notification_id','user_id','notification_type','status','sent_at'])",
+        "notification_id": {
+          ".validate": "newData.isString()"
+        },
+        "fault_id": {
+          ".validate": "newData.isString()"
+        },
+        "user_id": {
+          ".validate": "newData.isString()"
+        },
+        "notification_type": {
+          ".validate": "newData.val() == 'Fault Alert' || newData.val() == 'Resolution'"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Unread' || newData.val() == 'Read'"
+        },
+        "sent_at": {
+          ".validate": "newData.isString()"
+        },
+        "message": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "user": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician')",
+      "$uid": {
+        ".read": "auth != null && root.child('authz').child(auth.uid).child('user_id').val() == $uid && root.child('authz').child(auth.uid).child('status').val() == 'Active'",
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && newData.exists() && ((root.child('authz').child(auth.uid).child('role').val() == 'super' && !(data.exists() && data.child('role').val() == 'super' && newData.child('status').val() == 'Deactivated')) || (root.child('authz').child(auth.uid).child('role').val() == 'admin' && (newData.child('role').val() == 'electrician' || newData.child('role').val() == 'finance') && (!data.exists() || data.child('role').val() == 'electrician' || data.child('role').val() == 'finance')) || (data.exists() && data.child('auth_uid').val() == auth.uid && newData.child('user_id').val() == data.child('user_id').val() && newData.child('auth_uid').val() == data.child('auth_uid').val() && newData.child('email').val() == data.child('email').val() && newData.child('role').val() == data.child('role').val() && newData.child('status').val() == data.child('status').val() && newData.child('created_at').val() == data.child('created_at').val()))",
+        ".validate": "newData.hasChildren(['user_id','email','first_name','last_name','role','status']) && (!data.exists() || newData.child('user_id').val() == data.child('user_id').val())",
+        "password": {
+          ".validate": false
+        },
+        "user_id": {
+          ".validate": "newData.isString()"
+        },
+        "auth_uid": {
+          ".validate": "newData.isString() && (!data.exists() || data.val() == null || newData.val() == data.val())"
+        },
+        "email": {
+          ".validate": "newData.isString()"
+        },
+        "first_name": {
+          ".validate": "newData.isString()"
+        },
+        "last_name": {
+          ".validate": "newData.isString()"
+        },
+        "contact_number": {
+          ".validate": "newData.isString()"
+        },
+        "created_at": {
+          ".validate": "newData.isString()"
+        },
+        "role": {
+          ".validate": "(newData.val() == 'super' || newData.val() == 'admin' || newData.val() == 'electrician' || newData.val() == 'finance') && (!data.exists() || newData.val() == data.val())"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Active' || newData.val() == 'Deactivated'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "authz": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super')",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid && root.child('authz').child(auth.uid).child('status').val() == 'Active'",
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && newData.exists() && ((root.child('authz').child(auth.uid).child('role').val() == 'super' && !(data.exists() && data.child('role').val() == 'super' && newData.child('status').val() == 'Deactivated')) || (root.child('authz').child(auth.uid).child('role').val() == 'admin' && (newData.child('role').val() == 'electrician' || newData.child('role').val() == 'finance') && (!data.exists() || data.child('role').val() == 'electrician' || data.child('role').val() == 'finance')))",
+        ".validate": "newData.hasChildren(['user_id','role','status'])",
+        "user_id": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() == data.val())"
+        },
+        "role": {
+          ".validate": "(newData.val() == 'super' || newData.val() == 'admin' || newData.val() == 'electrician' || newData.val() == 'finance') && (!data.exists() || newData.val() == data.val())"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Active' || newData.val() == 'Deactivated'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "device_authz": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super')))",
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && root.child('authz').child(auth.uid).child('role').val() == 'super' && newData.exists()",
+        ".validate": "newData.hasChildren(['node_id','streetlight_key','status'])",
+        "node_id": {
+          ".validate": "newData.isString()"
+        },
+        "streetlight_key": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Active' || newData.val() == 'Deactivated'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "counter": {
+      "notification": {
+        ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician')",
+        ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'electrician') && newData.exists() && newData.isNumber() && ((!data.exists() && newData.val() == 1) || (data.exists() && newData.val() == data.val() + 1))",
+        ".validate": "newData.isNumber() && ((!data.exists() && newData.val() == 1) || (data.exists() && newData.val() == data.val() + 1))"
+      }
+    },
+    "system_config": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active'",
+      ".write": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super') && newData.exists()",
+      ".validate": "newData.hasChildren(['energy_rate_per_kwh','current_threshold_high','current_threshold_low','voltage_threshold_low','heartbeat_timeout_minutes','dusk_lux_threshold','dawn_lux_threshold'])",
+      "energy_rate_per_kwh": {
+        ".validate": "newData.isNumber()"
+      },
+      "current_threshold_high": {
+        ".validate": "newData.isNumber()"
+      },
+      "current_threshold_low": {
+        ".validate": "newData.isNumber()"
+      },
+      "voltage_threshold_low": {
+        ".validate": "newData.isNumber()"
+      },
+      "heartbeat_timeout_minutes": {
+        ".validate": "newData.isNumber()"
+      },
+      "dusk_lux_threshold": {
+        ".validate": "newData.isNumber()"
+      },
+      "dawn_lux_threshold": {
+        ".validate": "newData.isNumber()"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "energy_monthly": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'admin' || root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'finance')",
+      ".write": false,
+      "$month": {
+        ".validate": "newData.hasChildren(['month','total_kwh','cost'])",
+        "month": {
+          ".validate": "newData.isString()"
+        },
+        "total_kwh": {
+          ".validate": "newData.isNumber()"
+        },
+        "cost": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "audit_log": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'admin')",
+      ".write": false
+    },
+    "sms_events": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'admin')",
+      ".write": false
+    },
+    "backend_health": {
+      ".read": "auth != null && root.child('authz').child(auth.uid).child('status').val() == 'Active' && (root.child('authz').child(auth.uid).child('role').val() == 'super' || root.child('authz').child(auth.uid).child('role').val() == 'admin')",
+      ".write": false
+    }
+  }
+}

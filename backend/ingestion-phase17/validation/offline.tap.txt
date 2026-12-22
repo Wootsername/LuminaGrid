@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: existing Phase 12 guard validates signed exact bytes and its current pointer
+ok 1 - existing Phase 12 guard validates signed exact bytes and its current pointer
+  ---
+  duration_ms: 5.6046
+  type: 'test'
+  ...
+# Subtest: media corruption and substituted detached signatures fail closed
+ok 2 - media corruption and substituted detached signatures fail closed
+  ---
+  duration_ms: 2.7749
+  type: 'test'
+  ...
+# Subtest: older signed package fails against the independently advanced head
+ok 3 - older signed package fails against the independently advanced head
+  ---
+  duration_ms: 0.6512
+  type: 'test'
+  ...
+# Subtest: a fully rolled back coherent copy still needs a separate witness after restart
+ok 4 - a fully rolled back coherent copy still needs a separate witness after restart
+  ---
+  duration_ms: 1.0802
+  type: 'test'
+  ...
+# Subtest: a different signed package at the same generation cannot replace the witnessed digest
+ok 5 - a different signed package at the same generation cannot replace the witnessed digest
+  ---
+  duration_ms: 0.6439
+  type: 'test'
+  ...
+# Subtest: head removal and expiry refuse approval without using a cached copy
+ok 6 - head removal and expiry refuse approval without using a cached copy
+  ---
+  duration_ms: 1.308
+  type: 'test'
+  ...
+# Subtest: signed Node 1 can receive one authenticated receipt miss with no storage writes
+ok 7 - signed Node 1 can receive one authenticated receipt miss with no storage writes
+  ---
+  duration_ms: 5.9963
+  type: 'test'
+  ...
+# Subtest: wrong credential, cross-node body and different operation ID fail before receipt lookup
+ok 8 - wrong credential, cross-node body and different operation ID fail before receipt lookup
+  ---
+  duration_ms: 2.0097
+  type: 'test'
+  ...
+# Subtest: modified canonical body, stale timestamp and wrong audience cannot authenticate
+ok 9 - modified canonical body, stale timestamp and wrong audience cannot authenticate
+  ---
+  duration_ms: 0.9515
+  type: 'test'
+  ...
+# Subtest: default idle, deadline and logical revocation all refuse a signed request
+ok 10 - default idle, deadline and logical revocation all refuse a signed request
+  ---
+  duration_ms: 0.5456
+  type: 'test'
+  ...
+# Subtest: concurrent completion emits at most one successful event
+ok 11 - concurrent completion emits at most one successful event
+  ---
+  duration_ms: 0.7001
+  type: 'test'
+  ...
+# Subtest: revocation or expiry during asynchronous key lookup invalidates acceptance
+ok 12 - revocation or expiry during asynchronous key lookup invalidates acceptance
+  ---
+  duration_ms: 0.8712
+  type: 'test'
+  ...
+# Subtest: the known public fixture keys and wrong key sizes cannot arm the lab model
+ok 13 - the known public fixture keys and wrong key sizes cannot arm the lab model
+  ---
+  duration_ms: 0.523
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140.7902

@@ -1,0 +1,79 @@
+{
+  "status": "DESIGN ONLY - not a deployed ingestion service or production Rules replacement",
+  "recommended": "Per-device HMAC-authenticated HTTPS ingress; restricted server Firebase Auth runtime identity; separate trusted provisioning/Admin workers",
+  "device_identity": {
+    "handle": "opaque non-reassignable inventory deviceId",
+    "binding": "server registry -> exactly one string sid and logical label",
+    "credential": "unique CSPRNG 256-bit key per device/environment; versioned; never shared with humans"
+  },
+  "transport": {
+    "method": "POST",
+    "path": "/v1/device/telemetry",
+    "tls": "certificate/hostname-validated TLS1.2+; no arbitrary destination/path"
+  },
+  "authentication": {
+    "mac": "HMAC-SHA256",
+    "canonicalization": "validation/policy-model.mjs canonical(), reviewed exact UTF-8/raw-body digest",
+    "challenge": "server nonce, device-bound, expires after 120s; rate limited; single use",
+    "idempotency": "authenticated receipt lookup before expiry/nonce-new-write checks; identical requestId+hash returns original receipt; no heartbeat refresh",
+    "replay_state": "durable shared store, not process memory; transactional nonce/receipt reservation"
+  },
+  "payload": {
+    "existing_fields": [
+      "current",
+      "voltage",
+      "ambient_light",
+      "power_consumption",
+      "light_status",
+      "timestamp",
+      "reading_id",
+      "streetlight_id"
+    ],
+    "max_utf8_bytes": 512,
+    "proposed_bounds_not_calibrated": {
+      "voltage": [
+        0,
+        30
+      ],
+      "current": [
+        0,
+        10
+      ],
+      "power_consumption": [
+        0,
+        300
+      ]
+    },
+    "calendar": "actual UTC parse; seconds or milliseconds; reject uptime fallback",
+    "freshness": "device timestamp <= server now+15s and >= now-90s; align workers",
+    "consistency": "power within 0.1W of V*I; light_status follows existing 3V/0.50A logic"
+  },
+  "database_destination": {
+    "derived_from": "registry sid, never arbitrary client path",
+    "create_only": "sensor_reading/{registrySid}/{validated reading_id}",
+    "heartbeat": "streetlight/{registrySid}/last_seen; same accepted ISO device timestamp; never regress/renew on retry",
+    "no_other_device_owned_fields": true
+  },
+  "server_boundary": {
+    "runtime_uid": "ingress-service (illustrative; staging-specific trusted provisioning)",
+    "verified_claim": {
+      "service": "telemetry-ingress"
+    },
+    "rules": "candidate-ingress-boundary.rules.json",
+    "admin": "Do not use unrestricted Admin credentials in internet-facing runtime; separate existing workers/provisioner remain trusted"
+  },
+  "durability": "Model's single in-memory commit is NOT an implementation. Use durable challenge/idempotency ledger and outbox; create-only per-reading transaction, original timestamp/non-regressing heartbeat, hash-match retry recovery, delivered receipt only after both writes. Test crash points and concurrent revocation before pilot.",
+  "not_implemented": [
+    "hosting",
+    "HTTP parser/duplicate-key detection",
+    "rate limiting",
+    "distributed persistence",
+    "outbox",
+    "key vault/KMS",
+    "credential issuance",
+    "JWT/service credential rotation",
+    "firmware HMAC integration",
+    "production Rules migration"
+  ],
+  "first_test": "Separate authorized staging device identity/key + staging database; no production write in this review"
+}

@@ -1,0 +1,75 @@
+{
+  "suites": [
+    {
+      "suite": "phase9_readiness",
+      "exit_code": 0,
+      "tests": 36,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Offline readiness/token model + actual read-only SQLite receipt composition"
+    },
+    {
+      "suite": "phase7_protocol",
+      "exit_code": 0,
+      "tests": 59,
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Original protocol, disk model, process failure and worker-contract tests"
+    },
+    {
+      "suite": "phase7_https",
+      "exit_code": 0,
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual verified localhost HTTPS; fresh Phase9-only certificate fixture"
+    },
+    {
+      "suite": "phase8_policy",
+      "exit_code": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Original receipt-only/concurrency policy tests"
+    },
+    {
+      "suite": "phase7_emulator",
+      "exit_code": 0,
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual local RTDB Rules/REST + process-kill recovery"
+    },
+    {
+      "suite": "phase8_emulator",
+      "exit_code": 0,
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Actual local RTDB Rules/REST + real HTTPS/native request/receipt integration"
+    },
+    {
+      "suite": "phase8_native",
+      "exit_code": 0,
+      "tests": 47,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Existing native C++ signing/parser/journal/mocked transport binary, no ESP32 hardware"
+    }
+  ],
+  "passed": 198,
+  "failed": 0,
+  "skipped": 0,
+  "all_passed": true,
+  "cloud_tests": "NOT VERIFIED",
+  "hardware_tests": "NOT PERFORMED",
+  "live_database_operations": 0,
+  "prior_source_or_validation_outputs_modified": false
+}

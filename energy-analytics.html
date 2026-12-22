@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LuminaGrid — Reports & Energy Analytics</title>
   <meta name="description"
-    content="LuminaGrid Reports & Energy Analytics — Monthly consumption, fault summary, grid statistics and financial reporting">
+    content="LuminaGrid Reports & Energy Analytics — Monthly consumption, billing summary, grid statistics and financial reporting">
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
@@ -53,7 +53,7 @@
         <div class="page-header page-header-card reports-controls">
           <div class="reports-controls-left">
             <h1>Reports</h1>
-            <p class="subtitle">Energy consumption, fault summaries, and operational reporting across monitoring nodes.
+            <p class="subtitle">Authorized energy consumption, electricity cost summaries, and financial reporting across monitoring nodes.
             </p>
           </div>
           <div class="reports-controls-right">
@@ -76,28 +76,28 @@
             </div>
           </div>
 
-          <!-- Column 2: Fault Summary -->
+          <!-- Column 2: Authorized Billing & Grid Energy Summary -->
           <div class="report-card reports-fault-card">
             <div class="reports-card-header">
-              <h3>FAULT SUMMARY</h3>
+              <h3>BILLING &amp; ENERGY SUMMARY</h3>
             </div>
             <div class="reports-card-body reports-fault-list">
               <div class="fault-summary-item total">
-                <div class="fault-summary-icon" aria-label="Total faults"></div>
-                <span>Total Faults</span>
-                <span class="fault-summary-value" id="sumTotalFaults">25</span>
+                <div class="fault-summary-icon" aria-label="Configured tariff rate"></div>
+                <span>Tariff Rate (₱/kWh)</span>
+                <span class="fault-summary-value" id="sumTariffRate">—</span>
               </div>
 
               <div class="fault-summary-item resolved">
-                <div class="fault-summary-icon" aria-label="Resolved faults"></div>
-                <span>Resolved</span>
-                <span class="fault-summary-value" id="sumResolvedFaults">20</span>
+                <div class="fault-summary-icon" aria-label="Reporting nodes"></div>
+                <span>Reporting Nodes</span>
+                <span class="fault-summary-value" id="sumReportingNodes">—</span>
               </div>
 
               <div class="fault-summary-item pending">
-                <div class="fault-summary-icon" aria-label="Pending faults"></div>
-                <span>Pending</span>
-                <span class="fault-summary-value" id="sumPendingFaults">20</span>
+                <div class="fault-summary-icon" aria-label="Energy consumed today"></div>
+                <span>Today (kWh)</span>
+                <span class="fault-summary-value" id="sumTodayKwh">—</span>
               </div>
             </div>
           </div>
@@ -139,35 +139,27 @@
 
         </div>
 
-        <!-- Report Records Table -->
-        <div class="card reports-records-card">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
-            <h3 style="margin:0;">Operational &amp; Energy Report Records</h3>
-            <div class="date-filter-group">
-              <select id="reportDateFilter" aria-label="Filter report records by date">
-                <option value="">All dates</option>
-                <option value="week">This Week</option>
-                <option value="month">This Month</option>
-                <option value="year">This Year</option>
-                <option value="date">Specific Date</option>
-              </select>
-              <input type="date" id="reportSpecificDate" aria-label="Specific report date" hidden>
-            </div>
+        <!-- Summary Report Preview Table -->
+        <div class="card reports-records-card reports-table-card">
+          <div class="reports-table-toolbar" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <h3 style="margin:0;">Summary Report Breakdown</h3>
+            <span id="reportActiveFilterLabel" style="font-size:0.78rem; color:var(--gray-500);">Energy &amp; Cost Summary · Monthly View · All Available Dates</span>
           </div>
-          <div style="overflow-x:auto;">
+          <div class="reports-table-scroll" style="overflow-x:auto;">
             <table class="data-table">
-              <thead>
+              <thead id="reportTableHead">
                 <tr>
-                  <th>Date / Period</th>
-                  <th>Category</th>
-                  <th>Node / Reference</th>
-                  <th>Details</th>
-                  <th>Metric / Status</th>
+                  <th>Billing Month</th>
+                  <th>Reporting Nodes</th>
+                  <th>Total Energy (kWh)</th>
+                  <th>Avg / Node (kWh)</th>
+                  <th>Rate (PHP/kWh)</th>
+                  <th>Est. Cost (PHP)</th>
                 </tr>
               </thead>
               <tbody id="reportTableBody">
                 <tr>
-                  <td colspan="5" class="empty-state">Loading report records...</td>
+                  <td colspan="6" class="empty-state">Loading energy summary records...</td>
                 </tr>
               </tbody>
             </table>
@@ -176,34 +168,22 @@
 
         <!-- Pagination bar matching Figure 28 -->
         <div class="pagination-bar reports-pagination">
-          <div class="reports-bottom-controls">
-            <div class="reports-rows-control">
-              <span>Rows per page:</span>
-              <select id="rowsPerPage" aria-label="Rows per page">
-                <option selected>10</option>
-                <option>20</option>
-                <option>50</option>
-              </select>
-            </div>
-            <label class="reports-filter-control">
-              <span>Filter:</span>
-              <select id="reportCategoryFilter" class="reports-filter-select" aria-label="Filter reports">
-                <option value="all" selected>All Reports</option>
-                <option value="energy">Energy</option>
-                <option value="faults">Faults</option>
-                <option value="telemetry">Telemetry</option>
-              </select>
-            </label>
+          <div class="reports-rows-control">
+            <span>Rows per page:</span>
+            <select id="rowsPerPage" aria-label="Rows per page">
+              <option selected>10</option>
+              <option>20</option>
+              <option>50</option>
+            </select>
           </div>
-          <div class="reports-pagination-summary" id="reportPaginationSummary">0 - 0 of 0 items</div>
-          <div class="pagination-pages" id="reportPaginationPages" aria-label="Report pages">
-            <button class="pagination-arrow" type="button" aria-label="Previous page">&lsaquo;</button>
+          <div class="reports-pagination-summary" id="reportsPaginationSummary">0 items</div>
+          <div class="pagination-pages" id="reportsPaginationPages" aria-label="Report pages">
             <button class="active" type="button">1</button>
-            <button class="pagination-arrow" type="button" aria-label="Next page">&rsaquo;</button>
           </div>
         </div>
 
       </div>
+    </main>
 
   </div>
 
@@ -218,12 +198,10 @@
       <div class="export-dialog-body">
         <div class="filter-step">
           <label class="modal-field" for="modalReportType">
-            <span>Filter by data type</span>
+            <span>Filter by report type</span>
             <select id="modalReportType" aria-label="Choose report type">
-              <option value="all">All Metrics</option>
-              <option value="energy">Energy Consumption</option>
-              <option value="faults">Fault Logs</option>
-              <option value="telemetry">Streetlight Telemetry</option>
+              <option value="energy_summary">Energy &amp; Cost Summary</option>
+              <option value="node_breakdown">Node Energy Breakdown</option>
             </select>
           </label>
         </div>
@@ -234,6 +212,20 @@
             <button class="segmented-option" type="button" data-view="daily">Daily View</button>
             <button class="segmented-option selected" type="button" data-view="monthly">Monthly View</button>
             <button class="segmented-option" type="button" data-view="yearly">Yearly View</button>
+          </div>
+        </div>
+
+        <div class="filter-step">
+          <span>Date range (optional)</span>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+            <label class="modal-field" for="exportStartDate">
+              <span>From</span>
+              <input type="date" id="exportStartDate" aria-label="Start date">
+            </label>
+            <label class="modal-field" for="exportEndDate">
+              <span>To</span>
+              <input type="date" id="exportEndDate" aria-label="End date">
+            </label>
           </div>
         </div>
 
@@ -267,10 +259,6 @@
     </div>
   </div>
 
-  </main>
-
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
@@ -279,8 +267,7 @@
   <script src="js/telemetry-time.js"></script>
   <script src="js/data-service.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/profile.js"></script>
-  <script src="js/energy-analytics.js"></script>
+  <script>openProtectedPage("energy-analytics.html", ["js/profile.js","js/report-exporter.js","js/energy-analytics.js"]);</script>
 </body>
 
 </html>

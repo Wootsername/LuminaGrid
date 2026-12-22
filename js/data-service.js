@@ -18,49 +18,138 @@
 // ============================================================
 
 const DataService = (() => {
+  // ---------- Authenticated Backend Management API ----------
+  // Production permanent hosted origins default to https://api.luminagridph.com
+  // (routed via Cloudflare Tunnel /api/v1/* -> 127.0.0.1:8787 without interfering
+  // with GSM telemetry /v1/device/telemetry -> 127.0.0.1:8443).
+  // Security-sensitive Firebase Auth lifecycle operations (addUser, deactivateUser)
+  // fail CLOSED on hosted origins when the Management API is unreachable so
+  // server-side Auth disabling, refresh-token revocation, and audit_log cannot
+  // be silently bypassed. Read-only and RTDB-rules-enforced operational actions
+  // still degrade gracefully when the local backend host is offline.
+  const DEFAULT_HOSTED_API_BASE = "https://api.luminagridph.com";
+  let _lastApiState = { reachable: null, baseUrl: null, lastCheckedAt: null, lastError: null };
+
+  function _isHostedWebOrigin() {
+    try {
+      if (typeof window === "undefined" || !window.location) return false;
+      const host = String(window.location.hostname || "").toLowerCase();
+      return host === "luminagrid-cf8c4.web.app" ||
+        host === "luminagrid-cf8c4.firebaseapp.com" ||
+        host === "luminagridph.com" ||
+        host === "www.luminagridph.com";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getApiBaseUrl() {
+    try {
+      if (typeof window !== "undefined" && window.LUMINAGRID_API_URL) {
+        return String(window.LUMINAGRID_API_URL).replace(/\/+$/, "");
+      }
+      if (typeof localStorage !== "undefined") {
+        const saved = localStorage.getItem("luminagrid_api_url");
+        if (saved && /^https?:\/\//i.test(saved.trim())) {
+          return saved.trim().replace(/\/+$/, "");
+        }
+      }
+      if (_isHostedWebOrigin()) {
+        return DEFAULT_HOSTED_API_BASE;
+      }
+    } catch (_) { /* test VM without window/localStorage */ }
+    return null;
+  }
+
+  function setApiBaseUrl(url) {
+    try {
+      if (typeof localStorage === "undefined") return;
+      if (!url) localStorage.removeItem("luminagrid_api_url");
+      else localStorage.setItem("luminagrid_api_url", String(url).trim().replace(/\/+$/, ""));
+    } catch (_) {}
+  }
+
+  function getApiConnectionState() {
+    return { ..._lastApiState, configuredBaseUrl: getApiBaseUrl() };
+  }
+
+  async function _tryBackendApi(method, apiPath, body, { requireServer = false } = {}) {
+    const base = getApiBaseUrl();
+    if (!base || typeof fetch !== "function") {
+      if (requireServer && _isHostedWebOrigin()) {
+        throw new Error("LuminaGrid Management API is not configured. Server-side Firebase Auth administration cannot be bypassed.");
+      }
+      return { used: false };
+    }
+    let token = null;
+    try {
+      const user = typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser;
+      if (!user || typeof user.getIdToken !== "function") {
+        if (requireServer && _isHostedWebOrigin()) {
+          throw new Error("An authenticated Firebase session is required for server-side account management.");
+        }
+        return { used: false };
+      }
+      token = await user.getIdToken();
+    } catch (err) {
+      if (requireServer && _isHostedWebOrigin()) throw err;
+      return { used: false };
+    }
+    if (!token) return { used: false };
+
+    let res;
+    try {
+      const opts = {
+        method,
+        headers: { Authorization: "Bearer " + token },
+      };
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        opts.signal = AbortSignal.timeout(6000);
+      }
+      if (body !== undefined) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      res = await fetch(base + apiPath, opts);
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      _lastApiState = { reachable: false, baseUrl: base, lastCheckedAt: new Date().toISOString(), lastError: msg };
+      if (requireServer) {
+        throw new Error(
+          `Management API (${base}) is unreachable (${msg}). Server-side Firebase Auth account creation/deactivation and token revocation cannot be bypassed via direct browser fallback.`
+        );
+      }
+      console.warn("[data-service] backend API unreachable; falling back to RTDB:", msg);
+      return { used: false };
+    }
+
+    if (res.status >= 500 || res.status === 404) {
+      _lastApiState = { reachable: false, baseUrl: base, lastCheckedAt: new Date().toISOString(), lastError: `HTTP ${res.status}` };
+      if (requireServer) {
+        throw new Error(
+          `Management API (${base}${apiPath}) returned HTTP ${res.status}. Ensure START_BACKEND_API.cmd is running and Cloudflare Tunnel routes /api/v1/* -> 127.0.0.1:8787.`
+        );
+      }
+      console.warn("[data-service] backend API returned HTTP " + res.status + "; falling back to RTDB.");
+      return { used: false };
+    }
+
+    let payload = null;
+    try { payload = await res.json(); } catch (_) {}
+    _lastApiState = { reachable: true, baseUrl: base, lastCheckedAt: new Date().toISOString(), lastError: null };
+    if (!res.ok) {
+      const msg = payload && payload.error && payload.error.message
+        ? payload.error.message
+        : `Backend API request failed (HTTP ${res.status}).`;
+      throw new Error(msg);
+    }
+    return { used: true, data: payload };
+  }
+
   // ---------- Streetlights ----------
 
   const AUTOMATIC_FAULT_TYPES = ["Power Fault", "Bulb Fault", "Node Offline"];
   function isAutomaticFaultType(type) { return AUTOMATIC_FAULT_TYPES.includes(type); }
-
-  // Client-side activity history for the capstone deployment. This is useful
-  // for day-to-day accountability, but it is not tamper-proof: entries are
-  // written by the signed-in browser and must be protected by Realtime
-  // Database rules.
-  async function addAuditLog(event) {
-    const input = event || {};
-    const currentAuthUser = typeof auth !== "undefined" && auth ? auth.currentUser : null;
-    let actor = {};
-    try {
-      actor = {
-        user_id: sessionStorage.getItem("luminagrid_user_id") || "",
-        name: sessionStorage.getItem("luminagrid_name") || "Unknown user",
-        role: sessionStorage.getItem("luminagrid_role") || "unknown"
-      };
-    } catch (_) { /* keep an identifiable fallback for non-browser contexts */ }
-
-    const ref = db.ref("audit_log").push();
-    const entry = {
-      timestamp: firebase.database.ServerValue.TIMESTAMP,
-      actor_uid: currentAuthUser ? currentAuthUser.uid : "",
-      actor_user_id: actor.user_id || "",
-      actor_name: actor.name || "Unknown user",
-      actor_role: actor.role || "unknown",
-      action: String(input.action || "updated"),
-      entity_type: String(input.entity_type || "record"),
-      entity_id: String(input.entity_id || ""),
-      summary: String(input.summary || "Administrative record updated.")
-    };
-    await ref.set(entry);
-    return { ...entry, audit_id: ref.key };
-  }
-
-  async function getAuditLogs() {
-    const snapshot = await db.ref("audit_log").once("value");
-    return Object.entries(snapshot.val() || {})
-      .filter(([, entry]) => entry && typeof entry === "object")
-      .map(([auditId, entry]) => ({ ...entry, audit_id: auditId }));
-  }
 
   // Status is persisted by the trusted worker. Reading a page cannot advance
   // the automatic lifecycle or optimistically declare a node recovered.
@@ -214,17 +303,35 @@ const DataService = (() => {
     return _enrich(enriched, enrichData);
   }
 
-  // Step 12: registration/edit now writes straight to Firebase
-  // streetlight/{streetlightId} with set() — the same whole-record
-  // replacement the mock implementation performed. The caller's object is
-  // stored verbatim (including optional node_id/location/last_seen supplied
-  // by the existing form); streetlight_id, latitude and longitude are
-  // coerced to numbers to match the existing Firebase records.
+  const STREETLIGHT_METADATA_FIELDS = Object.freeze([
+    "node_id", "pole_number", "location", "latitude", "longitude"
+  ]);
+
+  function _effectiveSession() {
+    if (typeof currentSessionProfile === "function") {
+      return currentSessionProfile();
+    }
+    try {
+      const role = sessionStorage.getItem("luminagrid_role");
+      const userId = sessionStorage.getItem("luminagrid_user_id");
+      if (role || userId) return { role: role || null, user_id: userId || null };
+    } catch (_) { /* no sessionStorage in test VM */ }
+    return null;
+  }
+
+  // Step 12: new-node registration writes a complete initial record to
+  // streetlight/{streetlightId}. Editing an existing node MUST use
+  // updateStreetlightMetadata() so worker-owned fields (status, last_seen,
+  // etc.) can never be overwritten by a stale modal snapshot.
   async function upsertStreetlight(node) {
     const prevSnap = await db
       .ref("streetlight/" + node.streetlight_id)
       .once("value");
     const prev = prevSnap.val();
+    if (!prev) {
+      const apiRes = await _tryBackendApi("POST", "/api/v1/streetlights", node);
+      if (apiRes.used && apiRes.data && apiRes.data.streetlight) return apiRes.data.streetlight;
+    }
 
     const record = { ...node, streetlight_id: Number(node.streetlight_id) };
     if (record.latitude != null) record.latitude = Number(record.latitude);
@@ -240,14 +347,84 @@ const DataService = (() => {
     return node;
   }
 
-  // Delete only the registered node record. Telemetry, fault reports, and
-  // monthly energy history are retained so removing a node does not erase its
-  // operational history.
+  // Partial allowlisted metadata edit for an existing monitoring node.
+  // Writes ONLY metadata fields via Firebase update(), preserving concurrent
+  // worker-owned status, last_seen, and any other operational fields.
+  async function updateStreetlightMetadata(streetlightId, updates) {
+    const caller = _effectiveSession();
+    if (caller && !["super", "admin"].includes(caller.role)) {
+      throw new Error("Your role cannot edit monitoring node metadata.");
+    }
+    const sid = String(streetlightId ?? "").trim();
+    if (!sid) throw new Error("Missing streetlight_id.");
+
+    const apiRes = await _tryBackendApi("PATCH", "/api/v1/streetlights/" + encodeURIComponent(sid), updates);
+    if (apiRes.used && apiRes.data && apiRes.data.streetlight) return apiRes.data.streetlight;
+
+    const ref = db.ref("streetlight/" + sid);
+    const prevSnap = await ref.once("value");
+    if (!prevSnap.exists()) {
+      throw new Error("Monitoring node not found.");
+    }
+    const prev = prevSnap.val() || {};
+
+    const patch = {};
+    STREETLIGHT_METADATA_FIELDS.forEach((field) => {
+      if (!updates || !Object.prototype.hasOwnProperty.call(updates, field)) return;
+      if (field === "latitude" || field === "longitude") {
+        const raw = typeof updates[field] === "string" ? updates[field].trim() : updates[field];
+        const num = Number(raw);
+        const max = field === "latitude" ? 90 : 180;
+        if (raw === "" || raw == null || !Number.isFinite(num) || Math.abs(num) > max) {
+          throw new Error(`Invalid ${field} coordinate.`);
+        }
+        patch[field] = num;
+      } else {
+        const text = String(updates[field] ?? "").trim();
+        if (!text) {
+          throw new Error(`Field ${field} is required.`);
+        }
+        patch[field] = text;
+      }
+    });
+
+    if (Object.keys(patch).length > 0) {
+      await ref.update(patch);
+    }
+
+    const updated = { ...prev, ...patch, streetlight_id: String(sid) };
+    const identityChanged =
+      (Object.prototype.hasOwnProperty.call(patch, "node_id") && prev.node_id !== patch.node_id) ||
+      (Object.prototype.hasOwnProperty.call(patch, "pole_number") && prev.pole_number !== patch.pole_number);
+    if (identityChanged) {
+      try {
+        await _refreshNodeAlertMessages(updated);
+      } catch (err) {
+        console.warn("[data-service] alert message refresh skipped:", err && err.message ? err.message : err);
+      }
+    }
+    return updated;
+  }
+
+  // Delete only the registered node record (Super Admin / Admin only).
+  // Telemetry, fault reports, and monthly energy history are retained so
+  // removing a node does not erase its operational history.
   async function deleteStreetlight(streetlightId) {
+    const caller = _effectiveSession();
+    if (caller && !["super", "admin"].includes(caller.role)) {
+      throw new Error("Your role cannot delete monitoring node registrations.");
+    }
     const id = String(streetlightId == null ? "" : streetlightId).trim();
     if (!/^\d+$/.test(id)) {
       throw new Error("A valid streetlight ID is required to delete a node.");
     }
+    const apiRes = await _tryBackendApi(
+      "DELETE",
+      "/api/v1/streetlights/" + encodeURIComponent(id),
+      undefined,
+      { requireServer: _isHostedWebOrigin() }
+    );
+    if (apiRes.used) return id;
     await db.ref("streetlight/" + id).remove();
     return id;
   }
@@ -288,7 +465,15 @@ const DataService = (() => {
     return best ? { key: best.key, reading: best.reading } : null;
   }
 
+  function _sessionProfile() {
+    return typeof currentSessionProfile === "function" ? currentSessionProfile() : null;
+  }
+
   async function getAllReadings() {
+    const callerRole = _sessionProfile()?.role;
+    if (callerRole && !["super", "electrician"].includes(callerRole)) {
+      throw new Error("Your role is not authorized to access raw sensor readings.");
+    }
     const snapshot = await db
       .ref("sensor_reading")
       .once("value");
@@ -312,16 +497,30 @@ const DataService = (() => {
     return rows;
   }
 
+  function compareTimestampsNewestFirst(first, second) {
+    const firstMs = new Date(first ?? NaN).getTime();
+    const secondMs = new Date(second ?? NaN).getTime();
+    if (!Number.isFinite(firstMs)) return Number.isFinite(secondMs) ? 1 : 0;
+    if (!Number.isFinite(secondMs)) return -1;
+    return secondMs - firstMs;
+  }
+
   // ---------- Fault reports ----------
   async function getFaultReports({ status } = {}) {
     const snapshot = await db.ref("fault_report").once("value");
     const raw = snapshot.val() || {};
     let reports = Object.values(raw).filter(Boolean);
     if (status) reports = reports.filter((r) => r.status === status);
-    return reports.sort((a, b) => new Date(b.detected_at) - new Date(a.detected_at));
+    return reports.sort((a, b) => compareTimestampsNewestFirst(a.detected_at, b.detected_at));
   }
 
   async function resolveFaultReport(faultId) {
+    const callerRole = _sessionProfile()?.role;
+    if (callerRole && !["super", "electrician"].includes(callerRole)) {
+      throw new Error("Your role is not authorized to resolve fault reports.");
+    }
+    const apiRes = await _tryBackendApi("POST", "/api/v1/faults/" + encodeURIComponent(String(faultId)) + "/resolve");
+    if (apiRes.used && apiRes.data && apiRes.data.fault) return apiRes.data.fault;
     const snapshot = await db.ref("fault_report/" + faultId).once("value");
     const report = snapshot.val();
 
@@ -390,6 +589,9 @@ const DataService = (() => {
   // value present in the mock dataset, the value the maintenance history table
   // compares against ("resolved" pill) and the first option of the log form.
   const MAINTENANCE_COMPLETED_STATUS = "Completed";
+  // Exact status values validated by deployed Firebase RTDB rules.
+  const MAINTENANCE_STATUSES = Object.freeze(["In Progress", "Pending Parts", "Completed"]);
+  const MAINTENANCE_UPDATABLE_FIELDS = ["repair_status", "repair_date", "remarks"];
 
   // Next m### id derived purely from the existing Firebase keys, preserving the
   // m001/m002... convention (no Firebase push IDs). Empty node -> "m001".
@@ -404,25 +606,31 @@ const DataService = (() => {
 
   async function getMaintenanceRecords() {
     const snapshot = await db.ref("maintenance_record").once("value");
-
     const raw = snapshot.val() || {};
-
-    // The current application passes no filter arguments and applies no
-    // explicit sort, so none are invented here: records are returned as stored
-    // (Firebase orders children by key — m001, m002, ... — which matches the
-    // chronological m### sequence the mock dataset used).
-    return Object.values(raw)
-      .filter(Boolean);
+    return Object.values(raw).filter(Boolean);
   }
 
   async function addMaintenanceRecord(record) {
+    const profile = _sessionProfile();
+    if (profile && !["super", "electrician"].includes(profile.role)) {
+      throw new Error("Your role is not authorized to log maintenance records.");
+    }
+    const apiRes = await _tryBackendApi("POST", "/api/v1/maintenance", record || {});
+    if (apiRes.used && apiRes.data && apiRes.data.record) return apiRes.data.record;
+    const input = record || {};
+    if (input.repair_status && !MAINTENANCE_STATUSES.includes(input.repair_status)) {
+      throw new Error("Unsupported repair status: " + input.repair_status);
+    }
     const maintenanceId = await _nextMaintenanceId();
-    record.maintenance_id = maintenanceId;
+    input.maintenance_id = maintenanceId;
+    if (!input.user_id && profile?.user_id) {
+      input.user_id = profile.user_id;
+    }
 
     // Persist only the known maintenance schema fields.
     const saved = {};
     MAINTENANCE_FIELDS.forEach((field) => {
-      if (record[field] !== undefined) saved[field] = record[field];
+      if (input[field] !== undefined) saved[field] = input[field];
     });
 
     // The referenced fault lives in Firebase fault_report; this function only
@@ -434,7 +642,66 @@ const DataService = (() => {
     return saved;
   }
 
+  // Acknowledge a pending fault without marking repair Completed or resolving
+  // the fault. Stores acknowledged_at + responsible user_id on a linked
+  // maintenance_record (compatible with live deployed RTDB schema) and rejects
+  // duplicate acknowledgments for the same fault_id.
+  async function acknowledgeFaultReport(faultId, streetlightId, remarks) {
+    const profile = _sessionProfile();
+    if (profile && !["super", "electrician"].includes(profile.role)) {
+      throw new Error("Your role is not authorized to acknowledge faults.");
+    }
+    const apiRes = await _tryBackendApi("POST", "/api/v1/maintenance/acknowledge", {
+      fault_id: String(faultId),
+      streetlight_id: streetlightId,
+      remarks: remarks || undefined,
+    });
+    if (apiRes.used && apiRes.data) return apiRes.data;
+    const userId = profile?.user_id;
+    if (!userId) {
+      throw new Error("An authenticated electrician session is required to acknowledge faults.");
+    }
+    const faultSnap = await db.ref("fault_report/" + String(faultId)).once("value");
+    if (!faultSnap.exists()) return null;
+    const fault = faultSnap.val();
+    if (fault.status === "Resolved") {
+      return { duplicate: false, alreadyResolved: true, record: null };
+    }
+
+    const existingRecords = await getMaintenanceRecords();
+    const existingAck = existingRecords.find(
+      (r) => r && String(r.fault_id) === String(faultId) && Boolean(r.acknowledged_at)
+    );
+    if (existingAck) {
+      return { duplicate: true, record: existingAck };
+    }
+
+    const nowIso = new Date().toISOString();
+    const automatic = isAutomaticFaultType(fault.fault_type);
+    const saved = await addMaintenanceRecord({
+      fault_id: String(faultId),
+      streetlight_id: streetlightId != null ? streetlightId : fault.streetlight_id,
+      user_id: userId,
+      repair_status: "In Progress",
+      acknowledged_at: nowIso,
+      repair_date: nowIso,
+      remarks: remarks || (automatic
+        ? "Fault acknowledged; inspection in progress. Hardware fault resolves automatically when telemetry confirms recovery."
+        : "Fault acknowledged; repair in progress.")
+    });
+    return { duplicate: false, record: saved };
+  }
+
   async function updateMaintenanceRecord(id, updates) {
+    const profile = _sessionProfile();
+    if (profile && !["super", "electrician"].includes(profile.role)) {
+      throw new Error("Your role is not authorized to update maintenance records.");
+    }
+    const apiRes = await _tryBackendApi("PATCH", "/api/v1/maintenance/" + encodeURIComponent(String(id)), updates);
+    if (apiRes.used && apiRes.data && apiRes.data.record) return apiRes.data.record;
+    if (updates && updates.repair_status !== undefined && !MAINTENANCE_STATUSES.includes(updates.repair_status)) {
+      throw new Error("Unsupported repair status: " + updates.repair_status);
+    }
     const ref = db.ref("maintenance_record/" + id);
 
     const snapshot = await ref.once("value");
@@ -445,9 +712,10 @@ const DataService = (() => {
 
     const previous = snapshot.val() || {};
 
-    // Apply only the fields the application actually supports.
+    // Apply only mutable fields (keep maintenance_id, fault_id, streetlight_id,
+    // user_id, and acknowledged_at immutable to preserve audit history and live rules).
     const patch = {};
-    MAINTENANCE_FIELDS.forEach((field) => {
+    MAINTENANCE_UPDATABLE_FIELDS.forEach((field) => {
       if (updates && updates[field] !== undefined) patch[field] = updates[field];
     });
 
@@ -485,18 +753,18 @@ const DataService = (() => {
   // record per event, so no content is lost). Return shape (array) and the
   // sent_at descending sort are unchanged.
   async function getNotifications(userId) {
-    let target = userId || null;
-    if (!target) {
-      try {
-        const role = sessionStorage.getItem("luminagrid_role");
-        if (role && role !== "super") {
-          target = sessionStorage.getItem("luminagrid_user_id") || null;
-        }
-      } catch (_) {
-        target = null; // no session context (tools/tests): legacy full read
-      }
-    }
+    const profile = _effectiveSession();
+    if (!profile || !["super", "electrician"].includes(profile.role)) return [];
+    const target = profile.role === "super" ? userId || null : profile.user_id;
+    return readNotifications(target);
+  }
 
+  async function getSystemNotificationLog() {
+    if (!["super", "admin"].includes(_effectiveSession()?.role)) return [];
+    return readNotifications(null);
+  }
+
+  async function readNotifications(target) {
     let snapshot;
     if (target) {
       snapshot = await db
@@ -505,23 +773,7 @@ const DataService = (() => {
         .equalTo(String(target))
         .once("value");
     } else {
-      try {
-        snapshot = await db.ref("notification").once("value");
-      } catch (err) {
-        let fallbackUserId = null;
-        try {
-          fallbackUserId = sessionStorage.getItem("luminagrid_user_id") || null;
-        } catch (_) {
-          fallbackUserId = null;
-        }
-        if (!fallbackUserId) throw err;
-        target = fallbackUserId;
-        snapshot = await db
-          .ref("notification")
-          .orderByChild("user_id")
-          .equalTo(String(target))
-          .once("value");
-      }
+      snapshot = await db.ref("notification").once("value");
     }
 
     const raw = snapshot.val() || {};
@@ -535,14 +787,12 @@ const DataService = (() => {
       );
     }
 
-    return items.sort(
-      (a, b) =>
-        new Date(b.sent_at) -
-        new Date(a.sent_at)
-    );
+    return items.sort((a, b) => compareTimestampsNewestFirst(a.sent_at, b.sent_at));
   }
 
   async function markNotificationRead(notificationId) {
+    const profile = _effectiveSession();
+    if (!profile || !["super", "electrician"].includes(profile.role)) return null;
     const ref = db.ref(
       "notification/" + notificationId
     );
@@ -553,6 +803,7 @@ const DataService = (() => {
       return null;
     }
     const current = snapshot.val();
+    if (String(current.user_id) !== String(profile.user_id)) return null;
     // Step 13 revision: the candidate owner-write rule only permits the
     // Unread -> Read transition, so an already-Read record needs no write.
     if (current.status === "Read") {
@@ -569,49 +820,21 @@ const DataService = (() => {
     };
   }
 
-  // Step 13 revision: Mark-All-As-Read operates on the CURRENT user's own
-  // notification copies only — even for admin (the sidebar badge / mark-all
-  // must never touch another user's copies, only the full-feed admin VIEW
-  // does that). It resolves the logged-in logical user_id from the session,
-  // queries the user's own records via the same orderByChild path
-  // getNotifications() uses, then flips each still-"Unread" copy to "Read"
-  // with an individual RECORD-LEVEL write that changes ONLY status. Reuses
-  // markNotificationRead() so all other fields (notification_id, fault_id,
-  // notification_type, message, sent_at) are preserved exactly and already-Read
-  // records are skipped. Returns the number of records updated (0 if none).
-  async function markAllNotificationsRead(userId) {
-    let target = userId || null;
-    if (!target) {
-      try {
-        target = sessionStorage.getItem("luminagrid_user_id") || null;
-      } catch (_) {
-        target = null; // no session (tools/tests): nothing to mark
-      }
-    }
+  async function markAllNotificationsRead() {
+    const target = _effectiveSession()?.user_id;
     if (!target) return 0;
-
     const notifs = await getNotifications(target);
     const unread = notifs.filter((n) => n.status === "Unread");
     let updated = 0;
     for (const n of unread) {
-      await markNotificationRead(n.notification_id);
-      updated += 1;
+      if (await markNotificationRead(n.notification_id)) updated += 1;
     }
     return updated;
   }
 
-  async function getUnreadCount(userId) {
-    let target = userId || null;
-    if (!target) {
-      // Step 13 revision: the badge is ALWAYS scoped to the current user's own
-      // copies for EVERY role, including admin. Even though admin can read the
-      // full feed, the unread badge must never count other users' copies.
-      try {
-        target = sessionStorage.getItem("luminagrid_user_id") || null;
-      } catch (_) {
-        target = null; // no session (tools/tests): fall back to full-feed read
-      }
-    }
+  async function getUnreadCount() {
+    const target = _effectiveSession()?.user_id;
+    if (!target) return 0;
     const notifs = await getNotifications(target);
     return notifs.filter((n) => n.status === "Unread").length;
   }
@@ -734,6 +957,13 @@ const DataService = (() => {
   // again so no orphaned credential is left behind.
   async function addUser(user) {
     const input = user || {};
+    const caller = currentSessionProfile()?.role;
+    const allowedRoles = caller === "super" ? ["admin", "electrician", "finance"] : ["electrician", "finance"];
+    if (!["super", "admin"].includes(caller) || !allowedRoles.includes(input.role)) {
+      throw new Error("Your role cannot create this account.");
+    }
+    const apiRes = await _tryBackendApi("POST", "/api/v1/users", input, { requireServer: _isHostedWebOrigin() });
+    if (apiRes.used && apiRes.data && apiRes.data.user) return apiRes.data.user;
     const password = input.password;
     if (!password) {
       throw new Error("A password is required to create a sign-in account.");
@@ -804,43 +1034,60 @@ const DataService = (() => {
   // this project does not have. Enforcement therefore happens in the app:
   // login rejects Deactivated profiles and session checks do the same.
   async function deactivateUser(userId) {
+    if (!["super", "admin"].includes(currentSessionProfile()?.role)) {
+      throw new Error("Your role cannot deactivate accounts.");
+    }
+    const apiRes = await _tryBackendApi(
+      "POST",
+      "/api/v1/users/" + encodeURIComponent(String(userId)) + "/deactivate",
+      undefined,
+      { requireServer: _isHostedWebOrigin() }
+    );
+    if (apiRes.used && apiRes.data && apiRes.data.user) return apiRes.data.user;
     const snapshot = await db.ref("user/" + String(userId)).once("value");
     if (!snapshot.exists()) return null;
     const profile = snapshot.val();
-    // Step 13: mirror the status flip into /authz in the SAME atomic update as
-    // the profile. The authz record is never deleted (historical references
-    // stay intact) — only its status changes. Profiles that predate the
-    // auth_uid link have no authz entry to mirror; the profile still flips and
-    // the skipped sync is reported via console.warn.
+    if (!["electrician", "finance"].includes(profile.role)) {
+      throw new Error("This account cannot be deactivated from the dashboard.");
+    }
+    if (!profile.auth_uid) {
+      throw new Error("Cannot deactivate account: linked Firebase Authentication UID is missing.");
+    }
     const writes = {};
     writes["user/" + String(userId) + "/status"] = USER_DEACTIVATED_STATUS;
-    if (profile.auth_uid) {
-      writes["authz/" + profile.auth_uid + "/status"] = USER_DEACTIVATED_STATUS;
-    } else {
-      console.warn(
-        "[authz] status sync skipped for " + userId + ": profile has no auth_uid."
-      );
-    }
+    writes["authz/" + profile.auth_uid + "/status"] = USER_DEACTIVATED_STATUS;
     await db.ref().update(writes);
     return { ...profile, status: USER_DEACTIVATED_STATUS };
   }
 
-  // Restore a deactivated profile and its authorization record together.
-  // Account data and historical references are retained throughout.
+  // Restore a deactivated user account through the trusted Management API so
+  // Firebase Authentication enabled state, /user/{id}/status, /authz/{uid}/status,
+  // and server-side audit_log stay strictly synchronized.
   async function reactivateUser(userId) {
-    const id = String(userId);
+    if (!["super", "admin"].includes(currentSessionProfile()?.role)) {
+      throw new Error("Your role cannot reactivate accounts.");
+    }
+    const id = String(userId == null ? "" : userId).trim();
+    if (!id) throw new Error("A valid user ID is required to reactivate an account.");
+    const apiRes = await _tryBackendApi(
+      "POST",
+      "/api/v1/users/" + encodeURIComponent(id) + "/reactivate",
+      undefined,
+      { requireServer: _isHostedWebOrigin() }
+    );
+    if (apiRes.used && apiRes.data && apiRes.data.user) return apiRes.data.user;
     const snapshot = await db.ref("user/" + id).once("value");
     if (!snapshot.exists()) return null;
-    const profile = snapshot.val() || {};
+    const profile = snapshot.val();
+    if (!["electrician", "finance"].includes(profile.role)) {
+      throw new Error("This account cannot be reactivated from the dashboard.");
+    }
+    if (!profile.auth_uid) {
+      throw new Error("Cannot reactivate account: linked Firebase Authentication UID is missing.");
+    }
     const writes = {};
     writes["user/" + id + "/status"] = USER_ACTIVE_STATUS;
-    if (profile.auth_uid) {
-      writes["authz/" + profile.auth_uid + "/status"] = USER_ACTIVE_STATUS;
-    } else {
-      console.warn(
-        "[authz] status sync skipped for " + id + ": profile has no auth_uid."
-      );
-    }
+    writes["authz/" + profile.auth_uid + "/status"] = USER_ACTIVE_STATUS;
     await db.ref().update(writes);
     return { ...profile, status: USER_ACTIVE_STATUS };
   }
@@ -859,6 +1106,12 @@ const DataService = (() => {
   // alone would desync the Firebase Auth login email (changing another
   // account's Auth email requires the Admin SDK — see migration report).
   async function updateUser(userId, updates) {
+    const caller = _sessionProfile();
+    if (caller && String(caller.user_id) !== String(userId) && !["super", "admin"].includes(caller.role)) {
+      throw new Error("You can only update your own account profile.");
+    }
+    const apiRes = await _tryBackendApi("PATCH", "/api/v1/users/" + encodeURIComponent(String(userId)), updates || {});
+    if (apiRes.used && apiRes.data && apiRes.data.user) return apiRes.data.user;
     const snapshot = await db.ref("user/" + String(userId)).once("value");
     if (!snapshot.exists()) return null;
     const current = snapshot.val();
@@ -971,6 +1224,8 @@ const DataService = (() => {
   // values are never overwritten, and values are written exactly as supplied
   // (number/boolean/string types preserved — numbers never become strings).
   async function updateSystemConfig(updates) {
+    const apiRes = await _tryBackendApi("PATCH", "/api/v1/system/config", updates);
+    if (apiRes.used && apiRes.data && apiRes.data.config) return apiRes.data.config;
     const snapshot = await db.ref("system_config").once("value");
     const current = snapshot.val() || {};
     const patch = {};
@@ -985,17 +1240,56 @@ const DataService = (() => {
     return { ...current, ...patch };
   }
 
+  // ---------- Backend Audit Log, SMS Events & Health ----------
+  async function getAuditLogs(limit = 200) {
+    if (!["super", "admin"].includes(_effectiveSession()?.role)) return [];
+    const apiRes = await _tryBackendApi("GET", "/api/v1/audit-logs?limit=" + encodeURIComponent(String(limit)));
+    if (apiRes.used && apiRes.data && Array.isArray(apiRes.data.items)) return apiRes.data.items;
+    const snap = await db.ref("audit_log").once("value");
+    const toEpoch = (ts) => {
+      if (typeof ts === "number" && Number.isFinite(ts)) return ts;
+      const ms = Date.parse(String(ts || ""));
+      return Number.isFinite(ms) ? ms : 0;
+    };
+    return Object.entries(snap.val() || {})
+      .filter(([, entry]) => entry && typeof entry === "object")
+      .map(([auditId, entry]) => ({ ...entry, audit_id: entry.audit_id || auditId }))
+      .sort((a, b) => toEpoch(b.timestamp) - toEpoch(a.timestamp))
+      .slice(0, limit);
+  }
+
+  async function getSmsEvents(limit = 100) {
+    if (!["super", "admin"].includes(_effectiveSession()?.role)) return [];
+    const apiRes = await _tryBackendApi("GET", "/api/v1/sms-events?limit=" + encodeURIComponent(String(limit)));
+    if (apiRes.used && apiRes.data && Array.isArray(apiRes.data.items)) return apiRes.data.items;
+    const snap = await db.ref("sms_events").once("value");
+    return Object.values(snap.val() || {})
+      .filter(Boolean)
+      .sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")))
+      .slice(0, limit);
+  }
+
+  async function getBackendStatus() {
+    if (!["super", "admin"].includes(_effectiveSession()?.role)) return null;
+    const apiRes = await _tryBackendApi("GET", "/api/v1/system/status");
+    if (apiRes.used && apiRes.data) return apiRes.data;
+    const snap = await db.ref("backend_health").once("value");
+    return { ok: true, mode: "rtdb_only", backendHealth: snap.val() || null };
+  }
+
   return {
-    getStreetlights, getStreetlight, upsertStreetlight, deleteStreetlight,
+    getApiBaseUrl, setApiBaseUrl, getApiConnectionState,
+    getStreetlights, getStreetlight, upsertStreetlight, updateStreetlightMetadata, deleteStreetlight,
     getLatestReading, getLatestReadingEntry, getAllReadings, parseTelemetryTimestamp, timestampAge,
+    compareTimestampsNewestFirst,
     getFaultReports, resolveFaultReport, isAutomaticFaultType,
-    getMaintenanceRecords, addMaintenanceRecord, updateMaintenanceRecord,
-    getNotifications, markNotificationRead, markAllNotificationsRead, getUnreadCount,
-    getAuditLogs, addAuditLog,
+    getMaintenanceRecords, addMaintenanceRecord, acknowledgeFaultReport, updateMaintenanceRecord, MAINTENANCE_STATUSES,
+    getNotifications, getSystemNotificationLog, markNotificationRead, markAllNotificationsRead, getUnreadCount,
     getUsers, getUserByEmail, getUserById, getUserByAuthUid, setAuthUid, getAuthz,
     addUser, deactivateUser, reactivateUser, updateUser,
     getTotalKwhToday, getMonthlyEnergy,
     getManilaMonthKey,
-    getSystemConfig, updateSystemConfig
+    getSystemConfig, updateSystemConfig,
+    getAuditLogs, getSmsEvents, getBackendStatus
   };
 })();

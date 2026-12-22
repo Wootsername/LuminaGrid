@@ -1,0 +1,23 @@
+{
+  "database": {
+    "rules": "rules/staging-ingress.rules.json"
+  },
+  "emulators": {
+    "database": {
+      "host": "127.0.0.1",
+      "port": 19100
+    },
+    "hub": {
+      "host": "127.0.0.1",
+      "port": 14410
+    },
+    "logging": {
+      "host": "127.0.0.1",
+      "port": 14510
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

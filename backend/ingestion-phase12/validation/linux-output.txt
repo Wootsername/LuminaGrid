@@ -1,0 +1,556 @@
+Local filesystem: ext4, UID: 1000
+{"node":"24.22.3","platform":"linux","arch":"x64","sqlite":"3.54.1","sqliteSourceId":"2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76","databaseSync":true,"authorizer":true,"backup":true,"executableSha256":"a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"}
+TAP version 13
+# Subtest: candidate reports pinned SQLite, source ID, statement binding and constraint behavior
+ok 1 - candidate reports pinned SQLite, source ID, statement binding and constraint behavior
+  ---
+  duration_ms: 3.039639
+  type: 'test'
+  ...
+# Subtest: independent WAL/FULL writers and checkpoints preserve an isolated read snapshot and every committed row
+ok 2 - independent WAL/FULL writers and checkpoints preserve an isolated read snapshot and every committed row
+  ---
+  duration_ms: 447.64472
+  type: 'test'
+  ...
+# Subtest: writers can cycle a fully checkpointed WAL while another process requests RESTART
+ok 3 - writers can cycle a fully checkpointed WAL while another process requests RESTART
+  ---
+  duration_ms: 409.496537
+  type: 'test'
+  ...
+# Subtest: a killed process leaves committed WAL frames recoverable and rolls back its open transaction
+ok 4 - a killed process leaves committed WAL frames recoverable and rolls back its open transaction
+  ---
+  duration_ms: 49.549056
+  type: 'test'
+  ...
+# Subtest: SQLITE_FULL rolls back Phase 7 admission and preserves the last successful durable state
+ok 5 - SQLITE_FULL rolls back Phase 7 admission and preserves the last successful durable state
+  ---
+  duration_ms: 37.559973
+  type: 'test'
+  ...
+# Subtest: consistent backup preserves pending/complete receipts and rejects an older valid ledger via the external pin
+ok 6 - consistent backup preserves pending/complete receipts and rejects an older valid ledger via the external pin
+  ---
+  duration_ms: 44.857241
+  type: 'test'
+  ...
+# Subtest: snapshot approval requires a quiescent single-file image and rejects stray sidecars
+ok 7 - snapshot approval requires a quiescent single-file image and rejects stray sidecars
+  ---
+  duration_ms: 22.653423
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1173.005592
+{"check":"non-root read-only snapshot","result":"PASS","mode":"0440 / 0550"}
+TAP version 13
+# Subtest: real staging profile and implicit CLI startup remain disabled
+ok 1 - real staging profile and implicit CLI startup remain disabled
+  ---
+  duration_ms: 126.401712
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: public bind
+ok 2 - configuration fails closed: public bind
+  ---
+  duration_ms: 25.815355
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: wrong mode
+ok 3 - configuration fails closed: wrong mode
+  ---
+  duration_ms: 18.077618
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: production host
+ok 4 - configuration fails closed: production host
+  ---
+  duration_ms: 16.615855
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: production legacy alias
+ok 5 - configuration fails closed: production legacy alias
+  ---
+  duration_ms: 18.102897
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: numeric TLS host
+ok 6 - configuration fails closed: numeric TLS host
+  ---
+  duration_ms: 17.2806
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: missing host
+ok 7 - configuration fails closed: missing host
+  ---
+  duration_ms: 17.457068
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: wrong allowlist
+ok 8 - configuration fails closed: wrong allowlist
+  ---
+  duration_ms: 18.064033
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: wrong audience
+ok 9 - configuration fails closed: wrong audience
+  ---
+  duration_ms: 18.892892
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: missing key refs
+ok 10 - configuration fails closed: missing key refs
+  ---
+  duration_ms: 21.92137
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: inline credential
+ok 11 - configuration fails closed: inline credential
+  ---
+  duration_ms: 18.574094
+  type: 'test'
+  ...
+# Subtest: configuration fails closed: unbounded connections
+ok 12 - configuration fails closed: unbounded connections
+  ---
+  duration_ms: 16.897591
+  type: 'test'
+  ...
+# Subtest: synthetic Node1 authenticates over actual TLS with no ledger-content change
+ok 13 - synthetic Node1 authenticates over actual TLS with no ledger-content change
+  ---
+  duration_ms: 58.858015
+  type: 'test'
+  ...
+# Subtest: synthetic Node3 has independent binding and receipt miss
+ok 14 - synthetic Node3 has independent binding and receipt miss
+  ---
+  duration_ms: 29.249996
+  type: 'test'
+  ...
+# Subtest: Node1 to Node3 is rejected
+ok 15 - Node1 to Node3 is rejected
+  ---
+  duration_ms: 27.971301
+  type: 'test'
+  ...
+# Subtest: Node3 to Node1 is rejected
+ok 16 - Node3 to Node1 is rejected
+  ---
+  duration_ms: 27.243185
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects invalid_signature without a write
+ok 17 - actual TLS rejects invalid_signature without a write
+  ---
+  duration_ms: 27.992993
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects tampered_body without a write
+ok 18 - actual TLS rejects tampered_body without a write
+  ---
+  duration_ms: 27.347413
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects wrong_version without a write
+ok 19 - actual TLS rejects wrong_version without a write
+  ---
+  duration_ms: 28.04898
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects wrong_key_id without a write
+ok 20 - actual TLS rejects wrong_key_id without a write
+  ---
+  duration_ms: 26.170181
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects missing_auth without a write
+ok 21 - actual TLS rejects missing_auth without a write
+  ---
+  duration_ms: 28.747901
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects invalid_operation without a write
+ok 22 - actual TLS rejects invalid_operation without a write
+  ---
+  duration_ms: 28.914478
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects unknown_device without a write
+ok 23 - actual TLS rejects unknown_device without a write
+  ---
+  duration_ms: 26.715209
+  type: 'test'
+  ...
+# Subtest: provider revocation produces a safe revoked-key decision
+ok 24 - provider revocation produces a safe revoked-key decision
+  ---
+  duration_ms: 26.923937
+  type: 'test'
+  ...
+# Subtest: registry revocation is honored without loading a key
+ok 25 - registry revocation is honored without loading a key
+  ---
+  duration_ms: 31.784945
+  type: 'test'
+  ...
+# Subtest: missing key and malformed key material fail closed
+ok 26 - missing key and malformed key material fail closed
+  ---
+  duration_ms: 51.32046
+  type: 'test'
+  ...
+# Subtest: provider references must echo device/key/version/reference
+ok 27 - provider references must echo device/key/version/reference
+  ---
+  duration_ms: 26.078837
+  type: 'test'
+  ...
+# Subtest: provider failures/timeouts log no underlying secret or diagnostic text
+ok 28 - provider failures/timeouts log no underlying secret or diagnostic text
+  ---
+  duration_ms: 154.273985
+  type: 'test'
+  ...
+# Subtest: existing COMPLETE receipt retains response and state
+ok 29 - existing COMPLETE receipt retains response and state
+  ---
+  duration_ms: 52.132676
+  type: 'test'
+  ...
+# Subtest: existing PENDING receipt retains response and state
+ok 30 - existing PENDING receipt retains response and state
+  ---
+  duration_ms: 48.26451
+  type: 'test'
+  ...
+# Subtest: existing INFLIGHT receipt retains response and state
+ok 31 - existing INFLIGHT receipt retains response and state
+  ---
+  duration_ms: 49.635972
+  type: 'test'
+  ...
+# Subtest: existing CONFLICT receipt retains response and state
+ok 32 - existing CONFLICT receipt retains response and state
+  ---
+  duration_ms: 48.334633
+  type: 'test'
+  ...
+# Subtest: existing REVOKED receipt retains response and state
+ok 33 - existing REVOKED receipt retains response and state
+  ---
+  duration_ms: 48.95759
+  type: 'test'
+  ...
+# Subtest: duplicate queries never reserve a nonce or operation
+ok 34 - duplicate queries never reserve a nonce or operation
+  ---
+  duration_ms: 31.094409
+  type: 'test'
+  ...
+# Subtest: stale auth UTC and signed invalid payload cannot count as an authentication milestone
+ok 35 - stale auth UTC and signed invalid payload cannot count as an authentication milestone
+  ---
+  duration_ms: 30.995882
+  type: 'test'
+  ...
+# Subtest: wrong route and wrong HTTP Host have separate safe decisions
+ok 36 - wrong route and wrong HTTP Host have separate safe decisions
+  ---
+  duration_ms: 30.903525
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects wrong hostname before authentication
+ok 37 - actual TLS rejects wrong hostname before authentication
+  ---
+  duration_ms: 23.084495
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects wrong CA before authentication
+ok 38 - actual TLS rejects wrong CA before authentication
+  ---
+  duration_ms: 24.821934
+  type: 'test'
+  ...
+# Subtest: actual TLS rejects wrong no-SNI before authentication
+ok 39 - actual TLS rejects wrong no-SNI before authentication
+  ---
+  duration_ms: 25.477792
+  type: 'test'
+  ...
+# Subtest: missing ledger is not created; incompatible schema is rejected
+ok 40 - missing ledger is not created; incompatible schema is rejected
+  ---
+  duration_ms: 15.058438
+  type: 'test'
+  ...
+# Subtest: store exposes only typed reads/close; SQLite enforces query-only/read-only/authorizer
+ok 41 - store exposes only typed reads/close; SQLite enforces query-only/read-only/authorizer
+  ---
+  duration_ms: 18.962824
+  type: 'test'
+  ...
+# Subtest: mode/config mutation cannot enable a write capability
+ok 42 - mode/config mutation cannot enable a write capability
+  ---
+  duration_ms: 26.528974
+  type: 'test'
+  ...
+# Subtest: known public fixture keys are denied by protected evaluation
+ok 43 - known public fixture keys are denied by protected evaluation
+  ---
+  duration_ms: 19.689729
+  type: 'test'
+  ...
+# Subtest: staging refuses an unreviewed profile and public provider
+ok 44 - staging refuses an unreviewed profile and public provider
+  ---
+  duration_ms: 17.072876
+  type: 'test'
+  ...
+# Subtest: logs include only event/decision/status, with no private values
+ok 45 - logs include only event/decision/status, with no private values
+  ---
+  duration_ms: 27.035769
+  type: 'test'
+  ...
+# Subtest: single active instance is enforced; clean shutdown permits restart
+ok 46 - single active instance is enforced; clean shutdown permits restart
+  ---
+  duration_ms: 31.838346
+  type: 'test'
+  ...
+# Subtest: stale lock is never broken automatically
+ok 47 - stale lock is never broken automatically
+  ---
+  duration_ms: 18.318217
+  type: 'test'
+  ...
+# Subtest: application concurrency is bounded during delayed key lookup
+ok 48 - application concurrency is bounded during delayed key lookup
+  ---
+  duration_ms: 30.341715
+  type: 'test'
+  ...
+# Subtest: raw TLS connection cap and handshake timeout release capacity
+ok 49 - raw TLS connection cap and handshake timeout release capacity
+  ---
+  duration_ms: 208.434474
+  type: 'test'
+  ...
+# Subtest: fresh process imports no writer/Firebase modules and restarts after controlled shutdown
+ok 50 - fresh process imports no writer/Firebase modules and restarts after controlled shutdown
+  ---
+  duration_ms: 335.812876
+  type: 'test'
+  ...
+# Subtest: TLS1.3 also retains explicit SNI on consecutive full handshakes
+ok 51 - TLS1.3 also retains explicit SNI on consecutive full handshakes
+  ---
+  duration_ms: 29.583232
+  type: 'test'
+  ...
+# Subtest: TLS startup refuses missing key file before opening a listener
+ok 52 - TLS startup refuses missing key file before opening a listener
+  ---
+  duration_ms: 17.917434
+  type: 'test'
+  ...
+# Subtest: TLS startup refuses wrong CA fingerprint before opening a listener
+ok 53 - TLS startup refuses wrong CA fingerprint before opening a listener
+  ---
+  duration_ms: 16.799123
+  type: 'test'
+  ...
+# Subtest: TLS startup refuses certificate hostname mismatch before opening a listener
+ok 54 - TLS startup refuses certificate hostname mismatch before opening a listener
+  ---
+  duration_ms: 18.776541
+  type: 'test'
+  ...
+# Subtest: TLS startup refuses private key mismatch before opening a listener
+ok 55 - TLS startup refuses private key mismatch before opening a listener
+  ---
+  duration_ms: 18.030188
+  type: 'test'
+  ...
+# Subtest: provider cannot smuggle an administrative API or getter into the boundary
+ok 56 - provider cannot smuggle an administrative API or getter into the boundary
+  ---
+  duration_ms: 38.061709
+  type: 'test'
+  ...
+# Subtest: provider deadline delivers cancellation to the injected interface
+ok 57 - provider deadline delivers cancellation to the injected interface
+  ---
+  duration_ms: 131.366258
+  type: 'test'
+  ...
+# Subtest: duplicate headers, forwarding headers and oversized signed body are rejected
+ok 58 - duplicate headers, forwarding headers and oversized signed body are rejected
+  ---
+  duration_ms: 31.097836
+  type: 'test'
+  ...
+# Subtest: inconsistent receipt digest/body or unknown state fails without repairs
+ok 59 - inconsistent receipt digest/body or unknown state fails without repairs
+  ---
+  duration_ms: 70.715759
+  type: 'test'
+  ...
+# Subtest: ledger with a new schema object is incompatible, never silently migrated
+ok 60 - ledger with a new schema object is incompatible, never silently migrated
+  ---
+  duration_ms: 24.322091
+  type: 'test'
+  ...
+# Subtest: staging runtime gate checks the actual SQLite fix level
+ok 61 - staging runtime gate checks the actual SQLite fix level
+  ---
+  duration_ms: 18.836184
+  type: 'test'
+  ...
+# Subtest: Firebase credential environment is rejected without reading its value
+ok 62 - Firebase credential environment is rejected without reading its value
+  ---
+  duration_ms: 18.452663
+  type: 'test'
+  ...
+# Subtest: a different lock filename cannot bypass ledger-bound single-instance protection
+ok 63 - a different lock filename cannot bypass ledger-bound single-instance protection
+  ---
+  duration_ms: 25.220372
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2778.097068
+TAP version 13
+# Subtest: runtime pin verifies the running executable and refuses a replaced path or old SQLite
+ok 1 - runtime pin verifies the running executable and refuses a replaced path or old SQLite
+  ---
+  duration_ms: 104.223293
+  type: 'test'
+  ...
+# Subtest: approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+ok 2 - approved snapshot authenticates isolated Node 1 and Node 3 over actual TLS with no ledger write
+  ---
+  duration_ms: 162.564605
+  type: 'test'
+  ...
+# Subtest: wrong key, wrong version, and both cross-node requests are denied
+ok 3 - wrong key, wrong version, and both cross-node requests are denied
+  ---
+  duration_ms: 133.448352
+  type: 'test'
+  ...
+# Subtest: missing head, wrong head digest and generation, bad signature, or expired approval fail before locking
+ok 4 - missing head, wrong head digest and generation, bad signature, or expired approval fail before locking
+  ---
+  duration_ms: 698.670899
+  type: 'test'
+  ...
+# Subtest: signed authority must match the SQLite registry identity and revoked state
+ok 5 - signed authority must match the SQLite registry identity and revoked state
+  ---
+  duration_ms: 205.207237
+  type: 'test'
+  ...
+# Subtest: independent current head blocks an older schema-valid backup and its signed approval
+ok 6 - independent current head blocks an older schema-valid backup and its signed approval
+  ---
+  duration_ms: 181.642499
+  type: 'test'
+  ...
+# Subtest: missing snapshot and unsafe sidecars are refused without implicit creation
+ok 7 - missing snapshot and unsafe sidecars are refused without implicit creation
+  ---
+  duration_ms: 176.778657
+  type: 'test'
+  ...
+# Subtest: missing, oversized, substituted or public fixture key cannot start the service
+ok 8 - missing, oversized, substituted or public fixture key cannot start the service
+  ---
+  duration_ms: 409.141219
+  type: 'test'
+  ...
+# Subtest: provider recovers after a key source restart and never serves cached key material
+ok 9 - provider recovers after a key source restart and never serves cached key material
+  ---
+  duration_ms: 126.944777
+  type: 'test'
+  ...
+# Subtest: issued key leases are wiped after the evaluator turn and retain no reusable cache
+ok 10 - issued key leases are wiped after the evaluator turn and retain no reusable cache
+  ---
+  duration_ms: 36.222847
+  type: 'test'
+  ...
+# Subtest: provider timeout cancels a read and never authorizes the timed-out request
+ok 11 - provider timeout cancels a read and never authorizes the timed-out request
+  ---
+  duration_ms: 224.448152
+  type: 'test'
+  ...
+# Subtest: concurrent rotation invalidates an in-flight key lease and a stale head cannot reopen it
+ok 12 - concurrent rotation invalidates an in-flight key lease and a stale head cannot reopen it
+  ---
+  duration_ms: 119.861276
+  type: 'test'
+  ...
+# Subtest: missing current authority or expired lease stops authentication after startup
+ok 13 - missing current authority or expired lease stops authentication after startup
+  ---
+  duration_ms: 128.242439
+  type: 'test'
+  ...
+# Subtest: protected file policy rejects broad modes, wrong owners, hard links and oversized reads
+ok 14 - protected file policy rejects broad modes, wrong owners, hard links and oversized reads
+  ---
+  duration_ms: 24.061245
+  type: 'test'
+  ...
+# Subtest: production profile and public listener are refused in fixture scope
+ok 15 - production profile and public listener are refused in fixture scope
+  ---
+  duration_ms: 517.465082
+  type: 'test'
+  ...
+# Subtest: fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+ok 16 - fresh process is capability restricted, refuses a concurrent launch, and stops and restarts cleanly
+  ---
+  duration_ms: 1110.923616
+  type: 'test'
+  ...
+# Subtest: an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+ok 17 - an abruptly terminated process preserves the snapshot and leaves a stale lock for review
+  ---
+  duration_ms: 484.161678
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5081.035159
+Phase12 systemd static unit verification: PASS (local executable paths)

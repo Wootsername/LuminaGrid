@@ -46,8 +46,13 @@ async function loadEnergyData() {
       ? config.energy_rate_per_kwh
       : 13.60;
 
-  // Billing period = current Philippine (Asia/Manila) calendar month.
-  const monthKey = DataService.getManilaMonthKey();
+  // Billing period = selected date's Asia/Manila month if a specific date is picked,
+  // otherwise current Philippine (Asia/Manila) calendar month.
+  const dateModeEarly = (document.getElementById("energyDateFilter") && document.getElementById("energyDateFilter").value) || "";
+  const specificDateEarly = (document.getElementById("energySpecificDate") && document.getElementById("energySpecificDate").value) || "";
+  const monthKey = (dateModeEarly === "date" && /^\d{4}-\d{2}-\d{2}$/.test(specificDateEarly))
+    ? specificDateEarly.slice(0, 7)
+    : DataService.getManilaMonthKey();
   const monthRecord = monthly[monthKey] || {};
   const monthNodes = monthRecord.nodes || {};
 
@@ -172,7 +177,8 @@ async function loadEnergyData() {
   if (nodeBarList) {
     nodeBarList.innerHTML = nodeBreakdowns.map((n) => {
       const pct = maxKwh > 0 ? Math.min((n.energyKwh / maxKwh) * 100, 100) : 0;
-      const gradClass = n.hasTelemetry ? "grad-navy-blue" : "grad-gray";
+      const hasData = n.hasTelemetry || n.energyKwh > 0;
+      const gradClass = hasData ? "grad-navy-blue" : "grad-gray";
       return `
         <div class="node-bar-row">
           <div class="node-bar-label">
@@ -182,7 +188,7 @@ async function loadEnergyData() {
           <div class="node-bar-track">
             <div class="node-bar-fill ${gradClass}" style="width:${pct}%;"></div>
           </div>
-          <div class="node-bar-value">${n.hasTelemetry ? fmt(n.energyKwh, 3) : "0"}</div>
+          <div class="node-bar-value">${hasData ? fmt(n.energyKwh, 3) : "0"}</div>
         </div>
       `;
     }).join("");

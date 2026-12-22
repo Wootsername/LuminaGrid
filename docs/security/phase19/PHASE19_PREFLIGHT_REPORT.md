@@ -1,0 +1,19 @@
+# LuminaGrid Phase 19 preflight
+
+**BLOCKED for physical testing and hardware upload. Local compilation passed. PHP 0 spent. Tailscale Free is OWNER-CONFIRMED.** Plan status was not independently billing-audited. The installed Windows daemon reported zero active local Funnel allowances. No public route, real credential, certificate issuance, Firebase activity or hardware access occurred.
+
+| Gate | Evidence |
+| --- | --- |
+| Reversible restoration | Original reused node003 source matches the archived SHA-256 exactly. No matching known-good binary or production partition file was found in the inspected locations. The actual board, boot slot, flash/security settings, settings backup and restoration remain unverified. [Restore checklist](RESTORE_NODE1.md), [inventory](../../../backend/ingestion-phase19/validation/restore-inventory.json) |
+| Isolated ESP32 compile | **PASS** with ESP-IDF 5.5.5 and Arduino-ESP32 3.3.12, using byte-identical Phase 18 sources and pinned TinyGSM/BearSSL libraries. This is a full SDK rebuild with the Phase 18 hardware-profile compile guard exercised. The build still has an empty actual endpoint/identity profile. [SDK procedure](SDK_BUILD.md), [artifact evidence](../../../backend/ingestion-phase19/validation/sdk-evidence.json) |
+| Panic and resources | The binary is **403,952 bytes** (403,843 bytes unpadded image estimate). The linker reports **54,648 bytes DRAM**, **52,643 bytes IRAM** and an 8,192-byte configured Arduino loop stack. Core dumps, debugger-aware panic and both panic/runtime UART GDB stubs are disabled. The linked ELF contains no dump or GDB-stub symbols. These settings do not disable physical JTAG or prove zero residual RAM. The build's 2 MB single-app defaults are not board inventory or upload instructions. Real heap and stack margin remain unverified. [Build output](../../../backend/ingestion-phase19/validation/sdk-build-output.txt) |
+| Grant timing | **11 model tests passed, 0 failed, 0 skipped**. Tests model late modem/TLS, private pipe cutoff, Acknowledgment and USB delay, early signals, socket/grant expiry and lost acknowledgment. Arm only on verified board TLS readiness, await the host acknowledgment, then send once within the existing deadlines. No extra grant time was added. Physical pipe/USB timing remains unverified. [TAP output](../../../backend/ingestion-phase19/validation/timing.tap.txt) |
+| TLS and localhost | Phase 18 already verified local certificate-checked HTTPS, raw byte relay and Windows-to-WSL authenticated receipt and shutdown. Those results remain historical evidence. Phase 19 did not run a second general connectivity suite. The actual assigned .ts.net certificate, live Windows forwarding and external shutdown remain unverified. [Phase 18 validation](../phase18/PHASE18_LAB_IMPLEMENTATION_REPORT.md) |
+
+## Remaining owner gates
+
+1. Separately authorize actual board inventory and private backup. Verify a known-good and reversible restore for the exact hardware and settings before any upload.
+2. Approve the real certificate/name and protected custody, qualify the actual no-dump artifact with its approved endpoint and compare its partition/boot requirements to the board. Rehearse private handoff and shutdown with dummy input before authorizing a real test grant.
+3. Separately authorize the upload, one-use credential and one monitored public window. Require the exact authenticated 404 and matching safe event with no writes, then verified modem cleanup, grant retirement, external withdrawal and restoration. Follow the [single operator checklist](ONE_TEST_CHECKLIST.md).
+
+Phase 19 added only isolated documentation, build and validation files. The working Phase 418 projects, Firebase, Arduino installation and existing Git work were preserved. [Original hashes](../../../backend/ingestion-phase19/validation/preservation-report.json), [New-file manifest](../../../backend/ingestion-phase19/validation/created-files.json)

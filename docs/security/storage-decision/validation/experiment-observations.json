@@ -1,0 +1,27 @@
+{
+  "scope": "Synthetic localhost only; observations are not a deployable implementation",
+  "observations": {
+    "conditionalPatch": {
+      "status": 400,
+      "changed": false,
+      "documentedSupported": false
+    },
+    "sdkTransactionCallbacks": 57,
+    "blindFanoutReplayPrevented": false,
+    "cloudRevocationRetroactivelyUndoesReading": false,
+    "sqliteRevocationCancelsInflightRemotePut": false,
+    "aggregateSize": {
+      "startBytes": 134,
+      "eightCompletedBytes": 4950,
+      "incrementalBytesPerOperation": 602
+    }
+  },
+  "requestStatistics": {
+    "get": 127,
+    "put": 89,
+    "patch": 9,
+    "preconditionFailures": 10,
+    "receivedBytes": 206835,
+    "maxResponseBytes": 5009
+  }
+}
